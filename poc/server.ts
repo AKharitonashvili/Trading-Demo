@@ -2,7 +2,7 @@ import { createServer } from 'node:http'
 import { Pool } from 'pg'
 
 export function createProbe(checkDatabase: () => Promise<boolean>) {
-  return createServer(async (request, response) => {
+  return createServer((request, response) => {
     response.setHeader('Cache-Control', 'no-store')
     if (request.url?.split('?')[0] !== '/api/health') {
       response.writeHead(404).end()
@@ -13,17 +13,22 @@ export function createProbe(checkDatabase: () => Promise<boolean>) {
       return
     }
 
-    let connected = false
-    try {
-      connected = await checkDatabase()
-    } catch {
-      // Database errors can include connection details.
-      console.warn('Database health check failed')
+    function sendHealth(connected: boolean) {
+      response.writeHead(connected ? 200 : 503, { 'Content-Type': 'application/json' })
+      response.end(
+        JSON.stringify(
+          connected
+            ? { status: 'ok', database: 'connected' }
+            : { status: 'unavailable', database: 'disconnected' },
+        ),
+      )
     }
-    response.writeHead(connected ? 200 : 503, { 'Content-Type': 'application/json' })
-    response.end(JSON.stringify(connected
-      ? { status: 'ok', database: 'connected' }
-      : { status: 'unavailable', database: 'disconnected' }))
+    Promise.resolve()
+      .then(checkDatabase)
+      .then(sendHealth, () => {
+        console.warn('Database health check failed')
+        sendHealth(false)
+      })
   })
 }
 
