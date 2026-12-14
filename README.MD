@@ -2,7 +2,20 @@
 
 A learning project for building a read-only cryptocurrency dashboard with TypeScript, native Node.js and PostgreSQL. Both frontend and backend use strict TypeScript without frameworks. V1 covers account registration, session login, live candlesticks and saved language and theme settings.
 
-**Status — Task 1.** The disposable TypeScript probe in `poc/` successfully queried Neon from Render. [Verification after redeployment](docs/feasibility.md) is pending. The V1 application is still in planning.
+**Status — Feasibility.** The disposable probe queried Neon from Render and verified Kraken market data locally. [Hosted checks](docs/feasibility.md) remain open. V1 is still in planning.
+
+## Development tools
+
+Run `npm ci` at the repository root once after cloning. This installs the shared development tools and activates Husky in this checkout. The probe has its own dependencies and still needs a separate install under `poc/`.
+
+| Root command | Purpose |
+| --- | --- |
+| `npm run check` | Run ESLint and check Prettier formatting without changing files |
+| `npm run lint:fix` | Apply safe ESLint fixes where available |
+| `npm run format` | Format all supported code and configuration files |
+| `npm --prefix poc test` | Compile the probe and run its tests |
+
+Before a commit, lint-staged checks staged scripts with ESLint and staged scripts, JSON, HTML, CSS and YAML with Prettier. Fix any reported problems and stage the corrections before retrying. Generated files, lockfiles and Markdown are outside the formatting checks. The commit message must follow Conventional Commits, for example `feat(poc): validate market data`.
 
 ## Run the probe
 
@@ -22,6 +35,12 @@ Invoke-RestMethod http://localhost:3000/api/health
 ```
 
 Expect `status: ok` and `database: connected`. A failed query returns HTTP 503. Stop with Ctrl+C. Rebuild after edits with `npm run build`.
+
+## Test Kraken locally
+
+From `poc/`, run `npm run feed` after installing dependencies. No exchange credentials, database or running web server are needed. The command listens for a live trade on both BTC/USD and ETH/USD, then fetches one-minute price history. It exits after comparing timestamps and opening prices. A quiet market can trigger the 60-second wait limit.
+
+For a hosted check, deploy the updated probe and set `RUN_FEED_PROBE=true` in Render's environment. Each server start then runs one check in the background. Look for `Kraken check passed for both pairs` in the logs. Disable the flag after verification. The database health endpoint is independent of this check.
 
 ## Project documents
 
