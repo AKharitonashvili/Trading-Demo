@@ -14,7 +14,7 @@ Check the proposed Render and Neon setup in an isolated project.
 
 **Depends on** None · **Scope** M · `poc/server.ts`, `poc/package.json`, `docs/feasibility.md`
 
-- [ ] A native HTTP endpoint runs on the assigned port.
+- [x] A native HTTP endpoint runs on the assigned port. [Verified locally](../docs/feasibility.md) with PostgreSQL 17.
 - [ ] A database query succeeds after redeployment. Record costs and limits.
 - [ ] **Verify** Request the deployed endpoint twice across a restart and inspect the query result.
 
