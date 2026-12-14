@@ -1,0 +1,626 @@
+# V1 implementation checklist
+
+[Implementation plan](plan.md) · [Setup guide](../README.MD)
+
+BE owns server behavior, FE owns HTML, CSS and browser scripts, QA owns browser tests, and Ops owns delivery. Each task stays in one area. S covers 1–2 files and M covers 3–5. Estimates include tests. Paths and npm commands are proposed until scaffolded.
+
+For each task run the named check plus any listed test file using `node --test dist/tests/unit/example.test.js` (substitute the compiled path for the listed `.ts` test) for unit and integration tests or `npx playwright test <path>` for browser specs. At each checkpoint run all available suites and lint, start the app from a clean install once available, and review the evidence with the project owner. Once tasks 4–6 land, run `npm run typecheck` and `npm run build` before Node tests. Playwright runs the `.spec.ts` sources directly. Use TypeScript for the disposable probes too.
+
+## Feasibility
+
+### Task 1 · Ops · Deploy a disposable Node probe
+
+Check the proposed Render and Neon setup in an isolated project.
+
+**Depends on** None · **Scope** M · `poc/server.ts`, `poc/package.json`, `docs/feasibility.md`
+
+- [ ] A native HTTP endpoint runs on the assigned port.
+- [ ] A database query succeeds after redeployment. Record costs and limits.
+- [ ] **Verify** Request the deployed endpoint twice across a restart and inspect the query result.
+
+### Task 2 · BE · Check exchange access
+
+Try Kraken from the target host and evaluate Binance if necessary.
+
+**Depends on** 1 · **Scope** S · `poc/feed.ts`, `docs/feasibility.md`
+
+- [ ] Two pairs return history and live ticks with comparable timestamps.
+- [ ] Record pair mapping, rate limits, disconnect behavior and the chosen provider.
+- [ ] **Verify** Compare a REST candle with a streamed update for the same interval.
+
+### Task 3 · FE · Test Lightweight Charts
+
+Use captured candles in a disposable browser page.
+
+**Depends on** 2 · **Scope** M · `poc/chart.html`, `poc/chart.ts`, `docs/feasibility.md`
+
+- [ ] History renders in time order.
+- [ ] An update replaces the last bar and a new interval appends one.
+- [ ] **Verify** Resize the page and replay both events while counting bars.
+
+**Checkpoint after task 3**
+
+- [ ] Record the deployed health response, a REST candle, a live event and a chart screenshot. Keep only findings when starting V1.
+- [ ] Complete the checkpoint checks above and review results.
+
+## Project setup
+
+### Task 4 · BE · Scaffold the TypeScript project
+
+Set up ES modules, TypeScript-aware linting and a strict NodeNext compiler project for server code, scripts and tests.
+
+**Depends on** 1, 2, 3 · **Scope** M · `package.json`, `package-lock.json`, `eslint.config.mjs`, `.gitignore`, `tsconfig.server.json`
+
+- [ ] The manifest locks pg, ws, lightweight-charts, TypeScript, the declarations listed in the README, typescript-eslint, ESLint and Playwright via npm.
+- [ ] Define the README scripts for type checking, builds, development, startup, migrations and tests. Ignore `.env`, `dist/` and `public/js/`.
+- [ ] **Verify** Run `npm ci` and `npx tsc --version` on a clean checkout. Check the ignore rules.
+
+### Task 5 · FE · Scaffold the browser TypeScript project
+
+Configure strict browser ES modules with DOM types and create the first responsive login shell.
+
+**Depends on** 4 · **Scope** M · `src/views/login.html`, `public/css/global.css`, `public/css/components.css`, `tsconfig.client.json`, `client/main.ts`
+
+- [ ] The login shell has landmarks, a heading and a viewport declaration.
+- [ ] The shell loads `/js/main.js` compiled from `client/main.ts`. Focus is visible and content fits at 320px.
+- [ ] **Verify** Run `npx tsc -p tsconfig.client.json` and preview the shell locally with keyboard navigation and 200% zoom.
+
+### Task 6 · BE · Start the HTTP server
+
+Load validated settings and expose public GET /api/health.
+
+**Depends on** 4 · **Scope** M · `src/server.ts`, `src/config/env.ts`, `.env.example`, `tests/integration/health.test.ts`, `shared/contracts.d.ts`
+
+- [ ] Compiled `dist/src/server.js` starts with valid settings and health returns a typed 200 JSON response. Extend shared contracts as endpoints land.
+- [ ] Invalid settings fail with a named field and no secret values.
+- [ ] **Verify** Start with a valid port, then an invalid one. Check the health test.
+
+**Checkpoint after task 6**
+
+- [ ] From a clean V1 checkout, install dependencies, type-check, build, start the server and check health. Inspect the page shell at mobile width.
+- [ ] Complete the checkpoint checks above and review results.
+
+## Routing
+
+### Task 7 · BE · Route HTTP requests
+
+Dispatch by method and pathname using a custom router.
+
+**Depends on** 6 · **Scope** M · `src/router.ts`, `src/server.ts`, `tests/unit/router.test.ts`
+
+- [ ] Query strings do not change route matching.
+- [ ] Unknown API routes return JSON 404 and unsupported methods return 405.
+- [ ] **Verify** Exercise health with a query, a wrong method and an unknown path.
+
+### Task 8 · FE · Create the missing page
+
+Give visitors a way back to the application.
+
+**Depends on** 5 · **Scope** S · `src/views/404.html`
+
+- [ ] The page identifies the missing resource in its title and heading.
+- [ ] A keyboard-accessible link returns to /.
+- [ ] **Verify** Preview the HTML and follow the link with Enter once routes are mounted.
+
+### Task 9 · BE · Serve public pages and assets
+
+Map /login and error views explicitly and restrict static requests to approved assets.
+
+**Depends on** 5, 7, 8 · **Scope** M · `src/server.ts`, `src/routes/pages.ts`, `src/middleware/static.ts`, `tests/integration/pages.test.ts`
+
+- [ ] /login returns complete HTML. /404 and missing pages return HTTP 404.
+- [ ] Only approved assets load with correct MIME types. CSP limits script sources.
+- [ ] **Verify** Request CSS, a private view path and .env. Only CSS should succeed.
+
+**Checkpoint after task 9**
+
+- [ ] Visit /login and an unknown URL. Confirm private templates and configuration cannot be downloaded.
+- [ ] Complete the checkpoint checks above and review results.
+
+## Persistence
+
+### Task 10 · BE · Connect PostgreSQL
+
+Create a shared pg pool with separate test configuration.
+
+**Depends on** 6 · **Scope** M · `src/database/connection.ts`, `tests/integration/database.test.ts`, `tests/helpers/db.ts`
+
+- [ ] The app can query the configured database and close the pool.
+- [ ] Tests refuse a missing test URL or the development URL.
+- [ ] **Verify** Run a SELECT 1 integration test and repeat with identical database URLs.
+
+### Task 11 · BE · Run versioned migrations
+
+Use ordered SQL files with transactional execution and PostgreSQL schema version tracking.
+
+**Depends on** 10 · **Scope** S · `src/database/migrate.ts`, `tests/integration/migrate.test.ts`
+
+- [ ] Repeated runs skip applied changes without adding a fourth application table.
+- [ ] A failed change rolls back without advancing the version.
+- [ ] **Verify** Run `npm run migrate` twice and test a failing fixture in the test database.
+
+### Task 12 · BE · Store user accounts
+
+Create users with unique normalized email and a salted password hash field.
+
+**Depends on** 11 · **Scope** M · `src/database/migrations/001_users.sql`, `src/repositories/users.ts`, `tests/integration/users.test.ts`
+
+- [ ] Concurrent inserts for one normalized email produce one user.
+- [ ] Parameterized repository methods keep password data out of public records.
+- [ ] **Verify** Race two inserts with case variants and inspect the returned fields.
+
+**Checkpoint after task 12**
+
+- [ ] Run migrations twice against a fresh test database and confirm duplicate email enforcement.
+- [ ] Complete the checkpoint checks above and review results.
+
+## Request handling
+
+### Task 13 · BE · Validate write requests
+
+Apply shared JSON parsing, input limits and CSRF checks to writes.
+
+**Depends on** 7 · **Scope** M · `src/middleware/body.ts`, `src/middleware/origin.ts`, `src/utils/errors.ts`, `tests/unit/request.test.ts`
+
+- [ ] Malformed, oversized and unsupported payloads yield 400, 413 and 415.
+- [ ] Missing or foreign origins fail with 403. Errors use stable codes.
+- [ ] **Verify** Run middleware tests with matching and mismatched origins and boundary sizes.
+
+### Task 14 · FE · Create the browser API client
+
+Centralize same-origin JSON requests and error handling.
+
+**Depends on** 5, 13 · **Scope** S · `client/api.ts`, `tests/unit/api.test.ts`
+
+- [ ] Writes send JSON with browser-managed cookies.
+- [ ] Network errors and invalid responses become safe display messages.
+- [ ] **Verify** Stub success, offline and malformed responses and inspect the returned values.
+
+### Task 15 · BE · Limit authentication attempts
+
+Bound repeated login and registration requests per client.
+
+**Depends on** 13 · **Scope** S · `src/middleware/rate-limit.ts`, `tests/unit/rate-limit.test.ts`
+
+- [ ] Both handlers can apply the same limit and return 429 with retry timing.
+- [ ] Counters expire and unrelated clients retain access.
+- [ ] **Verify** Use a controlled clock to reach the limit and advance past the window.
+
+**Checkpoint after task 15**
+
+- [ ] Submit malformed, oversized and cross-origin requests. Confirm the browser displays a useful error without executing returned text.
+- [ ] Complete the checkpoint checks above and review results.
+
+## Registration
+
+### Task 16 · BE · Validate account credentials
+
+Define email normalization and password rules with asynchronous node:crypto scrypt.
+
+**Depends on** 12 · **Scope** M · `src/validators/account.ts`, `src/services/password.ts`, `tests/unit/password.test.ts`
+
+- [ ] Invalid email and out-of-policy passwords are rejected consistently.
+- [ ] Equal passwords yield distinct salted hashes and only the right password verifies.
+- [ ] **Verify** Run password boundary, salt and verification tests.
+
+### Task 17 · BE · Register an account
+
+Mount /register and POST /api/auth/register with the shared write protections.
+
+**Depends on** 9, 12, 15, 16 · **Scope** M · `src/routes/pages.ts`, `src/routes/auth.ts`, `src/controllers/register.ts`, `tests/integration/register.test.ts`
+
+- [ ] Valid input creates one account, returns 201 and starts no session.
+- [ ] Invalid input returns 400 and duplicate email returns 409 without leaking hashes.
+- [ ] **Verify** Run registration integration tests including two simultaneous submissions.
+
+### Task 18 · FE · Build the registration form
+
+Present labeled email and password inputs and the agreed validation rules.
+
+**Depends on** 14, 17 · **Scope** M · `src/views/register.html`, `client/register.ts`, `public/css/components.css`
+
+- [ ] Successful submission navigates to /login.
+- [ ] Validation and conflict messages are announced. Pending submissions cannot be repeated.
+- [ ] **Verify** Register using the keyboard and retry with the same email and a weak password.
+
+**Checkpoint after task 18**
+
+- [ ] Register once through the browser, retry the same email and inspect the stored record for a hash.
+- [ ] Complete the checkpoint checks above and review results.
+
+## Login
+
+### Task 19 · BE · Persist expiring sessions
+
+Store token digests with user IDs and expiry in sessions.
+
+**Depends on** 12 · **Scope** M · `src/database/migrations/002_sessions.sql`, `src/repositories/sessions.ts`, `src/services/session.ts`, `tests/integration/sessions.test.ts`
+
+- [ ] Random tokens identify only their own account and raw tokens stay out of PostgreSQL.
+- [ ] Expired or revoked records fail lookup.
+- [ ] **Verify** Use two accounts and advance a test clock through expiry.
+
+### Task 20 · BE · Authenticate login requests
+
+Implement POST /api/auth/login and protected GET /api/auth/me.
+
+**Depends on** 15, 16, 17, 19 · **Scope** M · `src/routes/auth.ts`, `src/controllers/login.ts`, `src/middleware/session.ts`, `tests/integration/login.test.ts`
+
+- [ ] Valid login sets an HttpOnly SameSite cookie with Secure in production. Reload preserves identity.
+- [ ] Bad credentials return a generic 401. Missing or expired sessions fail /me.
+- [ ] **Verify** Replay a login cookie against /me and repeat after expiry.
+
+### Task 21 · BE · Enforce page access
+
+Resolve / by session and protect /market plus all private API handlers.
+
+**Depends on** 9, 20 · **Scope** M · `src/routes/pages.ts`, `src/middleware/authorize.ts`, `src/router.ts`, `tests/integration/guards.test.ts`
+
+- [ ] Guests reach /login and signed-in users leave guest pages for /market.
+- [ ] Private APIs return 401 without redirects. Private HTML is never cached or served statically.
+- [ ] **Verify** Test each route with valid and expired cookies. Use a minimal inline server response until the market view lands.
+
+**Checkpoint after task 21**
+
+- [ ] Log in with a new account and reload /market. Check guest redirects and API responses in a separate browser context.
+- [ ] Complete the checkpoint checks above and review results.
+
+## Session controls
+
+### Task 22 · FE · Build the login form
+
+Submit credentials and link visitors to registration.
+
+**Depends on** 14, 18, 21 · **Scope** S · `src/views/login.html`, `client/login.ts`
+
+- [ ] Valid login navigates to /market.
+- [ ] Invalid credentials and throttling show accessible feedback and permit retry.
+- [ ] **Verify** Try a wrong password then sign in without reloading the form.
+
+### Task 23 · BE · Invalidate logout sessions
+
+Handle protected POST /api/auth/logout with origin checks.
+
+**Depends on** 20, 21 · **Scope** M · `src/routes/auth.ts`, `src/controllers/logout.ts`, `tests/integration/logout.test.ts`
+
+- [ ] Success revokes the current session, expires the cookie and returns 204.
+- [ ] Reusing the cookie fails while a separate session remains valid.
+- [ ] **Verify** Exercise logout and /me with two independent cookies.
+
+### Task 24 · FE · Add market navigation and logout
+
+Build the private dashboard shell with account controls.
+
+**Depends on** 14, 22, 23 · **Scope** M · `src/views/market.html`, `client/account.ts`, `public/css/components.css`
+
+- [ ] The shell displays the current account safely and provides keyboard logout.
+- [ ] Logout or a 401 returns to /login. Network failure offers retry.
+- [ ] **Verify** Preview with mocked /me and logout responses. Check success, 401 and network failure.
+
+**Checkpoint after task 24**
+
+- [ ] Use the login form, reload and revoke the session through the API. Preview the logout control with fixtures.
+- [ ] Complete the checkpoint checks above and review results.
+
+## Account preferences
+
+### Task 25 · BE · Mount the market view
+
+Replace the temporary response with the protected dashboard template.
+
+**Depends on** 21, 24 · **Scope** S · `src/routes/pages.ts`, `tests/integration/guards.test.ts`
+
+- [ ] Authenticated requests receive the complete page with noindex.
+- [ ] Anonymous access to the route and direct file access remain blocked.
+- [ ] **Verify** Run the guard suite and log out through the dashboard. Revisit /market and expect a redirect to /login.
+
+### Task 26 · BE · Store preference defaults
+
+Create preferences keyed by user ID with database checks.
+
+**Depends on** 12, 19 · **Scope** M · `src/database/migrations/003_preferences.sql`, `src/repositories/preferences.ts`, `tests/integration/preferences-db.test.ts`
+
+- [ ] Only light, dark, system and en, ka, ru are accepted in their respective columns.
+- [ ] An account without a row reads system and en. Updates are scoped to its ID.
+- [ ] **Verify** Try unsupported values directly in SQL and compare two users.
+
+### Task 27 · BE · Expose preference settings
+
+Implement protected GET and PATCH /api/preferences.
+
+**Depends on** 13, 21, 26 · **Scope** M · `src/routes/preferences.ts`, `src/controllers/preferences.ts`, `tests/integration/preferences.test.ts`
+
+- [ ] Partial updates preserve the omitted setting and return the resulting pair.
+- [ ] Unknown fields and invalid values fail with 400. Guests receive 401.
+- [ ] **Verify** Patch theme alone and verify persisted language and account isolation.
+
+**Checkpoint after task 27**
+
+- [ ] Check the private dashboard, update one setting and confirm a second account keeps its defaults.
+- [ ] Complete the checkpoint checks above and review results.
+
+## Display settings
+
+### Task 28 · FE · Implement theme selection
+
+Support light, dark and system modes across all pages through a shared control.
+
+**Depends on** 24 · **Scope** M · `public/css/themes.css`, `client/theme.ts`, `client/settings.ts`, `tests/unit/theme.test.ts`
+
+- [ ] System mode responds to OS changes and explicit choices override it.
+- [ ] Guest selection survives refresh in localStorage.
+- [ ] **Verify** Emulate both OS themes and reload each guest page.
+
+### Task 29 · FE · Translate the interface
+
+Load English, Georgian and Russian dictionaries for labels, messages and controls.
+
+**Depends on** 24 · **Scope** M · `public/locales/en.json`, `public/locales/ka.json`, `public/locales/ru.json`, `client/i18n.ts`, `tests/unit/i18n.test.ts`
+
+- [ ] Switching languages updates document language and visible text, including errors.
+- [ ] Guest language persists and missing keys fall back to English.
+- [ ] **Verify** Compare dictionary keys and switch languages with an error visible.
+
+### Task 30 · FE · Restore account settings
+
+Wire shared controls into each page and synchronize account choices via the API.
+
+**Depends on** 25, 27, 28, 29 · **Scope** M · `client/settings.ts`, `src/views/login.html`, `src/views/register.html`, `src/views/market.html`, `src/views/404.html`
+
+- [ ] Login restores server values over guest choices and logout restores guest settings.
+- [ ] Failed saves are visible. Browser storage contains guest preferences only.
+- [ ] **Verify** Use two accounts in one browser and simulate a failed PATCH.
+
+**Checkpoint after task 30**
+
+- [ ] Switch the system theme, try each language as a guest and verify the signed-in account is restored in another browser.
+- [ ] Complete the checkpoint checks above and review results.
+
+## Market history
+
+### Task 31 · BE · List trading pairs
+
+Normalize provider symbols for GET /api/market/symbols.
+
+**Depends on** 2, 21 · **Scope** M · `src/services/exchange.ts`, `src/routes/market.ts`, `tests/integration/symbols.test.ts`
+
+- [ ] Authenticated users receive supported IDs and display labels.
+- [ ] Guests receive 401 and upstream failure returns a controlled error.
+- [ ] **Verify** Run route tests with captured exchange data and a timeout.
+
+### Task 32 · BE · Fetch historical candles
+
+Serve GET /api/market/candles for an allowed symbol and interval.
+
+**Depends on** 31 · **Scope** M · `src/services/candles.ts`, `src/routes/market.ts`, `tests/integration/candles.test.ts`
+
+- [ ] Bars are sorted, unique and expressed in UTC seconds with numeric OHLC.
+- [ ] Invalid parameters return 400 before provider access and guests receive 401.
+- [ ] **Verify** Replay unsorted duplicates and inspect the normalized response.
+
+### Task 33 · FE · Select a trading pair
+
+Populate a selector and display the latest close from history.
+
+**Depends on** 25, 30, 31, 32 · **Scope** M · `src/views/market.html`, `client/market.ts`, `public/locales/en.json`, `public/locales/ka.json`, `public/locales/ru.json`
+
+- [ ] Changing pairs cancels or ignores stale requests.
+- [ ] Empty, loading and failure states offer meaningful feedback in each language.
+- [ ] **Verify** Throttle requests, switch pairs and retry a failed fetch.
+
+**Checkpoint after task 33**
+
+- [ ] Select two pairs quickly and verify only the last pair supplies the displayed price and history.
+- [ ] Complete the checkpoint checks above and review results.
+
+## Chart and stream access
+
+### Task 34 · BE · Serve chart assets
+
+Map the pinned browser distribution to a single same-origin asset URL.
+
+**Depends on** 4, 9 · **Scope** S · `src/middleware/static.ts`, `tests/integration/assets.test.ts`
+
+- [ ] The chart library loads under the existing CSP.
+- [ ] Arbitrary dependency files remain inaccessible.
+- [ ] **Verify** Request the mapped file and an unmapped package file.
+
+### Task 35 · FE · Render candlestick history
+
+Render the selected history with Lightweight Charts and retain an accessible price summary.
+
+**Depends on** 3, 33, 34 · **Scope** M · `client/chart.ts`, `client/market.ts`, `src/views/market.html`, `public/css/components.css`
+
+- [ ] Pair changes replace the entire series and resizing preserves readability.
+- [ ] A known candle matches the API and chart attribution is visible.
+- [ ] **Verify** Compare first and last bars against a fixture at phone and desktop widths.
+
+### Task 36 · BE · Authorize WebSocket upgrades
+
+Protect /ws/market independently of HTTP routes.
+
+**Depends on** 21, 23, 25 · **Scope** M · `src/server.ts`, `src/websocket/upgrade.ts`, `src/services/session.ts`, `tests/integration/upgrade.test.ts`
+
+- [ ] Only a matching origin and valid session allow an upgrade.
+- [ ] Expiry and logout close associated connections.
+- [ ] **Verify** Test guest, foreign-origin and valid upgrades, then revoke an active session.
+
+**Checkpoint after task 36**
+
+- [ ] Compare plotted values with the API and check that only a valid same-origin session can open a socket.
+- [ ] Complete the checkpoint checks above and review results.
+
+## Live prices
+
+### Task 37 · BE · Relay live candles
+
+Translate provider messages into scoped candle subscriptions.
+
+**Depends on** 31, 32, 36 · **Scope** M · `src/websocket/market.ts`, `src/services/feed.ts`, `src/websocket/upgrade.ts`, `tests/integration/feed.test.ts`
+
+- [ ] Only supported pairs stream to their subscribers. Last unsubscribe releases resources.
+- [ ] Feed interruption signals stale data and retries with bounded backoff.
+- [ ] **Verify** Use a fake upstream with two clients and force disconnects.
+
+### Task 38 · FE · Show connection status
+
+Open a same-origin socket and manage subscription changes.
+
+**Depends on** 33, 37 · **Scope** M · `client/websocket.ts`, `client/market.ts`, `public/locales/en.json`, `public/locales/ka.json`, `public/locales/ru.json`
+
+- [ ] Connecting, live, stale and offline states are announced in all languages.
+- [ ] Reconnect restores one current subscription. Session loss returns to login.
+- [ ] **Verify** Toggle offline mode and change pairs during reconnect.
+
+### Task 39 · FE · Update the live chart
+
+Merge incoming candles into history and refresh the price.
+
+**Depends on** 35, 38 · **Scope** M · `client/chart.ts`, `client/market.ts`, `tests/unit/chart.test.ts`
+
+- [ ] Matching timestamps replace the last bar and later ones append. Old pairs are ignored.
+- [ ] Reconnect refetches missing history before buffered updates resume.
+- [ ] **Verify** Replay a duplicate, a delayed event and a gap against a known series.
+
+**Checkpoint after task 39**
+
+- [ ] Disconnect the provider, reconnect and switch pairs. Verify no duplicate bars or stale prices appear.
+- [ ] Complete the checkpoint checks above and review results.
+
+## Public pages
+
+### Task 40 · FE · Add page metadata
+
+Give public pages distinct titles, descriptions, canonical links and Open Graph tags.
+
+**Depends on** 30, 35 · **Scope** M · `src/views/login.html`, `src/views/register.html`, `src/views/market.html`, `src/views/404.html`
+
+- [ ] Public metadata is present before JavaScript executes.
+- [ ] Market and missing pages have appropriate titles and noindex.
+- [ ] **Verify** Inspect each HTML source and confirm public URLs use the configured origin after task 41.
+
+### Task 41 · BE · Publish crawler routes
+
+Resolve trusted origin placeholders and serve robots.txt and sitemap.xml.
+
+**Depends on** 9, 40 · **Scope** M · `src/routes/pages.ts`, `src/routes/seo.ts`, `tests/integration/seo.test.ts`
+
+- [ ] Only canonical login and registration URLs appear in the sitemap.
+- [ ] Crawler files use correct content types and missing pages retain 404.
+- [ ] **Verify** Fetch both files and request every listed URL without a cookie.
+
+### Task 42 · FE · Audit accessibility and layout
+
+Fix focus, contrast and small-screen issues across the main flows.
+
+**Depends on** 39, 40 · **Scope** M · `public/css/global.css`, `public/css/themes.css`, `public/css/components.css`, `docs/accessibility.md`
+
+- [ ] Keyboard navigation reaches every action without traps or hidden focus.
+- [ ] At 320px and 200% zoom, translations fit and chart information has a text equivalent.
+- [ ] **Verify** Run Lighthouse and manually test keyboard navigation in both color schemes.
+
+**Checkpoint after task 42**
+
+- [ ] Inspect source metadata, crawl the sitemap and complete registration through logout with keyboard alone.
+- [ ] Complete the checkpoint checks above and review results.
+
+## Regression coverage
+
+### Task 43 · BE · Test access boundaries
+
+Add regression coverage for protected routes and invalid inputs.
+
+**Depends on** 27, 37, 41 · **Scope** M · `tests/integration/access.test.ts`, `tests/integration/requests.test.ts`, `tests/helpers/feed.ts`
+
+- [ ] Every private endpoint rejects missing and expired sessions. Write requests enforce origin checks.
+- [ ] Tests cover body limits, throttling, CSP and direct private file requests.
+- [ ] **Verify** Run `npm run test:integration` with a fresh test database and fixture feed.
+
+### Task 44 · QA · Automate the account journey
+
+Configure Playwright for isolated browser tests of the account flow.
+
+**Depends on** 30, 42, 43 · **Scope** M · `playwright.config.ts`, `tests/e2e/account.spec.ts`, `tests/e2e/setup.ts`
+
+- [ ] Registration, login, refresh, preferences and logout pass with unique accounts.
+- [ ] Guest redirects, validation errors and safe text rendering are asserted.
+- [ ] **Verify** Run `npm run test:e2e` twice without manual data cleanup.
+
+### Task 45 · QA · Automate the market journey
+
+Exercise the chart through browser-visible behavior using a deterministic feed.
+
+**Depends on** 39, 44 · **Scope** S · `tests/e2e/market.spec.ts`, `tests/e2e/fixtures.ts`
+
+- [ ] Pair changes, live price, offline recovery and expiry are covered.
+- [ ] Checks run at desktop and phone widths without real exchange access.
+- [ ] **Verify** Run `npx playwright test tests/e2e/market.spec.ts` and inspect the reconnect assertions.
+
+**Checkpoint after task 45**
+
+- [ ] Run all automated suites against isolated data with no live exchange dependency.
+- [ ] Complete the checkpoint checks above and review results.
+
+## Delivery workflow
+
+### Task 46 · Ops · Run pull request checks
+
+Configure GitHub Actions with PostgreSQL and browser dependencies.
+
+**Depends on** 43, 44, 45 · **Scope** S · `.github/workflows/ci.yml`
+
+- [ ] Run `npm ci`, lint, strict type checks, compilation, test migrations, unit, integration and browser suites in order.
+- [ ] A failing suite fails the workflow and exposes useful diagnostics without secrets.
+- [ ] **Verify** Inspect a failing test branch and a passing rerun.
+
+### Task 47 · Ops · Set up repository workflow
+
+Document feature branches, PR review and the GitHub Projects board.
+
+**Depends on** 46 · **Scope** M · `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/feature.md`, `docs/contributing.md`
+
+- [ ] Required checks protect main and templates capture verification evidence.
+- [ ] Board columns reflect progress and link back to task IDs here.
+- [ ] **Verify** Inspect a sample PR, required checks and project card.
+
+### Task 48 · Ops · Deploy approved changes
+
+Trigger one Render deployment per green main revision using Neon for persistent data.
+
+**Depends on** 1, 46, 47 · **Scope** S · `.github/workflows/cd.yml`, `docs/deployment.md`
+
+- [ ] Build with development dependencies available and launch compiled server code via `npm start`. Production settings are injected securely and migrations complete before traffic switches.
+- [ ] Failed migrations halt rollout. The runbook identifies the prior working revision.
+- [ ] **Verify** Rehearse a successful release and a failed migration in staging.
+
+**Checkpoint after task 48**
+
+- [ ] Demonstrate that a failing check prevents merge and rehearse deployment to an isolated environment.
+- [ ] Complete the checkpoint checks above and review results.
+
+## Release validation
+
+### Task 49 · Ops · Smoke test the release
+
+Run bounded post-deployment checks against the deployed revision.
+
+**Depends on** 48 · **Scope** M · `scripts/smoke.ts`, `.github/workflows/cd.yml`, `docs/deployment.md`
+
+- [ ] Health, login and registration respond successfully. Anonymous market redirects and unknown pages return 404.
+- [ ] A failed smoke check fails the release job and points to recovery steps.
+- [ ] **Verify** Run against staging with one deliberately incorrect expected response, then check production after release.
+
+### Task 50 · Docs · Verify setup from scratch
+
+Reconcile the README with the actual scripts, prerequisites and selected exchange.
+
+**Depends on** 45, 48 · **Scope** S · `README.MD`, `.env.example`
+
+- [ ] A clean checkout reaches the login page using only the documented instructions.
+- [ ] Type checking, compilation, database setup and all three test commands work. Remove the planning notice once verified.
+- [ ] **Verify** Follow README.MD in a fresh directory and record versions and results.
+
+**Checkpoint after task 50**
+
+- [ ] Review the deployed smoke report, fresh setup transcript and all task evidence before marking V1 complete.
+- [ ] Complete the checkpoint checks above and review results.
