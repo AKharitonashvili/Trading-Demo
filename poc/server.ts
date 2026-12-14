@@ -1,5 +1,7 @@
 import { createServer } from 'node:http'
+
 import { Pool } from 'pg'
+
 import { checkFeed } from './feed.js'
 
 export function createProbe(checkDatabase: () => Promise<boolean>) {
@@ -49,21 +51,29 @@ if (import.meta.main) {
     connectionTimeoutMillis: 5000,
     query_timeout: 5000,
   })
-  pool.on('error', () => console.warn('Idle database connection lost'))
+  pool.on('error', () => {
+    console.warn('Idle database connection lost')
+  })
   const server = createProbe(async () => {
     const result = await pool.query<{ probe: number }>('SELECT 1 AS probe')
     return result.rows[0]?.probe === 1
   })
-  server.listen(port, '0.0.0.0', () => console.log('Probe listening on port', port))
+  server.listen(port, '0.0.0.0', () => {
+    console.log('Probe listening on port', port)
+  })
   if (process.env.RUN_FEED_PROBE === 'true') {
-    checkFeed().catch((error: unknown) =>
-      console.warn(
-        'Market probe failed:',
-        error instanceof Error ? error.message : 'Unknown error',
-      ),
-    )
+    checkFeed().catch((error: unknown) => {
+      console.warn('Market probe failed:', error instanceof Error ? error.message : 'Unknown error')
+    })
   }
-  const shutdown = () => server.close(() => void pool.end())
+  const shutdown = () => {
+    server.close(() => {
+      pool.end().catch(() => {
+        console.error('Failed to close the database pool')
+        process.exitCode = 1
+      })
+    })
+  }
   process.once('SIGINT', shutdown)
   process.once('SIGTERM', shutdown)
 }

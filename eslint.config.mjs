@@ -1,22 +1,48 @@
 import js from '@eslint/js'
 import tseslint from 'typescript-eslint'
-import { defineConfig } from 'eslint/config'
+import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig(
-  { ignores: ['**/dist/**', '**/coverage/**', '**/.local/**', 'public/js/**', '.husky/_/**'] },
+  globalIgnores(['**/dist/**', '**/coverage/**', '**/.local/**', 'public/js/**', '.husky/_/**']),
   js.configs.recommended,
   {
+    linterOptions: {
+      reportUnusedDisableDirectives: 'error',
+      reportUnusedInlineConfigs: 'error',
+    },
+    rules: {
+      curly: ['error', 'all'],
+      eqeqeq: 'error',
+      'no-duplicate-imports': 'error',
+      'no-eval': 'error',
+      'no-new-func': 'error',
+      'no-promise-executor-return': 'error',
+      'no-self-compare': 'error',
+      'no-unreachable-loop': 'error',
+      'no-var': 'error',
+      'prefer-const': 'error',
+      'sort-imports': [
+        'error',
+        {
+          allowSeparatedGroups: true,
+          ignoreCase: true,
+          memberSyntaxSortOrder: ['none', 'all', 'single', 'multiple'],
+        },
+      ],
+    },
+  },
+  {
     files: ['**/*.{ts,mts,cts}'],
-    extends: [tseslint.configs.recommendedTypeChecked],
+    extends: [tseslint.configs.strictTypeChecked],
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
     rules: {
-      '@typescript-eslint/consistent-type-imports': 'error',
-      '@typescript-eslint/no-unused-vars': 'error',
-      curly: ['error', 'all'],
-      eqeqeq: 'error',
-      'no-duplicate-imports': 'error',
+      '@typescript-eslint/consistent-type-imports': ['error', { fixStyle: 'inline-type-imports' }],
+      '@typescript-eslint/no-floating-promises': ['error', { ignoreVoid: false }],
+      '@typescript-eslint/no-unused-vars': ['error', { args: 'all', argsIgnorePattern: '^_' }],
+      '@typescript-eslint/switch-exhaustiveness-check': 'error',
+      '@typescript-eslint/use-unknown-in-catch-callback-variable': 'error',
     },
   },
 )

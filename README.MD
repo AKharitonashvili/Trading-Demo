@@ -10,12 +10,17 @@ Run `npm ci` at the repository root once after cloning. This installs the shared
 
 | Root command | Purpose |
 | --- | --- |
-| `npm run check` | Run ESLint and check Prettier formatting without changing files |
+| `npm run check` | Run TypeScript, ESLint and Prettier checks without changing files |
+| `npm run typecheck` | Check the probe's TypeScript types without compiling to disk |
 | `npm run lint:fix` | Apply safe ESLint fixes where available |
 | `npm run format` | Format all supported code and configuration files |
 | `npm --prefix poc test` | Compile the probe and run its tests |
 
 Before a commit, lint-staged checks staged scripts with ESLint and staged scripts, JSON, HTML, CSS and YAML with Prettier. Fix any reported problems and stage the corrections before retrying. Generated files, lockfiles and Markdown are outside the formatting checks. The commit message must follow Conventional Commits, for example `feat(poc): validate market data`.
+
+Install both dependency sets before running checks. From the root, run `npm ci` and `npm ci --prefix poc`. GitHub Actions runs the same checks and probe tests on pull requests and pushes to main.
+
+ESLint uses strict type-aware rules for source and tests. Handle rejected promises, narrow unknown data before using it and use type-only imports. Sort imports by binding within groups separated by blank lines. Prettier handles formatting. Install the recommended VS Code extensions for fixes and formatting on save.
 
 ## Run the probe
 
