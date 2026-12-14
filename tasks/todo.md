@@ -22,9 +22,9 @@ Check the proposed Render and Neon setup in an isolated project.
 
 Try Kraken from the target host and evaluate Binance if necessary.
 
-**Depends on** 1 · **Scope** S · `poc/feed.ts`, `docs/feasibility.md`
+**Depends on** 1 · **Scope** M · `poc/feed.ts`, `poc/feed.test.ts`, `poc/server.ts`, `poc/package.json`, `docs/feasibility.md`
 
-- [ ] Two pairs return history and live ticks with comparable timestamps.
+- [ ] Two pairs return history and live ticks with comparable timestamps on Render. [Local comparison passed](../docs/feasibility.md#task-2--kraken-market-data).
 - [ ] Record pair mapping, rate limits, disconnect behavior and the chosen provider.
 - [ ] **Verify** Compare a REST candle with a streamed update for the same interval.
 

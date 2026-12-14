@@ -1,4 +1,6 @@
-# Task 1 · Node.js and PostgreSQL probe
+# Trading Demo feasibility checks
+
+## Task 1 · Node.js and PostgreSQL probe
 
 **Initial Render deployment verified with Neon. Redeployment check pending.** [Run locally](../README.MD#run-the-probe) · [Checklist](../tasks/todo.md#feasibility)
 
@@ -29,3 +31,18 @@ The disposable server binds to the supplied `PORT` and runs `SELECT 1 AS probe` 
 ## Hosting limits
 
 Target cost is $0 within free allowances. [Render Free](https://render.com/docs/free) shares 750 running hours per workspace per month. Builds and outbound traffic have separate limits. [Neon Free](https://neon.com/pricing) includes 100 compute-unit hours per project each month. Frequent database probes can prevent idle compute from sleeping, so the Blueprint leaves the database check for manual verification. Confirm available quotas in the selected accounts before deploying.
+
+## Task 2 · Kraken market data
+
+**Local check passed. Render check pending.** Kraken is the provisional provider. Test Binance if hosted access fails. The local run returned 721 history rows per pair. Both streams matched the REST minute beginning 2026-12-14 18:11 UTC (Unix second 1797271860).
+
+| WebSocket pair | REST pair | Opening price on both feeds | Live close | Later REST close |
+| --- | --- | ---: | ---: | ---: |
+| BTC/USD | XBTUSD | 46512.50 | 46512.50 | 46512.50 |
+| ETH/USD | ETHUSD | 1438.02 | 1438.09 | 1437.96 |
+
+The current minute is still forming. Trades can change the closing price between requests. Compare the opening price and interval start for each pair. The probe ignores snapshots and heartbeats and waits for [Kraken trade updates](https://docs.kraken.com/api/docs/websocket-v2/ohlc/).
+
+One socket serves both subscriptions. An early disconnect, rejection or 60-second timeout fails the run. The probe closes the socket before requesting [history](https://docs.kraken.com/api/docs/rest-api/get-ohlc-data/). Requests are spaced at least 1.1 seconds apart following [Kraken's public API guidance](https://support.kraken.com/articles/206548367-what-are-the-api-rate-limits-). Retry manually after a pause. Automatic reconnection belongs to V1.
+
+Follow the [hosted check instructions](../README.MD#test-kraken-locally) and record the deployed commit and both results here. The browser relay is separate work in tasks 36–39.
