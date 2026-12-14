@@ -2,7 +2,7 @@
 
 A learning project for building a read-only cryptocurrency dashboard with TypeScript, native Node.js and PostgreSQL. Both frontend and backend use strict TypeScript without frameworks. V1 covers account registration, session login, live candlesticks and saved language and theme settings.
 
-**Status — Task 1.** The disposable TypeScript probe in `poc/` works locally with PostgreSQL. [Render and Neon verification](docs/feasibility.md) is pending. The V1 application is still in planning.
+**Status — Task 1.** The disposable TypeScript probe in `poc/` successfully queried Neon from Render. [Verification after redeployment](docs/feasibility.md) is pending. The V1 application is still in planning.
 
 ## Run the probe
 
