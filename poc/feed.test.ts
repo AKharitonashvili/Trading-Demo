@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+
 import { parseHistory, parseUpdates } from './feed.js'
 
 const row = {

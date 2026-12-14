@@ -83,7 +83,9 @@ function collectLive() {
   return new Promise<Map<Pair, Candle>>((resolve, reject) => {
     const socket = new WebSocket('wss://ws.kraken.com/v2')
     const live = new Map<Pair, Candle>()
-    const timeout = setTimeout(() => finish(new Error('Timed out waiting for trades')), 60_000)
+    const timeout = setTimeout(() => {
+      finish(new Error('Timed out waiting for trades'))
+    }, 60_000)
     function finish(error?: Error) {
       clearTimeout(timeout)
       socket.onclose = socket.onerror = socket.onmessage = socket.onopen = null
@@ -94,15 +96,20 @@ function collectLive() {
         resolve(live)
       }
     }
-    socket.onopen = () =>
+    socket.onopen = () => {
       socket.send(
         JSON.stringify({
           method: 'subscribe',
           params: { channel: 'ohlc', symbol: Object.keys(pairs), interval: 1, snapshot: false },
         }),
       )
-    socket.onerror = () => finish(new Error('Kraken WebSocket connection failed'))
-    socket.onclose = (event) => finish(new Error('Stream ended early, code ' + event.code))
+    }
+    socket.onerror = () => {
+      finish(new Error('Kraken WebSocket connection failed'))
+    }
+    socket.onclose = (event) => {
+      finish(new Error(`Stream ended early, code ${String(event.code)}`))
+    }
     socket.onmessage = (event) => {
       try {
         if (typeof event.data !== 'string') {
@@ -129,7 +136,7 @@ export async function checkFeed() {
     await delay(1100)
     const response = await fetch(url, { signal: AbortSignal.timeout(10_000) })
     if (!response.ok) {
-      throw new Error('History HTTP ' + response.status)
+      throw new Error(`History HTTP ${String(response.status)}`)
     }
     const history = parseHistory(await response.json())
     const match = history.find((bar) => bar.time === update.time)

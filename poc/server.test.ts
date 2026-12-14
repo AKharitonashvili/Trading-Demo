@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { test } from 'node:test'
+
 import { createProbe } from './server.js'
 
 await test('health checks query on every request and recover after an outage', async (t) => {
@@ -18,7 +19,7 @@ await test('health checks query on every request and recover after an outage', a
   })
   const address = server.address()
   assert.ok(address && typeof address === 'object')
-  const base = 'http://127.0.0.1:' + address.port
+  const base = `http://127.0.0.1:${String(address.port)}`
   const url = base + '/api/health'
   assert.equal((await fetch(base)).status, 404)
   assert.equal((await fetch(url, { method: 'POST' })).status, 405)
