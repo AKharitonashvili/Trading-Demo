@@ -3,15 +3,19 @@ import { once } from 'node:events'
 import { test } from 'node:test'
 import { createProbe } from './server.js'
 
-test('health checks query on every request and recover after an outage', async (t) => {
+await test('health checks query on every request and recover after an outage', async (t) => {
   let calls = 0
-  const server = createProbe(async () => {
-    if (++calls === 1) throw new Error('private database details')
-    return calls > 2
+  const server = createProbe(() => {
+    if (++calls === 1) {
+      return Promise.reject(new Error('private database details'))
+    }
+    return Promise.resolve(calls > 2)
   })
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
-  t.after(() => { server.close() })
+  t.after(() => {
+    server.close()
+  })
   const address = server.address()
   assert.ok(address && typeof address === 'object')
   const base = 'http://127.0.0.1:' + address.port
@@ -24,8 +28,11 @@ test('health checks query on every request and recover after an outage', async (
     const response = await fetch(url)
     assert.equal(response.status, status)
     assert.equal(response.headers.get('cache-control'), 'no-store')
-    assert.deepEqual(await response.json(), status === 200
-      ? { status: 'ok', database: 'connected' }
-      : { status: 'unavailable', database: 'disconnected' })
+    assert.deepEqual(
+      await response.json(),
+      status === 200
+        ? { status: 'ok', database: 'connected' }
+        : { status: 'unavailable', database: 'disconnected' },
+    )
   }
 })
