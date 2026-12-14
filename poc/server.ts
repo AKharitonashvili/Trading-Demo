@@ -1,5 +1,6 @@
 import { createServer } from 'node:http'
 import { Pool } from 'pg'
+import { checkFeed } from './feed.js'
 
 export function createProbe(checkDatabase: () => Promise<boolean>) {
   return createServer((request, response) => {
@@ -54,6 +55,14 @@ if (import.meta.main) {
     return result.rows[0]?.probe === 1
   })
   server.listen(port, '0.0.0.0', () => console.log('Probe listening on port', port))
+  if (process.env.RUN_FEED_PROBE === 'true') {
+    checkFeed().catch((error: unknown) =>
+      console.warn(
+        'Market probe failed:',
+        error instanceof Error ? error.message : 'Unknown error',
+      ),
+    )
+  }
   const shutdown = () => server.close(() => void pool.end())
   process.once('SIGINT', shutdown)
   process.once('SIGTERM', shutdown)
