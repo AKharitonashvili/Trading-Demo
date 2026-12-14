@@ -1,0 +1,7 @@
+**/dist/
+**/coverage/
+**/.local/
+public/js/
+.husky/_/
+**/package-lock.json
+**/*.[mM][dD]
