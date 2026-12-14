@@ -2,13 +2,36 @@
 
 A learning project for building a read-only cryptocurrency dashboard with TypeScript, native Node.js and PostgreSQL. Both frontend and backend use strict TypeScript without frameworks. V1 covers account registration, session login, live candlesticks and saved language and theme settings.
 
-**Status — planning only.** The repository contains documentation. The server, package manifest, lockfile, migrations and tests have yet to be created. The commands below describe the planned V1 setup and cannot run in this checkout yet.
+**Status — Task 1.** The disposable TypeScript probe in `poc/` works locally with PostgreSQL. [Render and Neon verification](docs/feasibility.md) is pending. The V1 application is still in planning.
+
+## Run the probe
+
+Use Node.js 24.13.1 or later in the 24.x line. Run the following from the repository root in PowerShell. The automated test uses a simulated database and needs no credentials.
+
+```powershell
+Set-Location poc
+npm ci
+npm test
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Set `DATABASE_URL` in `poc/.env` to an existing PostgreSQL database URL. Keep Neon TLS settings intact if using Neon. No migrations are needed. Run `npm start` from `poc/` after the test builds the server. Open [GET /api/health](http://localhost:3000/api/health) or run the following in a second terminal.
+
+```powershell
+Invoke-RestMethod http://localhost:3000/api/health
+```
+
+Expect `status: ok` and `database: connected`. A failed query returns HTTP 503. Stop with Ctrl+C. Rebuild after edits with `npm run build`.
+
+## Project documents
 
 - [Implementation plan and API contracts](tasks/plan.md)
 - [Backend architecture, data models and sequence diagrams](docs/backend-architecture.md)
 - [Task checklist](tasks/todo.md) · [Start with the disposable proof of concept](tasks/todo.md#feasibility)
 
 ## Planned local setup
+
+The remaining instructions describe the future V1 project at the repository root. They do not apply to the disposable probe.
 
 Run the commands in PowerShell from the repository root. The proposed development baseline is Node.js 24 with npm and PostgreSQL 17 with command-line tools.
 
