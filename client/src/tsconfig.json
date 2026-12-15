@@ -4,14 +4,15 @@
     "module": "ESNext",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": [],
-    "rootDir": "client",
-    "outDir": "public/js",
+    "rootDir": ".",
+    "outDir": "../dist/js",
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
     "verbatimModuleSyntax": true,
     "noEmitOnError": true,
-    "forceConsistentCasingInFileNames": true
+    "forceConsistentCasingInFileNames": true,
+    "moduleResolution": "Bundler"
   },
-  "include": ["client/**/*.ts", "shared/**/*.d.ts"]
+  "include": ["**/*.ts"]
 }

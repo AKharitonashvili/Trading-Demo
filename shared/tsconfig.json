@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "types": [],
+    "lib": ["ES2022"]
+  },
+  "include": ["types/**/*.d.ts"]
+}

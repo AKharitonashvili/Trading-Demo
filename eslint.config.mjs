@@ -3,7 +3,7 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig(
-  globalIgnores(['**/dist/**', '**/coverage/**', '**/.local/**', 'public/js/**', '.husky/_/**']),
+  globalIgnores(['**/dist/**', '**/coverage/**', '**/.local/**', '.husky/_/**']),
   js.configs.recommended,
   {
     linterOptions: {
@@ -43,18 +43,6 @@ export default defineConfig(
       '@typescript-eslint/no-unused-vars': ['error', { args: 'all', argsIgnorePattern: '^_' }],
       '@typescript-eslint/switch-exhaustiveness-check': 'error',
       '@typescript-eslint/use-unknown-in-catch-callback-variable': 'error',
-    },
-  },
-  {
-    files: ['client/**/*.ts'],
-    languageOptions: {
-      parserOptions: { projectService: false, project: './tsconfig.client.json' },
-    },
-  },
-  {
-    files: ['{src,scripts,tests,shared}/**/*.ts', 'playwright.config.ts'],
-    languageOptions: {
-      parserOptions: { projectService: false, project: './tsconfig.server.json' },
     },
   },
 )

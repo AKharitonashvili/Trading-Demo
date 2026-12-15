@@ -1,0 +1,18 @@
+{
+  "name": "@trading-demo/client",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p src && tsc",
+    "typecheck": "tsc --noEmit -p src && tsc --noEmit",
+    "dev": "npm run build && node --watch dist/scripts/start.js",
+    "test": "node --test \"dist/tests/**/*.test.js\""
+  },
+  "dependencies": {
+    "lightweight-charts": "^5.4.0"
+  },
+  "devDependencies": {
+    "@trading-demo/shared": "*",
+    "@types/node": "^24.0.0"
+  }
+}
