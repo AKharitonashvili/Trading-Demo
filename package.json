@@ -7,8 +7,10 @@
   },
   "scripts": {
     "prepare": "husky",
-    "build": "tsc -p tsconfig.server.json",
-    "build:watch": "npm run build -- --watch",
+    "build": "tsc -p tsconfig.server.json && npm run build:client",
+    "build:client": "tsc -p tsconfig.client.json",
+    "build:watch": "tsc -p tsconfig.server.json --watch",
+    "preview": "npm run build && node dist/scripts/preview.js",
     "start": "node --env-file-if-exists=.env dist/src/server.js",
     "dev": "npm run build && node --watch --env-file-if-exists=.env dist/src/server.js",
     "migrate": "node --env-file-if-exists=.env dist/src/database/migrate.js",
@@ -19,7 +21,7 @@
     "lint:fix": "npm run lint -- --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "npm run typecheck:server && tsc --noEmit -p poc/tsconfig.json",
+    "typecheck": "npm run typecheck:server && tsc --noEmit -p tsconfig.client.json && tsc --noEmit -p poc/tsconfig.json",
     "typecheck:server": "tsc --noEmit -p tsconfig.server.json",
     "check": "npm run typecheck && npm run lint && npm run format:check"
   },

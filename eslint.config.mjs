@@ -46,6 +46,12 @@ export default defineConfig(
     },
   },
   {
+    files: ['client/**/*.ts'],
+    languageOptions: {
+      parserOptions: { projectService: false, project: './tsconfig.client.json' },
+    },
+  },
+  {
     files: ['{src,scripts,tests,shared}/**/*.ts', 'playwright.config.ts'],
     languageOptions: {
       parserOptions: { projectService: false, project: './tsconfig.server.json' },

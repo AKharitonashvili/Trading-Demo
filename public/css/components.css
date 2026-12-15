@@ -1,0 +1,120 @@
+header,
+.brand,
+#theme:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+header {
+  justify-content: space-between;
+  padding: 1.5rem 0;
+  flex-wrap: wrap;
+}
+.brand {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-size: 1.25rem;
+}
+.brand svg,
+summary {
+  color: var(--accent);
+}
+#theme {
+  padding: 0.6rem 0;
+  border: 0;
+  background: transparent;
+  font-size: 0.9rem;
+  min-height: 44px;
+}
+#theme::after {
+  content: '';
+  width: 2.25rem;
+  height: 1.25rem;
+  border-radius: 1rem;
+  background: radial-gradient(circle at 28% 50%, var(--paper) 6px, transparent 7px) var(--secondary);
+}
+#theme[aria-pressed='true']::after {
+  background: radial-gradient(circle at 72% 50%, var(--paper) 6px, transparent 7px) var(--accent);
+}
+main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 4vw;
+}
+.illustration {
+  height: clamp(540px, 77vh, 760px);
+  overflow: hidden;
+  border-radius: 1.4rem;
+}
+.illustration svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+section {
+  width: min(100%, 24rem);
+  margin: auto;
+}
+fieldset {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+legend {
+  position: absolute;
+  clip-path: inset(50%);
+}
+label {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 1.3rem 0 0.45rem;
+}
+input,
+fieldset button {
+  display: block;
+  width: 100%;
+  border-radius: 0.65rem;
+  padding: 0.85rem 1rem;
+}
+input {
+  background: transparent;
+  border: 1px solid var(--line);
+  opacity: 1;
+}
+input::placeholder {
+  color: var(--secondary);
+}
+fieldset button {
+  margin: 1.6rem 0 1rem;
+  border: 0;
+  background: var(--secondary);
+  color: var(--paper);
+  font-weight: 600;
+}
+summary {
+  padding: 0.65rem 0;
+  font-weight: 600;
+}
+@media (max-width: 740px) {
+  header {
+    padding: 0.8rem 0;
+  }
+  .brand {
+    font-size: 1rem;
+    gap: 0.25rem;
+  }
+  .brand svg {
+    width: 23px;
+  }
+  main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  .illustration {
+    height: clamp(110px, 34vw, 180px);
+    border-radius: 0.8rem;
+  }
+}

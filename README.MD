@@ -2,7 +2,13 @@
 
 A learning project for building a read-only cryptocurrency dashboard with TypeScript, native Node.js and PostgreSQL. Both frontend and backend use strict TypeScript without frameworks. V1 covers account registration, session login, live candlesticks and saved language and theme settings.
 
-**Status — V1 backend scaffold.** The TypeScript server builds and listens locally. [Feasibility experiments](docs/feasibility.md) remain isolated in `poc/`.
+**Status — V1 frontend and backend scaffolds.** The login page runs in a separate local preview until the application serves page routes. [Feasibility experiments](docs/feasibility.md) remain isolated in `poc/`.
+
+## Preview the sign-in page
+
+From the repository root, run `npm ci` once after cloning and then `npm run preview`. Open [the preview](http://127.0.0.1:4174/). Try **Dark mode** or expand **What is Trading Demo?** using Tab and Enter. The sign-in fields are disabled until authentication is implemented.
+
+The preview serves only the login template, two stylesheets and the compiled browser module. Refresh after editing HTML or CSS. For TypeScript edits, run `npm run build:client -- --watch` in a second terminal and refresh after compilation. Stop the preview with Ctrl+C.
 
 ## Run the V1 scaffold
 
@@ -39,7 +45,8 @@ Run `npm ci` at the repository root once after cloning. This installs the shared
 | Root command | Purpose |
 | --- | --- |
 | `npm run check` | Run TypeScript, ESLint and Prettier checks without changing files |
-| `npm run typecheck` | Check the V1 server and probe types without writing files |
+| `npm run typecheck` | Check the browser, server and probe types without writing files |
+| `npm run build:client` | Compile browser modules from `client/` into `public/js/` |
 | `npm run typecheck:server` | Check only V1 backend types |
 | `npm run lint:fix` | Apply safe ESLint fixes where available |
 | `npm run format` | Format all supported code and configuration files |
