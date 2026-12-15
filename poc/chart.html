@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BTC/USD · Candle replay</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/chart.css" />
+    <script type="importmap">
+      { "imports": { "lightweight-charts": "/charts.mjs" } }
+    </script>
+    <script type="module" src="/chart.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1><span aria-hidden="true">₿</span> BTC/USD</h1>
+        <p>Kraken · 1 minute · Recorded</p>
+      </header>
+      <section aria-label="Bitcoin price in US dollars">
+        <div class="quote">
+          <strong id="price">—</strong>
+          <span id="time"></span>
+        </div>
+        <div id="values"></div>
+        <div
+          id="chart"
+          role="img"
+          aria-label="One-minute Bitcoin candles in chronological order"
+        ></div>
+      </section>
+      <section class="replay" aria-label="Candle replay">
+        <div class="summary">
+          <h2>Candle replay</h2>
+          <span id="count"></span>
+        </div>
+        <p role="status" id="status">Loading recorded prices…</p>
+        <div class="controls">
+          <button id="update" disabled>Update last candle</button>
+          <button id="append" disabled>Next minute</button>
+          <button id="reset" disabled>Reset</button>
+        </div>
+      </section>
+      <footer>
+        <a href="https://www.tradingview.com/">TradingView Lightweight Charts™</a>
+        © 2026 TradingView, Inc.
+      </footer>
+    </main>
+  </body>
+</html>

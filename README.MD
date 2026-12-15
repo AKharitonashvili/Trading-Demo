@@ -2,7 +2,20 @@
 
 A learning project for building a read-only cryptocurrency dashboard with TypeScript, native Node.js and PostgreSQL. Both frontend and backend use strict TypeScript without frameworks. V1 covers account registration, session login, live candlesticks and saved language and theme settings.
 
-**Status — Feasibility.** The disposable probe queried Neon from Render and verified Kraken market data locally. [Hosted checks](docs/feasibility.md) remain open. V1 is still in planning.
+**Status — Feasibility complete.** [Render checks passed](docs/feasibility.md) for Neon and Kraken. The browser chart replay passed locally.
+
+## Try the candlestick chart
+
+From the repository root with Node.js 24, install the probe dependencies once and launch the preview.
+
+```powershell
+npm ci --prefix poc
+npm run chart --prefix poc
+```
+
+Open [the local chart](http://127.0.0.1:4173/). Select **Update last candle** to change the latest close while keeping 60 candles. Select **Next minute** to append candle 61. **Reset** restores the recorded hour. Press Ctrl+C in the terminal to stop the preview.
+
+The replay uses recorded Kraken BTC/USD prices and the locally installed Lightweight Charts library. It runs independently of Neon and the hosted probe. No credentials or live connection are needed after installation.
 
 ## Development tools
 
