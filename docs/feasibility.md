@@ -2,7 +2,7 @@
 
 ## Task 1 · Node.js and PostgreSQL probe
 
-**Initial Render deployment verified with Neon. Redeployment check pending.** [Run locally](../README.MD#run-the-probe) · [Checklist](../tasks/todo.md#feasibility)
+**Neon connectivity verified before and after redeploying on Render.** [Run locally](../README.MD#run-the-probe) · [Checklist](../tasks/todo.md#feasibility)
 
 The disposable server binds to the supplied `PORT` and runs `SELECT 1 AS probe` through `pg` on every GET to `/api/health`. It checks the returned value before reporting success. The query requires no schema and writes no data.
 
@@ -26,7 +26,8 @@ The disposable server binds to the supplied `PORT` and runs `SELECT 1 AS probe` 
 | Deployment | ID | HTTP status | Database |
 | --- | --- | --- | --- |
 | Initial | Deploy ID unavailable, commit `0be2c61` | 200 | connected |
-| Redeploy | Pending | — | — |
+| Manual deployment | Commit `af519fb` | 200 | connected |
+| Same revision with feed check enabled | Commit `af519fb` | 200 | connected |
 
 ## Hosting limits
 
@@ -34,7 +35,7 @@ Target cost is $0 within free allowances. [Render Free](https://render.com/docs/
 
 ## Task 2 · Kraken market data
 
-**Local check passed. Render check pending.** Kraken is the provisional provider. Test Binance if hosted access fails. The local run returned 721 history rows per pair. Both streams matched the REST minute beginning 2026-12-14 18:11 UTC (Unix second 1797271860).
+**Kraken passed locally and on Render.** Use Kraken for V1. The local run returned 721 history rows per pair. Both streams matched the REST minute beginning 2026-12-14 18:11 UTC (Unix second 1797271860).
 
 | WebSocket pair | REST pair | Opening price on both feeds | Live close | Later REST close |
 | --- | --- | ---: | ---: | ---: |
@@ -45,4 +46,29 @@ The current minute is still forming. Trades can change the closing price between
 
 One socket serves both subscriptions. An early disconnect, rejection or 60-second timeout fails the run. The probe closes the socket before requesting [history](https://docs.kraken.com/api/docs/rest-api/get-ohlc-data/). Requests are spaced at least 1.1 seconds apart following [Kraken's public API guidance](https://support.kraken.com/articles/206548367-what-are-the-api-rate-limits-). Retry manually after a pause. Automatic reconnection belongs to V1.
 
-Follow the [hosted check instructions](../README.MD#test-kraken-locally) and record the deployed commit and both results here. The browser relay is separate work in tasks 36–39.
+### Render results
+
+Commit `af519fb` ran on Node.js 24.24.0 with `RUN_FEED_PROBE=true`. The deployment logs confirmed both pairs matched the minute beginning 2026-12-14 18:40 UTC (Unix second 1797273600).
+
+| Pair | History rows | Opening price on both feeds | Live close | REST close |
+| --- | ---: | ---: | ---: | ---: |
+| BTC/USD | 721 | 46724.10 | 46715.20 | 46715.20 |
+| ETH/USD | 721 | 1446.92 | 1446.85 | 1446.52 |
+
+The probe stops after the comparison. Set `RUN_FEED_PROBE=false` to skip it on future starts. The browser relay is separate work in tasks 36–39.
+
+## Chart replay
+
+Task 3 passed locally with Lightweight Charts 5.4.0. [Run the preview](../README.MD#try-the-candlestick-chart) to replay BTC/USD on 15 December 2026. The fixture combines 59 completed Kraken REST candles with a WebSocket observation for 16:35 UTC. The first action applies that minute's completed REST candle. The second applies the first recorded WebSocket update for 16:36.
+
+| Action | Latest minute (UTC) | Close (USD) | Series length |
+| --- | --- | ---: | ---: |
+| Load or reset | 16:35 | 44,771.80 | 60 |
+| Update last candle | 16:35 | 44,806.90 | 60 |
+| Next minute | 16:36 | 44,807.40 | 61 |
+
+Playwright drove Chrome at 1200 and 320 pixels wide. Both runs verified prices, timestamps, series lengths and keyboard navigation through append and reset. The chart resized with its container and kept the visible time range. The preview served only the chart assets and rejected a request for `.env` with HTTP 404.
+
+For V1, load sorted history once with `setData` and pass each subsequent candle to `update`. The timestamp determines whether the chart replaces the last candle or adds a new one. Continuous streaming and reconnection remain separate tasks.
+
+![Recorded BTC/USD hour in the local chart preview](chart-replay.png)

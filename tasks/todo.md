@@ -15,8 +15,8 @@ Check the proposed Render and Neon setup in an isolated project.
 **Depends on** None · **Scope** M · `poc/server.ts`, `poc/package.json`, `docs/feasibility.md`
 
 - [x] A native HTTP endpoint runs on the assigned port. [Verified locally](../docs/feasibility.md) with PostgreSQL 17.
-- [ ] A database query succeeds after redeployment. Record costs and limits.
-- [ ] **Verify** Request the deployed endpoint twice across a restart and inspect the query result.
+- [x] A database query succeeds after redeployment. Record costs and limits.
+- [x] **Verify** Request the deployed endpoint twice across a restart and inspect the query result.
 
 ### Task 2 · BE · Check exchange access
 
@@ -24,9 +24,9 @@ Try Kraken from the target host and evaluate Binance if necessary.
 
 **Depends on** 1 · **Scope** M · `poc/feed.ts`, `poc/feed.test.ts`, `poc/server.ts`, `poc/package.json`, `docs/feasibility.md`
 
-- [ ] Two pairs return history and live ticks with comparable timestamps on Render. [Local comparison passed](../docs/feasibility.md#task-2--kraken-market-data).
-- [ ] Record pair mapping, rate limits, disconnect behavior and the chosen provider.
-- [ ] **Verify** Compare a REST candle with a streamed update for the same interval.
+- [x] Two pairs return history and live ticks with comparable timestamps on Render. [Hosted comparison passed](../docs/feasibility.md#render-results).
+- [x] Record pair mapping, rate limits, disconnect behavior and the chosen provider.
+- [x] **Verify** Compare a REST candle with a streamed update for the same interval.
 
 ### Task 3 · FE · Test Lightweight Charts
 
@@ -34,14 +34,14 @@ Use captured candles in a disposable browser page.
 
 **Depends on** 2 · **Scope** M · `poc/chart.html`, `poc/chart.ts`, `docs/feasibility.md`
 
-- [ ] History renders in time order.
-- [ ] An update replaces the last bar and a new interval appends one.
-- [ ] **Verify** Resize the page and replay both events while counting bars.
+- [x] History renders in time order.
+- [x] An update replaces the last bar and a new interval appends one.
+- [x] **Verify** Resize the page and replay both events while counting bars. [Chrome results](../docs/feasibility.md#chart-replay).
 
 **Checkpoint after task 3**
 
-- [ ] Record the deployed health response, a REST candle, a live event and a chart screenshot. Keep only findings when starting V1.
-- [ ] Complete the checkpoint checks above and review results.
+- [x] Record the deployed health response, a REST candle, a live event and a chart screenshot. Keep only findings when starting V1.
+- [x] Clean install, type checks, lint, formatting, five tests and preview startup passed. Chart replay reviewed.
 
 ## Project setup
 
