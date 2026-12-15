@@ -1,0 +1,26 @@
+{
+  "name": "@trading-demo/server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "build:watch": "tsc --watch",
+    "typecheck": "tsc --noEmit",
+    "start": "node --env-file-if-exists=.env dist/src/server.js",
+    "dev": "npm run build && node --watch --env-file-if-exists=.env dist/src/server.js",
+    "migrate": "node --env-file-if-exists=.env dist/src/database/migrate.js",
+    "test:unit": "node --test \"dist/tests/unit/**/*.test.js\"",
+    "test:integration": "node --env-file-if-exists=.env --test \"dist/tests/integration/**/*.test.js\"",
+    "test": "npm run test:integration"
+  },
+  "dependencies": {
+    "pg": "^8.23.1",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@trading-demo/shared": "*",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.15.5",
+    "@types/ws": "^8.18.0"
+  }
+}
