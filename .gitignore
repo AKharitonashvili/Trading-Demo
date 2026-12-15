@@ -3,4 +3,4 @@ dist/
 .env*
 !.env.example
 *.tsbuildinfo
-public/js/
+/.local/

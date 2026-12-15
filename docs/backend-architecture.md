@@ -49,14 +49,14 @@ flowchart TB
 
 | Proposed path | Responsibility | Boundary |
 | --- | --- | --- |
-| `src/server.ts`, `src/config/` | Validate environment, create the pool, wire routes and upgrades, close resources on shutdown | Keep request-specific state out of configuration |
-| `src/router.ts`, `src/routes/` | Match method and pathname, select access policy and handler | Unknown path → 404. Unsupported method → 405 |
-| `src/middleware/` | Check origins, request size, JSON type, rate limits and session cookies | Resolve the current user before protected handlers run |
-| `src/views/`, `public/` | Serve complete HTML by route and public assets by allowlist | Never expose the views directory as static files |
-| `src/controllers/`, `src/validators/` | Validate fields, invoke use cases and select public response fields | Keep SQL and provider formats outside HTTP handlers |
-| `src/services/` | Hash passwords, manage sessions and normalize exchange data | Accept plain values and return application models |
-| `src/repositories/`, `src/database/` | Execute parameterized SQL through the shared pg pool and run ordered migrations | Keep database records private to the server |
-| `src/websocket/` | Authorize upgrades, track subscribers, forward events and release connections | Reuse the HTTP session service and exchange adapter |
+| `server/src/server.ts`, `server/src/config/` | Validate environment, create the pool, wire routes and upgrades, close resources on shutdown | Keep request-specific state out of configuration |
+| `server/src/router.ts`, `server/src/routes/` | Match method and pathname, select access policy and handler | Unknown path → 404. Unsupported method → 405 |
+| `server/src/middleware/` | Check origins, request size, JSON type, rate limits and session cookies | Resolve the current user before protected handlers run |
+| `client/src/pages/`, `client/src/styles/`, `client/dist/js/`, `client/public/` | Serve complete HTML by route and public assets by allowlist | Never expose the pages directory as static files |
+| `server/src/controllers/`, `server/src/validators/` | Validate fields, invoke use cases and select public response fields | Keep SQL and provider formats outside HTTP handlers |
+| `server/src/services/` | Hash passwords, manage sessions and normalize exchange data | Accept plain values and return application models |
+| `server/src/repositories/`, `server/src/database/` | Execute parameterized SQL through the shared pg pool and run ordered migrations | Keep database records private to the server |
+| `server/src/websocket/` | Authorize upgrades, track subscribers, forward events and release connections | Reuse the HTTP session service and exchange adapter |
 
 ## Database
 
@@ -100,36 +100,17 @@ Apply migrations in order under a transaction lock. Advance the schema version i
 
 | Compiler project | Inputs | Output |
 | --- | --- | --- |
-| `tsconfig.server.json` | `src/`, `scripts/`, tests and Playwright configuration, NodeNext modules with project root as `rootDir` | `dist/src/server.js`, `dist/src/database/migrate.js`, compiled scripts and tests |
-| `tsconfig.client.json` | `client/` as `rootDir`, ES modules and DOM types, no Node globals | Browser JavaScript under `public/js/` |
+| `server/tsconfig.json` | Server source and tests with NodeNext modules | `server/dist/src/` and `server/dist/tests/` |
+| `client/src/tsconfig.json` | Browser ES modules and DOM types, no Node globals | `client/dist/js/` |
+| `client/tsconfig.json` | Node preview tools and tests | `client/dist/scripts/` and `client/dist/tests/` |
+| `shared/tsconfig.json` | Public declarations only | No emitted files |
 
-Enable `strict` and `noEmitOnError` in both projects. Use explicit `.js` extensions for relative runtime imports. Keep shared declarations type-only and import them with `import type`. Serve generated browser modules by allowlist. Deploy HTML, CSS, locale JSON and SQL migrations alongside the compiled output and resolve these assets from the project root.
+Enable `strict` and `noEmitOnError` in emitting projects. Use explicit `.js` extensions for relative runtime imports. Keep shared declarations type-only and import them with `import type`. Serve generated browser modules by allowlist. Deploy HTML, CSS, locale JSON and SQL migrations alongside the compiled output and resolve these assets from the project root.
 
 ## Application models
 
-Define the public contracts in `shared/contracts.d.ts`. Keep session context, credential hashes and SQL row types inside `src/`. Validate request bodies, WebSocket frames and exchange responses as unknown data before using their typed values.
+Import [public contracts](../shared/types/contracts.d.ts) with `import type` from `@trading-demo/shared`. Keep session context, credential hashes and SQL row types inside `server/src/`. Validate request bodies, WebSocket frames and exchange responses as unknown data before using their typed values.
 
-```ts
-export type PublicUser = { id: string; email: string }
-export type Preferences = {
-  theme: 'light' | 'dark' | 'system'
-  language: 'en' | 'ka' | 'ru'
-}
-export type TradingPair = { id: string; label: string }
-export type Candle = {
-  time: number
-  open: number
-  high: number
-  low: number
-  close: number
-}
-type Channel = { symbol: string; interval: string }
-export type Subscribe = Channel & { type: 'subscribe' }
-export type MarketEvent = Channel & (
-  | { type: 'candle'; candle: Candle }
-  | { type: 'status'; state: 'live' | 'stale' }
-)
-```
 Map private database fields to explicit public response fields. The following examples show the proposed wire format. The account ID is abbreviated for readability.
 
 | Model | Example | Lifetime |

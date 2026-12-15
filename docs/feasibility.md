@@ -2,7 +2,7 @@
 
 ## Task 1 · Node.js and PostgreSQL probe
 
-**Neon connectivity verified before and after redeploying on Render.** [Run locally](../README.MD#run-the-probe) · [Checklist](../tasks/todo.md#feasibility)
+**Neon connectivity verified before and after redeploying on Render.** [Run locally](https://github.com/AKharitonashvili/Trading-Demo/blob/4841bee3eac0263c7aff693d83d1ae07db9f77a8/README.MD#run-the-probe) · [Checklist](../tasks/todo.md#feasibility)
 
 The disposable server binds to the supplied `PORT` and runs `SELECT 1 AS probe` through `pg` on every GET to `/api/health`. It checks the returned value before reporting success. The query requires no schema and writes no data.
 
@@ -59,7 +59,7 @@ The probe stops after the comparison. Set `RUN_FEED_PROBE=false` to skip it on f
 
 ## Chart replay
 
-Task 3 passed locally with Lightweight Charts 5.4.0. [Run the preview](../README.MD#try-the-candlestick-chart) to replay BTC/USD on 15 December 2026. The fixture combines 59 completed Kraken REST candles with a WebSocket observation for 16:35 UTC. The first action applies that minute's completed REST candle. The second applies the first recorded WebSocket update for 16:36.
+Task 3 passed locally with Lightweight Charts 5.4.0. [Run the preview](https://github.com/AKharitonashvili/Trading-Demo/blob/4841bee3eac0263c7aff693d83d1ae07db9f77a8/README.MD#try-the-candlestick-chart) to replay BTC/USD on 15 December 2026. The fixture combines 59 completed Kraken REST candles with a WebSocket observation for 16:35 UTC. The first action applies that minute's completed REST candle. The second applies the first recorded WebSocket update for 16:36.
 
 | Action | Latest minute (UTC) | Close (USD) | Series length |
 | --- | --- | ---: | ---: |

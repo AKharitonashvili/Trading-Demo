@@ -2,92 +2,58 @@
 
 A learning project for building a read-only cryptocurrency dashboard with TypeScript, native Node.js and PostgreSQL. Both frontend and backend use strict TypeScript without frameworks. V1 covers account registration, session login, live candlesticks and saved language and theme settings.
 
-**Status — V1 frontend and backend scaffolds.** The login page runs in a separate local preview until the application serves page routes. [Feasibility experiments](docs/feasibility.md) remain isolated in `poc/`.
+**Current status** · The login preview and HTTP scaffold run locally. Sign-in is disabled. Task 6 adds backend configuration and health checks.
 
-## Preview the sign-in page
+## Run locally
 
-From the repository root, run `npm ci` once after cloning and then `npm run preview`. Open [the preview](http://127.0.0.1:4174/). Try **Dark mode** or expand **What is Trading Demo?** using Tab and Enter. The sign-in fields are disabled until authentication is implemented.
-
-The preview serves only the login template, two stylesheets and the compiled browser module. Refresh after editing HTML or CSS. For TypeScript edits, run `npm run build:client -- --watch` in a second terminal and refresh after compilation. Stop the preview with Ctrl+C.
-
-## Run the V1 scaffold
-
-Use Node.js 24.13.1 or later in the 24.x line. Run these commands in PowerShell from the repository root.
+Use Node.js 24.13.1 or later in the 24.x line with npm. In PowerShell at the repository root, run the following. No database or environment file is needed yet.
 
 ```powershell
 npm ci
-npm run build
-npm run test:integration
-npm start
+npm run dev
 ```
 
-Open [the local server](http://127.0.0.1:3000/). All paths currently return **404** because routes and pages are still pending. The integration test verifies this response. No database or environment file is required for the scaffold. Stop with Ctrl+C.
+- Open [the login preview](http://127.0.0.1:4174/). Try the theme button and expand **What is Trading Demo?** with Tab and Enter.
+- The [HTTP server](http://127.0.0.1:3000/) returns **404** for all routes until routing is implemented.
+- Stop both with Ctrl+C. The combined command builds once and loads the preview alongside the backend in one Node process. The two local ports are temporary. Task 9 will serve pages and approved assets through the backend.
 
-For development, run `npm run dev` instead of `npm start`. It builds once and restarts Node when compiled modules change. Run `npm run build:watch` in a second terminal to compile TypeScript edits automatically.
+## Where files belong
 
-## Try the candlestick chart
+| Workspace | Source | Generated output |
+| --- | --- | --- |
+| `client/` | `src/pages/` for HTML, `src/styles/` for CSS, `src/main.ts` for browser code. Preview tools and tests live in `scripts/` and `tests/`. | `client/dist/js/` for browser modules, `client/dist/scripts/` and `client/dist/tests/` for Node |
+| `server/` | `src/server.ts` for HTTP, `tests/integration/` for server tests | `server/dist/` |
+| `shared/` | [Public API types](shared/types/contracts.d.ts) imported with `import type` from `@trading-demo/shared` | Declarations only |
 
-From the repository root with Node.js 24, install the probe dependencies once and launch the preview.
+One root lockfile pins all three npm workspaces. Run commands from the root. Keep credentials in the server workspace. Only explicitly listed assets are served by the preview.
 
-```powershell
-npm ci --prefix poc
-npm run chart --prefix poc
-```
+## Development commands
 
-Open [the local chart](http://127.0.0.1:4173/). Select **Update last candle** to change the latest close while keeping 60 candles. Select **Next minute** to append candle 61. **Reset** restores the recorded hour. Press Ctrl+C in the terminal to stop the preview.
-
-The replay uses recorded Kraken BTC/USD prices and the locally installed Lightweight Charts library. It runs independently of Neon and the hosted probe. No credentials or live connection are needed after installation.
-
-## Development tools
-
-Run `npm ci` at the repository root once after cloning. This installs the shared development tools and activates Husky in this checkout. The probe has its own dependencies and still needs a separate install under `poc/`.
-
-| Root command | Purpose |
+| Command | Purpose |
 | --- | --- |
-| `npm run check` | Run TypeScript, ESLint and Prettier checks without changing files |
-| `npm run typecheck` | Check the browser, server and probe types without writing files |
-| `npm run build:client` | Compile browser modules from `client/` into `public/js/` |
-| `npm run typecheck:server` | Check only V1 backend types |
-| `npm run lint:fix` | Apply safe ESLint fixes where available |
-| `npm run format` | Format all supported code and configuration files |
-| `npm --prefix poc test` | Compile the probe and run its tests |
+| `npm run dev --workspace client` or `npm run preview` | Build and start only the login preview |
+| `npm run dev --workspace server` | Build and start only the backend |
+| `npm run build` | Compile the frontend, preview tools, backend and tests |
+| `npm start` | Start the compiled backend only |
+| `npm run check` | Check workspace types, ESLint and Prettier |
+| `npm test` | Run both compiled test suites after building |
+| `npm test --workspace client` | Check preview assets and access restrictions after building |
+| `npm run test:integration` | Run compiled server integration tests |
+| `npm run lint:fix` and `npm run format` | Apply lint fixes and formatting |
 
-Before a commit, lint-staged checks staged scripts with ESLint and staged scripts, JSON, HTML, CSS and YAML with Prettier. Fix any reported problems and stage the corrections before retrying. Generated files, lockfiles and Markdown are outside the formatting checks. The commit message must follow Conventional Commits, for example `feat(poc): validate market data`.
+Refresh after HTML or CSS edits. For browser TypeScript, run `npm run build:client -- --watch` in a second terminal and refresh after compilation. For backend TypeScript use `npm run build:watch`. Node restarts when loaded server modules change.
 
-Install both dependency sets before running repository-wide checks. From the root, run `npm ci` and `npm ci --prefix poc`. GitHub Actions runs the checks, server build, integration tests and probe tests on pull requests and pushes to main.
+The root install activates Husky. Before committing, lint-staged checks staged scripts with ESLint and staged scripts, JSON, HTML, CSS and YAML with Prettier. Commit messages must follow Conventional Commits. GitHub Actions installs both dependency sets, checks, builds and runs both suites.
 
-ESLint uses strict type-aware rules for source and tests. Handle rejected promises, narrow unknown data before using it and use type-only imports. Sort imports by binding within groups separated by blank lines. Prettier handles formatting. Install the recommended VS Code extensions for fixes and formatting on save.
+## Separate proof of concept
 
-## Run the probe
-
-Use Node.js 24.13.1 or later in the 24.x line. Run the following from the repository root in PowerShell. The automated test uses a simulated database and needs no credentials.
-
-```powershell
-Set-Location poc
-npm ci
-npm test
-if (!(Test-Path .env)) { Copy-Item .env.example .env }
-```
-
-Set `DATABASE_URL` in `poc/.env` to an existing PostgreSQL database URL. Keep Neon TLS settings intact if using Neon. No migrations are needed. Run `npm start` from `poc/` after the test builds the server. Open [GET /api/health](http://localhost:3000/api/health) or run the following in a second terminal.
-
-```powershell
-Invoke-RestMethod http://localhost:3000/api/health
-```
-
-Expect `status: ok` and `database: connected`. A failed query returns HTTP 503. Stop with Ctrl+C. Rebuild after edits with `npm run build`.
-
-## Test Kraken locally
-
-From `poc/`, run `npm run feed` after installing dependencies. No exchange credentials, database or running web server are needed. The command listens for a live trade on both BTC/USD and ETH/USD, then fetches one-minute price history. It exits after comparing timestamps and opening prices. A quiet market can trigger the 60-second wait limit.
-
-For a hosted check, deploy the updated probe and set `RUN_FEED_PROBE=true` in Render's environment. Each server start then runs one check in the background. Look for `Kraken check passed for both pairs` in the logs. Disable the flag after verification. The database health endpoint is independent of this check.
+The original Render service still uses `poc/render.yaml`. Install probe dependencies with `npm ci --prefix poc` before running repository-wide checks. See the [original probe instructions](https://github.com/AKharitonashvili/Trading-Demo/blob/4841bee3eac0263c7aff693d83d1ae07db9f77a8/README.MD#run-the-probe).
 
 ## Project documents
 
 - [Implementation plan and API contracts](tasks/plan.md)
 - [Backend architecture, data models and sequence diagrams](docs/backend-architecture.md)
-- [Task checklist](tasks/todo.md) · [Start with the disposable proof of concept](tasks/todo.md#feasibility)
+- [Task checklist](tasks/todo.md)
 
 ## Planned local setup
 
@@ -131,10 +97,10 @@ createdb -U postgres --owner=trading_demo trading_demo_test
 Copy the example once, preserving any existing local settings.
 
 ```powershell
-if (!(Test-Path .env)) { Copy-Item .env.example .env }
+if (!(Test-Path server/.env)) { Copy-Item server/.env.example server/.env }
 ```
 
-Edit `.env` with the proposed values below. Replace `PASSWORD` in both URLs with the URL-encoded application role password. Keep this file out of version control. Reserve the test database for disposable test data.
+Edit `server/.env` with the proposed values below. Replace `PASSWORD` in both URLs with the URL-encoded application role password. Keep this file out of version control. Reserve the test database for disposable test data.
 
 ```dotenv
 NODE_ENV=development
@@ -149,7 +115,7 @@ Kraken passed the hosted feasibility checks. Live prices require outbound HTTPS 
 
 ### 5. Run the application
 
-The planned npm scripts load local settings from `.env`. Apply migrations before the first start and whenever new migrations land.
+The planned npm scripts load local settings from `server/.env`. Apply migrations before the first start and whenever new migrations land.
 
 ```powershell
 npm run typecheck
@@ -158,7 +124,7 @@ npm run migrate
 npm run dev
 ```
 
-`npm run typecheck` checks both strict TypeScript projects without emitting files. `npm run build` compiles server and test sources into `dist/` and browser modules into `public/js/`. `npm run dev` watches both projects and restarts Node on server changes. Refresh the browser after frontend changes.
+`npm run typecheck` checks all workspaces without emitting files. `npm run build` compiles server and test sources into `server/dist/` and browser modules into `client/dist/js/`. `npm run dev` starts the development servers and watches loaded Node modules. Refresh the browser after frontend changes.
 
 Open [the local app](http://localhost:3000/) and expect a redirect to login. Register a test account, sign in and refresh the market page. Check that the session survives a refresh and logout blocks access to the dashboard.
 
@@ -168,7 +134,7 @@ To check the server independently, run this in another PowerShell window.
 Invoke-RestMethod http://localhost:3000/api/health
 ```
 
-Stop the server with Ctrl+C. For a non-watching start, run `npm run build` after source changes, then `npm start` to launch `dist/src/server.js`. If port 3000 is occupied, change both `PORT` and `APP_ORIGIN` and use the matching browser URL.
+Stop the server with Ctrl+C. For a non-watching start, run `npm run build` after source changes, then `npm start` to launch `server/dist/src/server.js`. If port 3000 is occupied, change both `PORT` and `APP_ORIGIN` and use the matching browser URL.
 
 ## Planned checks
 
