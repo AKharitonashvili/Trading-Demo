@@ -8,6 +8,8 @@ For each task run the named check plus any listed test file using `node --test s
 
 ## Feasibility
 
+Paths for tasks 1–3 refer to the [archived revision](../README.MD#archived-proof-of-concept).
+
 ### Task 1 · Ops · Deploy a disposable Node probe
 
 Check the proposed Render and Neon setup in an isolated project.
@@ -71,6 +73,8 @@ Configure strict browser ES modules with DOM types and create the first responsi
 - [x] 5.2 FE. Move the login page, browser code and preview into `client/`. Verify preview access and the theme toggle at 320px and 1180px.
 - [x] 5.3 BE. Move the HTTP server and tests into `server/`. Verify the unknown-route test.
 - [x] 5.4 Shared. Extract type-only contracts into `shared/types/` and type-check the workspace.
+- [x] 5.5 Ops. Preserve the tested probe at `4841bee` and document recovery.
+- [ ] Before merging the archive removal, retire or repoint the Render Blueprint that uses `poc/render.yaml`.
 
 ### Task 6 · BE · Start the HTTP server
 

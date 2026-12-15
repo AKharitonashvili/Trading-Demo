@@ -43,11 +43,21 @@ One root lockfile pins all three npm workspaces. Run commands from the root. Kee
 
 Refresh after HTML or CSS edits. For browser TypeScript, run `npm run build:client -- --watch` in a second terminal and refresh after compilation. For backend TypeScript use `npm run build:watch`. Node restarts when loaded server modules change.
 
-The root install activates Husky. Before committing, lint-staged checks staged scripts with ESLint and staged scripts, JSON, HTML, CSS and YAML with Prettier. Commit messages must follow Conventional Commits. GitHub Actions installs both dependency sets, checks, builds and runs both suites.
+The root install activates Husky. Before committing, lint-staged checks staged scripts with ESLint and staged scripts, JSON, HTML, CSS and YAML with Prettier. Commit messages must follow Conventional Commits. GitHub Actions installs once, checks, builds and runs both suites.
 
-## Separate proof of concept
+## Archived proof of concept
 
-The original Render service still uses `poc/render.yaml`. Install probe dependencies with `npm ci --prefix poc` before running repository-wide checks. See the [original probe instructions](https://github.com/AKharitonashvili/Trading-Demo/blob/4841bee3eac0263c7aff693d83d1ae07db9f77a8/README.MD#run-the-probe).
+[Tasks 1–3](docs/feasibility.md) used a separate [probe at revision 4841bee](https://github.com/AKharitonashvili/Trading-Demo/tree/4841bee3eac0263c7aff693d83d1ae07db9f77a8/poc). To replay the chart, run the commands below from a clone with that revision available. The separate checkout also contains the original [database and feed instructions](https://github.com/AKharitonashvili/Trading-Demo/blob/4841bee3eac0263c7aff693d83d1ae07db9f77a8/README.MD#run-the-probe).
+
+```powershell
+git worktree add --detach ../Trading-Demo-probe 4841bee3eac0263c7aff693d83d1ae07db9f77a8
+npm ci --prefix ../Trading-Demo-probe/poc
+npm run chart --prefix ../Trading-Demo-probe/poc
+```
+
+Open [the chart](http://127.0.0.1:4173/) and try **Update last candle**, **Next minute** and **Reset**. Stop with Ctrl+C.
+
+**Render** · Before merging the probe removal, retire the old service or point its Blueprint at a branch retaining `poc/render.yaml` and the `poc/` build directory. The V1 scaffold is local only.
 
 ## Project documents
 
