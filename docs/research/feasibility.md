@@ -2,7 +2,7 @@
 
 ## Task 1 · Node.js and PostgreSQL probe
 
-**Neon connectivity verified before and after redeploying on Render.** [Run locally](https://github.com/AKharitonashvili/Trading-Demo/blob/4841bee3eac0263c7aff693d83d1ae07db9f77a8/README.MD#run-the-probe) · [Checklist](../tasks/todo.md#feasibility)
+**Neon connectivity verified before and after redeploying on Render.** [Run locally](https://github.com/AKharitonashvili/Trading-Demo/blob/4841bee3eac0263c7aff693d83d1ae07db9f77a8/README.MD#run-the-probe) · [Checklist](../planning/todo.md#feasibility)
 
 The disposable server binds to the supplied `PORT` and runs `SELECT 1 AS probe` through `pg` on every GET to `/api/health`. It checks the returned value before reporting success. The query requires no schema and writes no data.
 

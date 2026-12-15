@@ -7,9 +7,9 @@ This is the canonical instruction file for the whole repository, including all n
 Trading Demo is a learning project for building a read-only cryptocurrency dashboard. V1 teaches browser APIs, HTTP routing, sessions, PostgreSQL, live data, testing and deployment. Future rewrites should preserve user behavior and reuse acceptance tests. Order execution and balances are outside V1.
 
 - Read [README.MD](README.MD) for current setup and runnable commands.
-- Use [the implementation plan](tasks/plan.md) for scope and API contracts, and [the checklist](tasks/todo.md) for task order, dependencies and acceptance criteria.
-- Consult [the backend specification](docs/backend-architecture.md) for data models, access rules and request flows.
-- Keep experiments in `poc/` for tasks 1–3. Record evidence in [the feasibility report](docs/feasibility.md). Start V1 from a clean scaffold at task 4. Carry forward findings without copying the probe architecture.
+- Use [the implementation plan](docs/planning/plan.md) for scope and API contracts, and [the checklist](docs/planning/todo.md) for task order, dependencies and acceptance criteria.
+- Consult [the backend specification](docs/architecture/backend-architecture.md) for data models, access rules and request flows.
+- Keep experiments in `poc/` for tasks 1–3. Record evidence in [the feasibility report](docs/research/feasibility.md). Start V1 from a clean scaffold at task 4. Carry forward findings without copying the probe architecture.
 
 ## Operating Modes
 
@@ -28,7 +28,7 @@ Use Mentor mode by default for learning and open-ended questions. Follow an expl
 
 - Use strict TypeScript and ES modules for frontend, backend, scripts and tests. Compile with `tsc`. Keep runtime input validation at every external boundary.
 - Build a multi-page application with semantic HTML, CSS and native browser APIs. Use native Node.js HTTP and a custom router on the same origin. Avoid frontend, backend, authentication and CSS frameworks, ORMs and unnecessary build tools.
-- Keep browser code, HTML and styles in `client/src/`, preview tools in `client/scripts/`, backend code in `server/src/` and public declarations in `shared/types/contracts.d.ts`. Use `import type` from `@trading-demo/shared`. Keep private database types and environment files on the server. Ignore generated workspace `dist/` folders.
+- Keep browser code, HTML and styles in `apps/client/src/`, preview tools in `apps/client/scripts/`, backend code in `apps/server/src/` and public declarations in `packages/contracts/types/contracts.d.ts`. Use `import type` from `@trading-demo/shared`. Keep private database types and environment files on the server. Ignore generated workspace `dist/` folders.
 - Use PostgreSQL with `pg` and ordered SQL migrations for users, sessions and preferences. Use REST for historical data, `ws` for live updates and Lightweight Charts for candlesticks. Isolate the exchange adapter and choose the provider after feasibility testing.
 - Cover registration, login, logout, protected market access, pair selection, historical charts, live prices and connection status. Handle reconnection, stale data and pair changes explicitly.
 - Support light, dark and system themes, plus English, Georgian and Russian dictionaries. Persist guest settings in localStorage and account settings in PostgreSQL. Keep private pages out of search indexes.
@@ -89,7 +89,7 @@ Use Mentor mode by default for learning and open-ended questions. Follow an expl
 
 ## Code Quality
 
-- Always follow the root [ESLint configuration](eslint.config.mjs) and [Prettier configuration](.prettierrc.json) when generating, editing or reviewing code. Use the installed project versions. Prettier owns formatting and ESLint enforces code quality and TypeScript safety.
+- Keep local ESLint rules in `tooling/eslint/`. Always follow the root [ESLint configuration](eslint.config.mjs) and [Prettier configuration](.prettierrc.json) when generating, editing or reviewing code. Use the installed project versions. Prettier owns formatting and ESLint enforces code quality and TypeScript safety.
 - Format edited files with `npx prettier --write <paths>` and run `npm run check` from the repository root before handing off code. Run the applicable build and tests separately. Fix violations introduced by your work and report pre-existing failures without rewriting unrelated files.
 - Never bypass Git hooks, suppress lint errors, relax rules or exclude files just to pass checks. Preserve partial staging. Do not stage files or create a commit unless asked.
 
@@ -134,8 +134,8 @@ Use Mentor mode by default for learning and open-ended questions. Follow an expl
 
 ## Frontend
 
-- Reuse existing component classes in `client/src/styles/components.css`. Keep selectors shallow and use IDs only for behavior and accessibility.
-- Reuse custom properties in `client/src/styles/global.css` for colors, spacing, radii and motion. Add a token only when existing values do not fit. Respect reduced motion and use relative font sizes.
+- Reuse existing component classes in `apps/client/src/styles/components.css`. Keep selectors shallow and use IDs only for behavior and accessibility.
+- Reuse custom properties in `apps/client/src/styles/global.css` for colors, spacing, radii and motion. Add a token only when existing values do not fit. Respect reduced motion and use relative font sizes.
 - Leave one blank line between CSS blocks. Run `npm run lint:css -- --fix` to insert missing lines. Use Prettier for the remaining formatting.
 - Use semantic HTML.
 - Follow accessibility best practices.
@@ -151,6 +151,7 @@ Use Mentor mode by default for learning and open-ended questions. Follow an expl
 
 ## Backend
 
+- Group feature code under `apps/server/src/modules/<feature>/`. Keep reusable HTTP infrastructure in `core/`, request checks in `middleware/` and database setup in `database/`. Create folders when their first implementation lands.
 - Keep route handlers focused and small.
 - Separate business logic from HTTP handling.
 - Validate request payloads.
@@ -176,7 +177,7 @@ Use Mentor mode by default for learning and open-ended questions. Follow an expl
 ## Testing
 
 - Use `node:test` for unit and integration tests and Playwright for browser journeys. Use isolated test databases and deterministic exchange fixtures.
-- Run workspace tests under `client/tests/` and `server/tests/` with `npm test` after building from the root. Reserve `tests/e2e/` for cross-application journeys.
+- Run workspace tests under `apps/client/tests/` and `apps/server/tests/` with `npm test` after building from the root. Reserve `tests/e2e/` for cross-application journeys.
 - For V1, run the relevant README commands once configured. Check lint, strict types and compilation before running compiled Node tests. Report skipped checks and their reasons.
 - Write tests for important business logic.
 - Test expected behavior and failure scenarios.
@@ -201,7 +202,7 @@ Use Mentor mode by default for learning and open-ended questions. Follow an expl
 - Keep documentation synchronized with implementation.
 - Update README when setup instructions change.
 - Document significant architectural decisions.
-- Document new environment variables in `server/.env.example`.
+- Document new environment variables in `apps/server/.env.example`.
 - Document API contracts when changed.
 
 ## Definition of Done

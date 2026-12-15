@@ -6,12 +6,13 @@ Start with [tasks 1–3](todo.md#feasibility) in a disposable project. Record th
 
 ## Architecture
 
-See the [backend diagrams and model specification](../docs/backend-architecture.md) for module boundaries, PostgreSQL constraints and message flows.
+See the [backend diagrams and model specification](../architecture/backend-architecture.md) for module boundaries, PostgreSQL constraints and message flows.
 
-- Write backend, browser, tests and scripts in strict TypeScript. Compile native ES modules with `tsc`. Keep browser sources in `client/src/` and server sources in `server/src/`. Share type-only API contracts through `shared/types/contracts.d.ts`. Validate external input at runtime.
+- Write backend, browser, tests and scripts in strict TypeScript. Compile native ES modules with `tsc`. Keep browser sources in `apps/client/src/` and server sources in `apps/server/src/`. Share type-only API contracts through `packages/contracts/types/contracts.d.ts`. Validate external input at runtime.
 - Use npm workspaces with one lockfile. Run checks and builds from the root. Each workspace owns its dependencies and tests. The temporary login preview runs separately until task 9.
 - One native Node.js process serves a multi-page application, JSON and WebSockets on one origin. A custom router dispatches to controllers, services and parameterized SQL repositories. Use native modules without a framework, ORM or bundler.
-- FE owns the complete HTML files under `client/src/pages/` and the browser sources in `client/src/`. Styles live in `client/src/styles/`, compiled modules in `client/dist/js/` and future dictionaries in `client/public/locales/`. BE owns the route policy and asset allowlist. A template's location never grants direct HTTP access.
+- FE owns the complete HTML files under `apps/client/src/pages/` and the browser sources in `apps/client/src/`. Styles live in `apps/client/src/styles/`, compiled modules in `apps/client/dist/js/` and future dictionaries in `apps/client/public/locales/`. BE owns the route policy and asset allowlist. A template's location never grants direct HTTP access.
+- Group backend routes, controllers, services, validators and repositories by feature in `apps/server/src/modules/`. Share the router through `core/` and keep database connections and migrations in `database/`.
 - PostgreSQL holds three application tables. `users` owns the normalized email and salted scrypt hash. `sessions` holds many expiring token digests per user. `preferences` has at most one row per user. Use a database schema comment for the current migration version and serialize migrations in a transaction.
 - The server adapts one exchange to a common data format. The browser consumes only same-origin endpoints. Keep provider credentials, if needed, on the server. Use recorded fixtures for automated tests.
 - Start with one Render instance and persistent Neon storage. Keep active sockets and temporary rate counters in memory. Revisit shared rate limits and session revocation before scaling out.

@@ -22,5 +22,5 @@ jobs:
       - run: npm run check
       - run: npm run build
       - run: npm run test:integration
-      - run: npm test --workspace client
+      - run: npm test --workspace apps/client
       - run: npm --prefix poc test
