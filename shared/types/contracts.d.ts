@@ -1,3 +1,4 @@
+export type HealthResponse = { status: 'ok' }
 export type PublicUser = { id: string; email: string }
 export type Preferences = {
   theme: 'light' | 'dark' | 'system'
