@@ -45,4 +45,10 @@ export default defineConfig(
       '@typescript-eslint/use-unknown-in-catch-callback-variable': 'error',
     },
   },
+  {
+    files: ['{src,scripts,tests,shared}/**/*.ts', 'playwright.config.ts'],
+    languageOptions: {
+      parserOptions: { projectService: false, project: './tsconfig.server.json' },
+    },
+  },
 )
