@@ -14,7 +14,7 @@
     <script type="module" src="/js/main.js"></script>
   </head>
   <body>
-    <header>
+    <header class="site-header">
       <div class="brand">
         <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
           <path d="M6 14v16M16 4v21M26 0v16" stroke="currentColor" stroke-width="2" />
@@ -22,9 +22,11 @@
         </svg>
         Trading Demo
       </div>
-      <button id="theme" type="button" aria-pressed="false" hidden>Dark mode</button>
+      <button id="theme" class="theme-switch" type="button" aria-pressed="false" hidden>
+        Dark mode
+      </button>
     </header>
-    <main>
+    <main class="auth-layout">
       <div class="illustration" aria-hidden="true">
         <svg viewBox="0 0 560 620" preserveAspectRatio="xMidYMid slice">
           <defs>
@@ -72,24 +74,31 @@
           </g>
         </svg>
       </div>
-      <section aria-labelledby="heading">
+      <section class="auth-panel" aria-labelledby="heading">
         <h1 id="heading">Sign in</h1>
         <p>Preview only. Sign-in is unavailable while we build the dashboard.</p>
-        <fieldset disabled>
-          <legend>Account details</legend>
-          <label for="email">Email address</label>
-          <input id="email" type="email" autocomplete="username" placeholder="you@example.com" />
-          <label for="password">Password</label>
+        <fieldset class="form-group" disabled>
+          <legend class="visually-hidden">Account details</legend>
+          <label class="field-label" for="email">Email address</label>
           <input
+            class="text-field"
+            id="email"
+            type="email"
+            autocomplete="username"
+            placeholder="you@example.com"
+          />
+          <label class="field-label" for="password">Password</label>
+          <input
+            class="text-field"
             id="password"
             type="password"
             autocomplete="current-password"
             placeholder="Enter your password"
           />
-          <button type="button">Sign in</button>
+          <button class="button" type="button">Sign in</button>
         </fieldset>
         <details>
-          <summary>What is Trading Demo?</summary>
+          <summary class="disclosure-label">What is Trading Demo?</summary>
           <p>
             A practice dashboard for following cryptocurrency prices and reading charts. You won’t
             need to deposit money or place trades.

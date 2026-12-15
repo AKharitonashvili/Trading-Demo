@@ -36,6 +36,7 @@ One root lockfile pins all three npm workspaces. Run commands from the root. Kee
 | `npm run build` | Compile the frontend, preview tools, backend and tests |
 | `npm start` | Start the compiled backend only |
 | `npm run check` | Check workspace types, ESLint and Prettier |
+| `npm run lint:css` | Check CSS with ESLint, including component rules in the client |
 | `npm test` | Run both compiled test suites after building |
 | `npm test --workspace client` | Check preview assets and access restrictions after building |
 | `npm run test:integration` | Run compiled server integration tests |
@@ -44,6 +45,14 @@ One root lockfile pins all three npm workspaces. Run commands from the root. Kee
 Refresh after HTML or CSS edits. For browser TypeScript, run `npm run build:client -- --watch` in a second terminal and refresh after compilation. For backend TypeScript use `npm run build:watch`. Node restarts when loaded server modules change.
 
 The root install activates Husky. Before committing, lint-staged checks staged scripts with ESLint and staged scripts, JSON, HTML, CSS and YAML with Prettier. Commit messages must follow Conventional Commits. GitHub Actions installs both dependency sets, checks, builds and runs both suites.
+
+## Writing styles
+
+Leave one blank line between neighboring CSS blocks, including inside media queries. Run `npm run lint:css -- --fix` to insert missing lines. VS Code also runs ESLint fixes on explicit save with the ESLint extension enabled.
+
+Start with [existing components](client/src/styles/components.css) such as `.button`, `.text-field` and `.field-label`. Use shallow class selectors and reserve IDs for scripting and accessibility. Reuse [shared CSS variables](client/src/styles/global.css) for colors, spacing, radii and motion. For example, use `padding: var(--space-3) var(--space-4)`. Zero and `auto` can stay literal.
+
+Use relative font sizes and put optional transitions inside `@media (prefers-reduced-motion: no-preference)`. ESLint checks CSS in the editor, staged files and CI. Prettier handles formatting. After building, `npm test --workspace client` also checks the login styles together so unresolved variables across files are caught.
 
 ## Separate proof of concept
 
