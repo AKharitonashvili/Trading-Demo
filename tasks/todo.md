@@ -78,14 +78,14 @@ Load validated settings and expose public GET /api/health.
 
 **Depends on** 4 · **Scope** M · `server/src/server.ts`, `server/src/config/env.ts`, `server/.env.example`, `server/tests/integration/health.test.ts`, `shared/types/contracts.d.ts`
 
-- [ ] Compiled `server/dist/src/server.js` starts with valid settings and health returns a typed 200 JSON response. Extend shared contracts as endpoints land.
-- [ ] Invalid settings fail with a named field and no secret values.
-- [ ] **Verify** Start with a valid port, then an invalid one. Check the health test.
+- [x] Compiled `server/dist/src/server.js` starts with valid settings and health returns a typed 200 JSON response. Extend shared contracts as endpoints land.
+- [x] Invalid settings fail with a named field and no secret values.
+- [x] **Verify** Local startup with `PORT=31486` returned HTTP 200. The compiled server rejected an invalid port without echoing its value.
 
 **Checkpoint after task 6**
 
-- [ ] From a clean V1 checkout, install dependencies, type-check, build, start the server and check health. Inspect the page shell at mobile width.
-- [ ] Complete the checkpoint checks above and review results.
+- [x] A clean source copy passed locked installation, type checks, lint, formatting, build, all eight workspace tests and a live local health request. Chrome verified the login preview at 320px.
+- [ ] Review the local checkpoint results with the project owner.
 
 ## Routing
 

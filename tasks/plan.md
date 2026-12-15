@@ -26,7 +26,7 @@ Agree on these boundaries before implementing each pair of BE and FE tasks. The 
 | `GET /login`, `GET /register` | Guest HTML or redirect signed-in users to `/market` |
 | `GET /market` | Private HTML or redirect guests to `/login` |
 | `GET /404`, unknown page | Return the missing page with HTTP 404 |
-| `GET /api/health` | Public 200 with a small status object |
+| `GET /api/health` | Public 200 with `{"status":"ok"}` and `Cache-Control: no-store`. Checks the HTTP server only. |
 | `POST /api/auth/register` | Email and password create a user, 201 then navigate to login |
 | `POST /api/auth/login` | Email and password establish a cookie session, 200 |
 | `GET /api/auth/me`, `POST /api/auth/logout` | Return public identity or revoke the current session with 204 |

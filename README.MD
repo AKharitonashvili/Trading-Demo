@@ -2,7 +2,7 @@
 
 A learning project for building a read-only cryptocurrency dashboard with TypeScript, native Node.js and PostgreSQL. Both frontend and backend use strict TypeScript without frameworks. V1 covers account registration, session login, live candlesticks and saved language and theme settings.
 
-**Current status** · The login preview and HTTP scaffold run locally. Sign-in is disabled. Task 6 adds backend configuration and health checks.
+**Current status** · The login preview and backend health endpoint run locally. Sign-in is disabled.
 
 ## Run locally
 
@@ -14,8 +14,26 @@ npm run dev
 ```
 
 - Open [the login preview](http://127.0.0.1:4174/). Try the theme button and expand **What is Trading Demo?** with Tab and Enter.
-- The [HTTP server](http://127.0.0.1:3000/) returns **404** for all routes until routing is implemented.
+- Open [GET /api/health](http://127.0.0.1:3000/api/health) to check the backend. Other paths, including `/`, return **404**.
 - Stop both with Ctrl+C. The combined command builds once and loads the preview alongside the backend in one Node process. The two local ports are temporary. Task 9 will serve pages and approved assets through the backend.
+
+## Check the backend
+
+With the server running, open a second PowerShell terminal and run the following.
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:3000/api/health
+```
+
+Expect HTTP 200 with `{"status":"ok"}`. This public endpoint confirms that Node can respond to requests. It makes no database or exchange calls.
+
+The server listens on `127.0.0.1` and defaults to port `3000`. To change it, copy the example once from the repository root.
+
+```powershell
+if (!(Test-Path server/.env)) { Copy-Item server/.env.example server/.env }
+```
+
+Edit `PORT` in `server/.env`, restart the server and use the new port in the URL. Choose a decimal integer from 1 to 65535. A blank or invalid value stops startup. An existing shell variable takes precedence over the file. When running both services, leave port 4174 free for the login preview.
 
 ## Where files belong
 
