@@ -25,7 +25,13 @@ await test('the preview serves only the login page and its assets', async (conte
     assert.equal(response.headers.get('content-type'), type + '; charset=utf-8')
     assert.ok((await response.text()).length > 0)
   }
-  for (const path of ['/.env', '/server/.env', '/src/pages/login.html', '/package.json']) {
+  for (const path of [
+    '/.env',
+    '/server/.env',
+    '/apps/server/.env',
+    '/src/pages/login.html',
+    '/package.json',
+  ]) {
     assert.equal((await fetch(origin + path)).status, 404, path)
   }
   assert.equal((await fetch(origin, { method: 'POST' })).status, 404)

@@ -4,7 +4,7 @@
 
 BE owns server behavior, FE owns HTML, CSS and browser scripts, QA owns browser tests, and Ops owns delivery. Each task stays in one area. S covers 1–2 files and M covers 3–5. Estimates include tests. Paths and npm commands are proposed until scaffolded.
 
-For each task run the named check plus any listed test file using `node --test server/dist/tests/unit/example.test.js` (substitute the compiled path for the listed `.ts` test) for unit and integration tests or `npx playwright test <path>` for browser specs. At each checkpoint run all available suites and lint, start the app from a clean install once available, and review the evidence with the project owner. Once tasks 4–6 land, run `npm run typecheck` and `npm run build` before Node tests. Playwright runs the `.spec.ts` sources directly. Use TypeScript for the disposable probes too.
+For each task run the named check plus any listed test file using `node --test apps/server/dist/tests/unit/example.test.js` (substitute the compiled path for the listed `.ts` test) for unit and integration tests or `npx playwright test <path>` for browser specs. At each checkpoint run all available suites and lint, start the app from a clean install once available, and review the evidence with the project owner. Once tasks 4–6 land, run `npm run typecheck` and `npm run build` before Node tests. Playwright runs the `.spec.ts` sources directly. Use TypeScript for the disposable probes too.
 
 ## Feasibility
 
@@ -49,36 +49,36 @@ Use captured candles in a disposable browser page.
 
 Set up ES modules, TypeScript-aware linting and a strict NodeNext compiler project for server code, scripts and tests.
 
-**Depends on** 1, 2, 3 · **Scope** M · `package.json`, `package-lock.json`, `eslint.config.mjs`, `.gitignore`, `server/tsconfig.json`
+**Depends on** 1, 2, 3 · **Scope** M · `package.json`, `package-lock.json`, `eslint.config.mjs`, `.gitignore`, `apps/server/tsconfig.json`
 
 - [x] The manifest locks pg, ws, lightweight-charts, TypeScript, the declarations listed in the README, typescript-eslint, ESLint and Playwright via npm.
-- [x] Define the README scripts for type checking, builds, development, startup, migrations and tests. Ignore `.env`, `server/dist/` and `client/dist/`.
+- [x] Define the README scripts for type checking, builds, development, startup, migrations and tests. Ignore `.env`, `apps/server/dist/` and `apps/client/dist/`.
 - [x] **Verify** Clean install from a fresh source copy passed with TypeScript 5.9.3. Verified ignore rules, server build and the unknown-route integration test.
 
 ### Task 5 · FE · Scaffold the browser TypeScript project
 
 Configure strict browser ES modules with DOM types and create the first responsive login shell.
 
-**Depends on** 4 · **Scope** M · `client/src/pages/login.html`, `client/src/styles/global.css`, `client/src/styles/components.css`, `client/src/tsconfig.json`, `client/src/main.ts`
+**Depends on** 4 · **Scope** M · `apps/client/src/pages/login.html`, `apps/client/src/styles/global.css`, `apps/client/src/styles/components.css`, `apps/client/src/tsconfig.json`, `apps/client/src/main.ts`
 
 - [x] The login shell has landmarks, a heading and a viewport declaration.
-- [x] The shell loads `/js/main.js` compiled from `client/src/main.ts`. Focus is visible and content fits at 320px.
+- [x] The shell loads `/js/main.js` compiled from `apps/client/src/main.ts`. Focus is visible and content fits at 320px.
 - [x] **Verify** Browser compilation passed. Tested keyboard controls in Chrome at 320px and 1180px, plus 200% CSS zoom at 1280px.
 
 ### Workspace setup before task 6
 
 - [x] 5.1 Ops. Split dependencies into npm workspaces with one lockfile. Run a root build.
-- [x] 5.2 FE. Move the login page, browser code and preview into `client/`. Verify preview access and the theme toggle at 320px and 1180px.
-- [x] 5.3 BE. Move the HTTP server and tests into `server/`. Verify the unknown-route test.
+- [x] 5.2 FE. Move the login page, browser code and preview into `apps/client/`. Verify preview access and the theme toggle at 320px and 1180px.
+- [x] 5.3 BE. Move the HTTP server and tests into `apps/server/`. Verify the unknown-route test.
 - [x] 5.4 Shared. Extract type-only contracts into `shared/types/` and type-check the workspace.
 
 ### Task 6 · BE · Start the HTTP server
 
 Load validated settings and expose public GET /api/health.
 
-**Depends on** 4 · **Scope** M · `server/src/server.ts`, `server/src/config/env.ts`, `server/.env.example`, `server/tests/integration/health.test.ts`, `shared/types/contracts.d.ts`
+**Depends on** 4 · **Scope** M · `apps/server/src/server.ts`, `apps/server/src/config/env.ts`, `apps/server/.env.example`, `apps/server/tests/integration/health.test.ts`, `shared/types/contracts.d.ts`
 
-- [x] Compiled `server/dist/src/server.js` starts with valid settings and health returns a typed 200 JSON response. Extend shared contracts as endpoints land.
+- [x] Compiled `apps/server/dist/src/server.js` starts with valid settings and health returns a typed 200 JSON response. Extend shared contracts as endpoints land.
 - [x] Invalid settings fail with a named field and no secret values.
 - [x] **Verify** Local startup with `PORT=31486` returned HTTP 200. The compiled server rejected an invalid port without echoing its value.
 
@@ -93,7 +93,7 @@ Load validated settings and expose public GET /api/health.
 
 Dispatch by method and pathname using a custom router.
 
-**Depends on** 6 · **Scope** M · `server/src/router.ts`, `server/src/server.ts`, `server/tests/unit/router.test.ts`
+**Depends on** 6 · **Scope** M · `apps/server/src/router.ts`, `apps/server/src/server.ts`, `apps/server/tests/unit/router.test.ts`
 
 - [ ] Query strings do not change route matching.
 - [ ] Unknown API routes return JSON 404 and unsupported methods return 405.
@@ -103,7 +103,7 @@ Dispatch by method and pathname using a custom router.
 
 Give visitors a way back to the application.
 
-**Depends on** 5 · **Scope** S · `client/src/pages/404.html`
+**Depends on** 5 · **Scope** S · `apps/client/src/pages/404.html`
 
 - [ ] The page identifies the missing resource in its title and heading.
 - [ ] A keyboard-accessible link returns to /.
@@ -113,7 +113,7 @@ Give visitors a way back to the application.
 
 Map /login and error views explicitly and restrict static requests to approved assets.
 
-**Depends on** 5, 7, 8 · **Scope** M · `server/src/server.ts`, `server/src/routes/pages.ts`, `server/src/middleware/static.ts`, `server/tests/integration/pages.test.ts`
+**Depends on** 5, 7, 8 · **Scope** M · `apps/server/src/server.ts`, `apps/server/src/routes/pages.ts`, `apps/server/src/middleware/static.ts`, `apps/server/tests/integration/pages.test.ts`
 
 - [ ] /login returns complete HTML. /404 and missing pages return HTTP 404.
 - [ ] Only approved assets load with correct MIME types. CSP limits script sources.
@@ -130,7 +130,7 @@ Map /login and error views explicitly and restrict static requests to approved a
 
 Create a shared pg pool with separate test configuration.
 
-**Depends on** 6 · **Scope** M · `server/src/database/connection.ts`, `server/tests/integration/database.test.ts`, `server/tests/helpers/db.ts`
+**Depends on** 6 · **Scope** M · `apps/server/src/database/connection.ts`, `apps/server/tests/integration/database.test.ts`, `apps/server/tests/helpers/db.ts`
 
 - [ ] The app can query the configured database and close the pool.
 - [ ] Tests refuse a missing test URL or the development URL.
@@ -140,7 +140,7 @@ Create a shared pg pool with separate test configuration.
 
 Use ordered SQL files with transactional execution and PostgreSQL schema version tracking.
 
-**Depends on** 10 · **Scope** S · `server/src/database/migrate.ts`, `server/tests/integration/migrate.test.ts`
+**Depends on** 10 · **Scope** S · `apps/server/src/database/migrate.ts`, `apps/server/tests/integration/migrate.test.ts`
 
 - [ ] Repeated runs skip applied changes without adding a fourth application table.
 - [ ] A failed change rolls back without advancing the version.
@@ -150,7 +150,7 @@ Use ordered SQL files with transactional execution and PostgreSQL schema version
 
 Create users with unique normalized email and a salted password hash field.
 
-**Depends on** 11 · **Scope** M · `server/src/database/migrations/001_users.sql`, `server/src/repositories/users.ts`, `server/tests/integration/users.test.ts`
+**Depends on** 11 · **Scope** M · `apps/server/src/database/migrations/001_users.sql`, `apps/server/src/repositories/users.ts`, `apps/server/tests/integration/users.test.ts`
 
 - [ ] Concurrent inserts for one normalized email produce one user.
 - [ ] Parameterized repository methods keep password data out of public records.
@@ -167,7 +167,7 @@ Create users with unique normalized email and a salted password hash field.
 
 Apply shared JSON parsing, input limits and CSRF checks to writes.
 
-**Depends on** 7 · **Scope** M · `server/src/middleware/body.ts`, `server/src/middleware/origin.ts`, `server/src/utils/errors.ts`, `server/tests/unit/request.test.ts`
+**Depends on** 7 · **Scope** M · `apps/server/src/middleware/body.ts`, `apps/server/src/middleware/origin.ts`, `apps/server/src/utils/errors.ts`, `apps/server/tests/unit/request.test.ts`
 
 - [ ] Malformed, oversized and unsupported payloads yield 400, 413 and 415.
 - [ ] Missing or foreign origins fail with 403. Errors use stable codes.
@@ -177,7 +177,7 @@ Apply shared JSON parsing, input limits and CSRF checks to writes.
 
 Centralize same-origin JSON requests and error handling.
 
-**Depends on** 5, 13 · **Scope** S · `client/src/api.ts`, `client/tests/unit/api.test.ts`
+**Depends on** 5, 13 · **Scope** S · `apps/client/src/api.ts`, `apps/client/tests/unit/api.test.ts`
 
 - [ ] Writes send JSON with browser-managed cookies.
 - [ ] Network errors and invalid responses become safe display messages.
@@ -187,7 +187,7 @@ Centralize same-origin JSON requests and error handling.
 
 Bound repeated login and registration requests per client.
 
-**Depends on** 13 · **Scope** S · `server/src/middleware/rate-limit.ts`, `server/tests/unit/rate-limit.test.ts`
+**Depends on** 13 · **Scope** S · `apps/server/src/middleware/rate-limit.ts`, `apps/server/tests/unit/rate-limit.test.ts`
 
 - [ ] Both handlers can apply the same limit and return 429 with retry timing.
 - [ ] Counters expire and unrelated clients retain access.
@@ -204,7 +204,7 @@ Bound repeated login and registration requests per client.
 
 Define email normalization and password rules with asynchronous node:crypto scrypt.
 
-**Depends on** 12 · **Scope** M · `server/src/validators/account.ts`, `server/src/services/password.ts`, `server/tests/unit/password.test.ts`
+**Depends on** 12 · **Scope** M · `apps/server/src/validators/account.ts`, `apps/server/src/services/password.ts`, `apps/server/tests/unit/password.test.ts`
 
 - [ ] Invalid email and out-of-policy passwords are rejected consistently.
 - [ ] Equal passwords yield distinct salted hashes and only the right password verifies.
@@ -214,7 +214,7 @@ Define email normalization and password rules with asynchronous node:crypto scry
 
 Mount /register and POST /api/auth/register with the shared write protections.
 
-**Depends on** 9, 12, 15, 16 · **Scope** M · `server/src/routes/pages.ts`, `server/src/routes/auth.ts`, `server/src/controllers/register.ts`, `server/tests/integration/register.test.ts`
+**Depends on** 9, 12, 15, 16 · **Scope** M · `apps/server/src/routes/pages.ts`, `apps/server/src/routes/auth.ts`, `apps/server/src/controllers/register.ts`, `apps/server/tests/integration/register.test.ts`
 
 - [ ] Valid input creates one account, returns 201 and starts no session.
 - [ ] Invalid input returns 400 and duplicate email returns 409 without leaking hashes.
@@ -224,7 +224,7 @@ Mount /register and POST /api/auth/register with the shared write protections.
 
 Present labeled email and password inputs and the agreed validation rules.
 
-**Depends on** 14, 17 · **Scope** M · `client/src/pages/register.html`, `client/src/register.ts`, `client/src/styles/components.css`
+**Depends on** 14, 17 · **Scope** M · `apps/client/src/pages/register.html`, `apps/client/src/register.ts`, `apps/client/src/styles/components.css`
 
 - [ ] Successful submission navigates to /login.
 - [ ] Validation and conflict messages are announced. Pending submissions cannot be repeated.
@@ -241,7 +241,7 @@ Present labeled email and password inputs and the agreed validation rules.
 
 Store token digests with user IDs and expiry in sessions.
 
-**Depends on** 12 · **Scope** M · `server/src/database/migrations/002_sessions.sql`, `server/src/repositories/sessions.ts`, `server/src/services/session.ts`, `server/tests/integration/sessions.test.ts`
+**Depends on** 12 · **Scope** M · `apps/server/src/database/migrations/002_sessions.sql`, `apps/server/src/repositories/sessions.ts`, `apps/server/src/services/session.ts`, `apps/server/tests/integration/sessions.test.ts`
 
 - [ ] Random tokens identify only their own account and raw tokens stay out of PostgreSQL.
 - [ ] Expired or revoked records fail lookup.
@@ -251,7 +251,7 @@ Store token digests with user IDs and expiry in sessions.
 
 Implement POST /api/auth/login and protected GET /api/auth/me.
 
-**Depends on** 15, 16, 17, 19 · **Scope** M · `server/src/routes/auth.ts`, `server/src/controllers/login.ts`, `server/src/middleware/session.ts`, `server/tests/integration/login.test.ts`
+**Depends on** 15, 16, 17, 19 · **Scope** M · `apps/server/src/routes/auth.ts`, `apps/server/src/controllers/login.ts`, `apps/server/src/middleware/session.ts`, `apps/server/tests/integration/login.test.ts`
 
 - [ ] Valid login sets an HttpOnly SameSite cookie with Secure in production. Reload preserves identity.
 - [ ] Bad credentials return a generic 401. Missing or expired sessions fail /me.
@@ -261,7 +261,7 @@ Implement POST /api/auth/login and protected GET /api/auth/me.
 
 Resolve / by session and protect /market plus all private API handlers.
 
-**Depends on** 9, 20 · **Scope** M · `server/src/routes/pages.ts`, `server/src/middleware/authorize.ts`, `server/src/router.ts`, `server/tests/integration/guards.test.ts`
+**Depends on** 9, 20 · **Scope** M · `apps/server/src/routes/pages.ts`, `apps/server/src/middleware/authorize.ts`, `apps/server/src/router.ts`, `apps/server/tests/integration/guards.test.ts`
 
 - [ ] Guests reach /login and signed-in users leave guest pages for /market.
 - [ ] Private APIs return 401 without redirects. Private HTML is never cached or served statically.
@@ -278,7 +278,7 @@ Resolve / by session and protect /market plus all private API handlers.
 
 Submit credentials and link visitors to registration.
 
-**Depends on** 14, 18, 21 · **Scope** S · `client/src/pages/login.html`, `client/src/login.ts`
+**Depends on** 14, 18, 21 · **Scope** S · `apps/client/src/pages/login.html`, `apps/client/src/login.ts`
 
 - [ ] Valid login navigates to /market.
 - [ ] Invalid credentials and throttling show accessible feedback and permit retry.
@@ -288,7 +288,7 @@ Submit credentials and link visitors to registration.
 
 Handle protected POST /api/auth/logout with origin checks.
 
-**Depends on** 20, 21 · **Scope** M · `server/src/routes/auth.ts`, `server/src/controllers/logout.ts`, `server/tests/integration/logout.test.ts`
+**Depends on** 20, 21 · **Scope** M · `apps/server/src/routes/auth.ts`, `apps/server/src/controllers/logout.ts`, `apps/server/tests/integration/logout.test.ts`
 
 - [ ] Success revokes the current session, expires the cookie and returns 204.
 - [ ] Reusing the cookie fails while a separate session remains valid.
@@ -298,7 +298,7 @@ Handle protected POST /api/auth/logout with origin checks.
 
 Build the private dashboard shell with account controls.
 
-**Depends on** 14, 22, 23 · **Scope** M · `client/src/pages/market.html`, `client/src/account.ts`, `client/src/styles/components.css`
+**Depends on** 14, 22, 23 · **Scope** M · `apps/client/src/pages/market.html`, `apps/client/src/account.ts`, `apps/client/src/styles/components.css`
 
 - [ ] The shell displays the current account safely and provides keyboard logout.
 - [ ] Logout or a 401 returns to /login. Network failure offers retry.
@@ -315,7 +315,7 @@ Build the private dashboard shell with account controls.
 
 Replace the temporary response with the protected dashboard template.
 
-**Depends on** 21, 24 · **Scope** S · `server/src/routes/pages.ts`, `server/tests/integration/guards.test.ts`
+**Depends on** 21, 24 · **Scope** S · `apps/server/src/routes/pages.ts`, `apps/server/tests/integration/guards.test.ts`
 
 - [ ] Authenticated requests receive the complete page with noindex.
 - [ ] Anonymous access to the route and direct file access remain blocked.
@@ -325,7 +325,7 @@ Replace the temporary response with the protected dashboard template.
 
 Create preferences keyed by user ID with database checks.
 
-**Depends on** 12, 19 · **Scope** M · `server/src/database/migrations/003_preferences.sql`, `server/src/repositories/preferences.ts`, `server/tests/integration/preferences-db.test.ts`
+**Depends on** 12, 19 · **Scope** M · `apps/server/src/database/migrations/003_preferences.sql`, `apps/server/src/repositories/preferences.ts`, `apps/server/tests/integration/preferences-db.test.ts`
 
 - [ ] Only light, dark, system and en, ka, ru are accepted in their respective columns.
 - [ ] An account without a row reads system and en. Updates are scoped to its ID.
@@ -335,7 +335,7 @@ Create preferences keyed by user ID with database checks.
 
 Implement protected GET and PATCH /api/preferences.
 
-**Depends on** 13, 21, 26 · **Scope** M · `server/src/routes/preferences.ts`, `server/src/controllers/preferences.ts`, `server/tests/integration/preferences.test.ts`
+**Depends on** 13, 21, 26 · **Scope** M · `apps/server/src/routes/preferences.ts`, `apps/server/src/controllers/preferences.ts`, `apps/server/tests/integration/preferences.test.ts`
 
 - [ ] Partial updates preserve the omitted setting and return the resulting pair.
 - [ ] Unknown fields and invalid values fail with 400. Guests receive 401.
@@ -352,7 +352,7 @@ Implement protected GET and PATCH /api/preferences.
 
 Support light, dark and system modes across all pages through a shared control.
 
-**Depends on** 24 · **Scope** M · `client/src/styles/themes.css`, `client/src/theme.ts`, `client/src/settings.ts`, `client/tests/unit/theme.test.ts`
+**Depends on** 24 · **Scope** M · `apps/client/src/styles/themes.css`, `apps/client/src/theme.ts`, `apps/client/src/settings.ts`, `apps/client/tests/unit/theme.test.ts`
 
 - [ ] System mode responds to OS changes and explicit choices override it.
 - [ ] Guest selection survives refresh in localStorage.
@@ -362,7 +362,7 @@ Support light, dark and system modes across all pages through a shared control.
 
 Load English, Georgian and Russian dictionaries for labels, messages and controls.
 
-**Depends on** 24 · **Scope** M · `client/public/locales/en.json`, `client/public/locales/ka.json`, `client/public/locales/ru.json`, `client/src/i18n.ts`, `client/tests/unit/i18n.test.ts`
+**Depends on** 24 · **Scope** M · `apps/client/public/locales/en.json`, `apps/client/public/locales/ka.json`, `apps/client/public/locales/ru.json`, `apps/client/src/i18n.ts`, `apps/client/tests/unit/i18n.test.ts`
 
 - [ ] Switching languages updates document language and visible text, including errors.
 - [ ] Guest language persists and missing keys fall back to English.
@@ -372,7 +372,7 @@ Load English, Georgian and Russian dictionaries for labels, messages and control
 
 Wire shared controls into each page and synchronize account choices via the API.
 
-**Depends on** 25, 27, 28, 29 · **Scope** M · `client/src/settings.ts`, `client/src/pages/login.html`, `client/src/pages/register.html`, `client/src/pages/market.html`, `client/src/pages/404.html`
+**Depends on** 25, 27, 28, 29 · **Scope** M · `apps/client/src/settings.ts`, `apps/client/src/pages/login.html`, `apps/client/src/pages/register.html`, `apps/client/src/pages/market.html`, `apps/client/src/pages/404.html`
 
 - [ ] Login restores server values over guest choices and logout restores guest settings.
 - [ ] Failed saves are visible. Browser storage contains guest preferences only.
@@ -389,7 +389,7 @@ Wire shared controls into each page and synchronize account choices via the API.
 
 Normalize provider symbols for GET /api/market/symbols.
 
-**Depends on** 2, 21 · **Scope** M · `server/src/services/exchange.ts`, `server/src/routes/market.ts`, `server/tests/integration/symbols.test.ts`
+**Depends on** 2, 21 · **Scope** M · `apps/server/src/services/exchange.ts`, `apps/server/src/routes/market.ts`, `apps/server/tests/integration/symbols.test.ts`
 
 - [ ] Authenticated users receive supported IDs and display labels.
 - [ ] Guests receive 401 and upstream failure returns a controlled error.
@@ -399,7 +399,7 @@ Normalize provider symbols for GET /api/market/symbols.
 
 Serve GET /api/market/candles for an allowed symbol and interval.
 
-**Depends on** 31 · **Scope** M · `server/src/services/candles.ts`, `server/src/routes/market.ts`, `server/tests/integration/candles.test.ts`
+**Depends on** 31 · **Scope** M · `apps/server/src/services/candles.ts`, `apps/server/src/routes/market.ts`, `apps/server/tests/integration/candles.test.ts`
 
 - [ ] Bars are sorted, unique and expressed in UTC seconds with numeric OHLC.
 - [ ] Invalid parameters return 400 before provider access and guests receive 401.
@@ -409,7 +409,7 @@ Serve GET /api/market/candles for an allowed symbol and interval.
 
 Populate a selector and display the latest close from history.
 
-**Depends on** 25, 30, 31, 32 · **Scope** M · `client/src/pages/market.html`, `client/src/market.ts`, `client/public/locales/en.json`, `client/public/locales/ka.json`, `client/public/locales/ru.json`
+**Depends on** 25, 30, 31, 32 · **Scope** M · `apps/client/src/pages/market.html`, `apps/client/src/market.ts`, `apps/client/public/locales/en.json`, `apps/client/public/locales/ka.json`, `apps/client/public/locales/ru.json`
 
 - [ ] Changing pairs cancels or ignores stale requests.
 - [ ] Empty, loading and failure states offer meaningful feedback in each language.
@@ -426,7 +426,7 @@ Populate a selector and display the latest close from history.
 
 Map the pinned browser distribution to a single same-origin asset URL.
 
-**Depends on** 4, 9 · **Scope** S · `server/src/middleware/static.ts`, `server/tests/integration/assets.test.ts`
+**Depends on** 4, 9 · **Scope** S · `apps/server/src/middleware/static.ts`, `apps/server/tests/integration/assets.test.ts`
 
 - [ ] The chart library loads under the existing CSP.
 - [ ] Arbitrary dependency files remain inaccessible.
@@ -436,7 +436,7 @@ Map the pinned browser distribution to a single same-origin asset URL.
 
 Render the selected history with Lightweight Charts and retain an accessible price summary.
 
-**Depends on** 3, 33, 34 · **Scope** M · `client/src/chart.ts`, `client/src/market.ts`, `client/src/pages/market.html`, `client/src/styles/components.css`
+**Depends on** 3, 33, 34 · **Scope** M · `apps/client/src/chart.ts`, `apps/client/src/market.ts`, `apps/client/src/pages/market.html`, `apps/client/src/styles/components.css`
 
 - [ ] Pair changes replace the entire series and resizing preserves readability.
 - [ ] A known candle matches the API and chart attribution is visible.
@@ -446,7 +446,7 @@ Render the selected history with Lightweight Charts and retain an accessible pri
 
 Protect /ws/market independently of HTTP routes.
 
-**Depends on** 21, 23, 25 · **Scope** M · `server/src/server.ts`, `server/src/websocket/upgrade.ts`, `server/src/services/session.ts`, `server/tests/integration/upgrade.test.ts`
+**Depends on** 21, 23, 25 · **Scope** M · `apps/server/src/server.ts`, `apps/server/src/websocket/upgrade.ts`, `apps/server/src/services/session.ts`, `apps/server/tests/integration/upgrade.test.ts`
 
 - [ ] Only a matching origin and valid session allow an upgrade.
 - [ ] Expiry and logout close associated connections.
@@ -463,7 +463,7 @@ Protect /ws/market independently of HTTP routes.
 
 Translate provider messages into scoped candle subscriptions.
 
-**Depends on** 31, 32, 36 · **Scope** M · `server/src/websocket/market.ts`, `server/src/services/feed.ts`, `server/src/websocket/upgrade.ts`, `server/tests/integration/feed.test.ts`
+**Depends on** 31, 32, 36 · **Scope** M · `apps/server/src/websocket/market.ts`, `apps/server/src/services/feed.ts`, `apps/server/src/websocket/upgrade.ts`, `apps/server/tests/integration/feed.test.ts`
 
 - [ ] Only supported pairs stream to their subscribers. Last unsubscribe releases resources.
 - [ ] Feed interruption signals stale data and retries with bounded backoff.
@@ -473,7 +473,7 @@ Translate provider messages into scoped candle subscriptions.
 
 Open a same-origin socket and manage subscription changes.
 
-**Depends on** 33, 37 · **Scope** M · `client/src/websocket.ts`, `client/src/market.ts`, `client/public/locales/en.json`, `client/public/locales/ka.json`, `client/public/locales/ru.json`
+**Depends on** 33, 37 · **Scope** M · `apps/client/src/websocket.ts`, `apps/client/src/market.ts`, `apps/client/public/locales/en.json`, `apps/client/public/locales/ka.json`, `apps/client/public/locales/ru.json`
 
 - [ ] Connecting, live, stale and offline states are announced in all languages.
 - [ ] Reconnect restores one current subscription. Session loss returns to login.
@@ -483,7 +483,7 @@ Open a same-origin socket and manage subscription changes.
 
 Merge incoming candles into history and refresh the price.
 
-**Depends on** 35, 38 · **Scope** M · `client/src/chart.ts`, `client/src/market.ts`, `client/tests/unit/chart.test.ts`
+**Depends on** 35, 38 · **Scope** M · `apps/client/src/chart.ts`, `apps/client/src/market.ts`, `apps/client/tests/unit/chart.test.ts`
 
 - [ ] Matching timestamps replace the last bar and later ones append. Old pairs are ignored.
 - [ ] Reconnect refetches missing history before buffered updates resume.
@@ -500,7 +500,7 @@ Merge incoming candles into history and refresh the price.
 
 Give public pages distinct titles, descriptions, canonical links and Open Graph tags.
 
-**Depends on** 30, 35 · **Scope** M · `client/src/pages/login.html`, `client/src/pages/register.html`, `client/src/pages/market.html`, `client/src/pages/404.html`
+**Depends on** 30, 35 · **Scope** M · `apps/client/src/pages/login.html`, `apps/client/src/pages/register.html`, `apps/client/src/pages/market.html`, `apps/client/src/pages/404.html`
 
 - [ ] Public metadata is present before JavaScript executes.
 - [ ] Market and missing pages have appropriate titles and noindex.
@@ -510,7 +510,7 @@ Give public pages distinct titles, descriptions, canonical links and Open Graph 
 
 Resolve trusted origin placeholders and serve robots.txt and sitemap.xml.
 
-**Depends on** 9, 40 · **Scope** M · `server/src/routes/pages.ts`, `server/src/routes/seo.ts`, `server/tests/integration/seo.test.ts`
+**Depends on** 9, 40 · **Scope** M · `apps/server/src/routes/pages.ts`, `apps/server/src/routes/seo.ts`, `apps/server/tests/integration/seo.test.ts`
 
 - [ ] Only canonical login and registration URLs appear in the sitemap.
 - [ ] Crawler files use correct content types and missing pages retain 404.
@@ -520,7 +520,7 @@ Resolve trusted origin placeholders and serve robots.txt and sitemap.xml.
 
 Fix focus, contrast and small-screen issues across the main flows.
 
-**Depends on** 39, 40 · **Scope** M · `client/src/styles/global.css`, `client/src/styles/themes.css`, `client/src/styles/components.css`, `docs/accessibility.md`
+**Depends on** 39, 40 · **Scope** M · `apps/client/src/styles/global.css`, `apps/client/src/styles/themes.css`, `apps/client/src/styles/components.css`, `docs/accessibility.md`
 
 - [ ] Keyboard navigation reaches every action without traps or hidden focus.
 - [ ] At 320px and 200% zoom, translations fit and chart information has a text equivalent.
@@ -537,7 +537,7 @@ Fix focus, contrast and small-screen issues across the main flows.
 
 Add regression coverage for protected routes and invalid inputs.
 
-**Depends on** 27, 37, 41 · **Scope** M · `server/tests/integration/access.test.ts`, `server/tests/integration/requests.test.ts`, `server/tests/helpers/feed.ts`
+**Depends on** 27, 37, 41 · **Scope** M · `apps/server/tests/integration/access.test.ts`, `apps/server/tests/integration/requests.test.ts`, `apps/server/tests/helpers/feed.ts`
 
 - [ ] Every private endpoint rejects missing and expired sessions. Write requests enforce origin checks.
 - [ ] Tests cover body limits, throttling, CSP and direct private file requests.
@@ -621,7 +621,7 @@ Run bounded post-deployment checks against the deployed revision.
 
 Reconcile the README with the actual scripts, prerequisites and selected exchange.
 
-**Depends on** 45, 48 · **Scope** S · `README.MD`, `server/.env.example`
+**Depends on** 45, 48 · **Scope** S · `README.MD`, `apps/server/.env.example`
 
 - [ ] A clean checkout reaches the login page using only the documented instructions.
 - [ ] Type checking, compilation, database setup and all three test commands work. Remove the planning notice once verified.

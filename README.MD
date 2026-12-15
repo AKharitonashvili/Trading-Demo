@@ -30,17 +30,17 @@ Expect HTTP 200 with `{"status":"ok"}`. This public endpoint confirms that Node 
 The server listens on `127.0.0.1` and defaults to port `3000`. To change it, copy the example once from the repository root.
 
 ```powershell
-if (!(Test-Path server/.env)) { Copy-Item server/.env.example server/.env }
+if (!(Test-Path apps/server/.env)) { Copy-Item apps/server/.env.example apps/server/.env }
 ```
 
-Edit `PORT` in `server/.env`, restart the server and use the new port in the URL. Choose a decimal integer from 1 to 65535. A blank or invalid value stops startup. An existing shell variable takes precedence over the file. When running both services, leave port 4174 free for the login preview.
+Edit `PORT` in `apps/server/.env`, restart the server and use the new port in the URL. Choose a decimal integer from 1 to 65535. A blank or invalid value stops startup. An existing shell variable takes precedence over the file. When running both services, leave port 4174 free for the login preview.
 
 ## Where files belong
 
 | Workspace | Source | Generated output |
 | --- | --- | --- |
-| `client/` | `src/pages/` for HTML, `src/styles/` for CSS, `src/main.ts` for browser code. Preview tools and tests live in `scripts/` and `tests/`. | `client/dist/js/` for browser modules, `client/dist/scripts/` and `client/dist/tests/` for Node |
-| `server/` | `src/server.ts` for HTTP, `tests/integration/` for server tests | `server/dist/` |
+| `apps/client/` | `src/pages/` for HTML, `src/styles/` for CSS, `src/main.ts` for browser code. Preview tools and tests live in `scripts/` and `tests/`. | `apps/client/dist/js/` for browser modules, `apps/client/dist/scripts/` and `apps/client/dist/tests/` for Node |
+| `apps/server/` | `src/server.ts` for HTTP, `tests/integration/` for server tests | `apps/server/dist/` |
 | `shared/` | [Public API types](shared/types/contracts.d.ts) imported with `import type` from `@trading-demo/shared` | Declarations only |
 
 One root lockfile pins all three npm workspaces. Run commands from the root. Keep credentials in the server workspace. Only explicitly listed assets are served by the preview.
@@ -49,14 +49,14 @@ One root lockfile pins all three npm workspaces. Run commands from the root. Kee
 
 | Command | Purpose |
 | --- | --- |
-| `npm run dev --workspace client` or `npm run preview` | Build and start only the login preview |
-| `npm run dev --workspace server` | Build and start only the backend |
+| `npm run dev --workspace apps/client` or `npm run preview` | Build and start only the login preview |
+| `npm run dev --workspace apps/server` | Build and start only the backend |
 | `npm run build` | Compile the frontend, preview tools, backend and tests |
 | `npm start` | Start the compiled backend only |
 | `npm run check` | Check workspace types, ESLint and Prettier |
 | `npm run lint:css` | Check CSS with ESLint, including component rules in the client |
 | `npm test` | Run both compiled test suites after building |
-| `npm test --workspace client` | Check preview assets and access restrictions after building |
+| `npm test --workspace apps/client` | Check preview assets and access restrictions after building |
 | `npm run test:integration` | Run compiled server integration tests |
 | `npm run lint:fix` and `npm run format` | Apply lint fixes and formatting |
 
@@ -68,9 +68,9 @@ The root install activates Husky. Before committing, lint-staged checks staged s
 
 Leave one blank line between neighboring CSS blocks, including inside media queries. Run `npm run lint:css -- --fix` to insert missing lines. VS Code also runs ESLint fixes on explicit save with the ESLint extension enabled.
 
-Start with [existing components](client/src/styles/components.css) such as `.button`, `.text-field` and `.field-label`. Use shallow class selectors and reserve IDs for scripting and accessibility. Reuse [shared CSS variables](client/src/styles/global.css) for colors, spacing, radii and motion. For example, use `padding: var(--space-3) var(--space-4)`. Zero and `auto` can stay literal.
+Start with [existing components](apps/client/src/styles/components.css) such as `.button`, `.text-field` and `.field-label`. Use shallow class selectors and reserve IDs for scripting and accessibility. Reuse [shared CSS variables](apps/client/src/styles/global.css) for colors, spacing, radii and motion. For example, use `padding: var(--space-3) var(--space-4)`. Zero and `auto` can stay literal.
 
-Use relative font sizes and put optional transitions inside `@media (prefers-reduced-motion: no-preference)`. ESLint checks CSS in the editor, staged files and CI. Prettier handles formatting. After building, `npm test --workspace client` also checks the login styles together so unresolved variables across files are caught.
+Use relative font sizes and put optional transitions inside `@media (prefers-reduced-motion: no-preference)`. ESLint checks CSS in the editor, staged files and CI. Prettier handles formatting. After building, `npm test --workspace apps/client` also checks the login styles together so unresolved variables across files are caught.
 
 ## Separate proof of concept
 
@@ -124,10 +124,10 @@ createdb -U postgres --owner=trading_demo trading_demo_test
 Copy the example once, preserving any existing local settings.
 
 ```powershell
-if (!(Test-Path server/.env)) { Copy-Item server/.env.example server/.env }
+if (!(Test-Path apps/server/.env)) { Copy-Item apps/server/.env.example apps/server/.env }
 ```
 
-Edit `server/.env` with the proposed values below. Replace `PASSWORD` in both URLs with the URL-encoded application role password. Keep this file out of version control. Reserve the test database for disposable test data.
+Edit `apps/server/.env` with the proposed values below. Replace `PASSWORD` in both URLs with the URL-encoded application role password. Keep this file out of version control. Reserve the test database for disposable test data.
 
 ```dotenv
 NODE_ENV=development
@@ -142,7 +142,7 @@ Kraken passed the hosted feasibility checks. Live prices require outbound HTTPS 
 
 ### 5. Run the application
 
-The planned npm scripts load local settings from `server/.env`. Apply migrations before the first start and whenever new migrations land.
+The planned npm scripts load local settings from `apps/server/.env`. Apply migrations before the first start and whenever new migrations land.
 
 ```powershell
 npm run typecheck
@@ -151,7 +151,7 @@ npm run migrate
 npm run dev
 ```
 
-`npm run typecheck` checks all workspaces without emitting files. `npm run build` compiles server and test sources into `server/dist/` and browser modules into `client/dist/js/`. `npm run dev` starts the development servers and watches loaded Node modules. Refresh the browser after frontend changes.
+`npm run typecheck` checks all workspaces without emitting files. `npm run build` compiles server and test sources into `apps/server/dist/` and browser modules into `apps/client/dist/js/`. `npm run dev` starts the development servers and watches loaded Node modules. Refresh the browser after frontend changes.
 
 Open [the local app](http://localhost:3000/) and expect a redirect to login. Register a test account, sign in and refresh the market page. Check that the session survives a refresh and logout blocks access to the dashboard.
 
@@ -161,7 +161,7 @@ To check the server independently, run this in another PowerShell window.
 Invoke-RestMethod http://localhost:3000/api/health
 ```
 
-Stop the server with Ctrl+C. For a non-watching start, run `npm run build` after source changes, then `npm start` to launch `server/dist/src/server.js`. If port 3000 is occupied, change both `PORT` and `APP_ORIGIN` and use the matching browser URL.
+Stop the server with Ctrl+C. For a non-watching start, run `npm run build` after source changes, then `npm start` to launch `apps/server/dist/src/server.js`. If port 3000 is occupied, change both `PORT` and `APP_ORIGIN` and use the matching browser URL.
 
 ## Planned checks
 
