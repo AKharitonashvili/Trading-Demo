@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign in · Trading Demo</title>
+    <meta
+      name="description"
+      content="Preview the sign-in page for Trading Demo, a read-only cryptocurrency dashboard."
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/css/global.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <script type="module" src="/js/main.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+          <path d="M6 14v16M16 4v21M26 0v16" stroke="currentColor" stroke-width="2" />
+          <path d="M6 17v9M16 9v12M26 4v8" stroke="currentColor" stroke-width="7" />
+        </svg>
+        Trading Demo
+      </div>
+      <button id="theme" type="button" aria-pressed="false" hidden>Dark mode</button>
+    </header>
+    <main>
+      <div class="illustration" aria-hidden="true">
+        <svg viewBox="0 0 560 620" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="sky" x2="0" y2="1">
+              <stop stop-color="#161952" />
+              <stop offset=".54" stop-color="#696ade" />
+              <stop offset="1" stop-color="#ffac91" />
+            </linearGradient>
+            <pattern id="grid" width="56" height="56" patternUnits="userSpaceOnUse">
+              <path d="M56 0H0V56" fill="none" stroke="#fff" opacity=".18" />
+            </pattern>
+          </defs>
+          <rect width="560" height="620" fill="url(#sky)" />
+          <circle cx="346" cy="276" r="132" fill="#ffc59d" />
+          <path
+            fill="#8d80d8"
+            d="M0 345l60-36 34 7 67-42 80 51 40-14 58 23 93-98 45 20 83-63v430H0Z"
+          />
+          <path
+            fill="#474bb3"
+            d="M0 355l75 26 63-36 54 17 80-55 68 72 49-36 24 7 78-57 69 6v325H0Z"
+          />
+          <path
+            fill="#242971"
+            d="M0 393l76 13 60-27 50 25 43-2 70 36 67-27 57-4 77-59 60 20v252H0Z"
+          />
+          <path
+            fill="#121840"
+            d="M0 505l71-34 81 17 67-37 57 42 46-6 44 25 79-60 38 19 77-54v203H0Z"
+          />
+          <rect width="560" height="620" fill="url(#grid)" />
+          <g stroke="#94ffe0">
+            <path
+              stroke-width="2"
+              d="M40 406v99M80 401v66M160 344v127M200 318v89M280 285v94M360 222v110M400 158v119M480 136v99M520 89v96"
+            />
+            <path
+              stroke-width="20"
+              d="M40 437v47M80 422v21M160 373v67M200 340v35M280 306v53M360 241v72M400 186v54M480 156v62M520 111v43"
+            />
+          </g>
+          <g stroke="#ff9078">
+            <path stroke-width="2" d="M120 400v65M240 301v85M320 263v79M440 146v96" />
+            <path stroke-width="20" d="M120 420v21M240 340v20M320 303v16M440 187v31" />
+          </g>
+        </svg>
+      </div>
+      <section aria-labelledby="heading">
+        <h1 id="heading">Sign in</h1>
+        <p>Preview only. Sign-in is unavailable while we build the dashboard.</p>
+        <fieldset disabled>
+          <legend>Account details</legend>
+          <label for="email">Email address</label>
+          <input id="email" type="email" autocomplete="username" placeholder="you@example.com" />
+          <label for="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Enter your password"
+          />
+          <button type="button">Sign in</button>
+        </fieldset>
+        <details>
+          <summary>What is Trading Demo?</summary>
+          <p>
+            A practice dashboard for following cryptocurrency prices and reading charts. You won’t
+            need to deposit money or place trades.
+          </p>
+        </details>
+      </section>
+    </main>
+  </body>
+</html>

@@ -61,9 +61,9 @@ Configure strict browser ES modules with DOM types and create the first responsi
 
 **Depends on** 4 · **Scope** M · `src/views/login.html`, `public/css/global.css`, `public/css/components.css`, `tsconfig.client.json`, `client/main.ts`
 
-- [ ] The login shell has landmarks, a heading and a viewport declaration.
-- [ ] The shell loads `/js/main.js` compiled from `client/main.ts`. Focus is visible and content fits at 320px.
-- [ ] **Verify** Run `npx tsc -p tsconfig.client.json` and preview the shell locally with keyboard navigation and 200% zoom.
+- [x] The login shell has landmarks, a heading and a viewport declaration.
+- [x] The shell loads `/js/main.js` compiled from `client/main.ts`. Focus is visible and content fits at 320px.
+- [x] **Verify** Browser compilation passed. Tested keyboard controls in Chrome at 320px and 1180px, plus 200% CSS zoom at 1280px.
 
 ### Task 6 · BE · Start the HTTP server
 
