@@ -1,5 +1,7 @@
 # Trading Demo feasibility checks
 
+The probe paths and deployment steps below refer to [the archived checkout](../../README.MD#archived-proof-of-concept) at commit `4841bee`.
+
 ## Task 1 · Node.js and PostgreSQL probe
 
 **Neon connectivity verified before and after redeploying on Render.** [Run locally](https://github.com/AKharitonashvili/Trading-Demo/blob/4841bee3eac0263c7aff693d83d1ae07db9f77a8/README.MD#run-the-probe) · [Checklist](../planning/todo.md#feasibility)

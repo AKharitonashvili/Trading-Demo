@@ -2,7 +2,7 @@
 
 Build a read-only cryptocurrency dashboard. A visitor registers, signs in, selects a pair and watches a candlestick chart update. Theme and language follow the account across devices. Logout ends access to private pages, requests and live updates.
 
-Start with [tasks 1–3](todo.md#feasibility) in a disposable project. Record the evidence before choosing the exchange or committing to hosting. Begin V1 in a clean tree after that review. Order execution, balances and the V2–V10 rewrites are outside V1. Keep the browser journeys reusable for those rewrites.
+[Tasks 1 through 3](todo.md#feasibility) established feasibility in a disposable project. See the [recorded results](../research/feasibility.md). V1 starts at task 4. Order execution, balances and the V2–V10 rewrites are outside V1. Keep the browser journeys reusable for those rewrites.
 
 ## Architecture
 

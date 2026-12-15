@@ -4,9 +4,11 @@
 
 BE owns server behavior, FE owns HTML, CSS and browser scripts, QA owns browser tests, and Ops owns delivery. Each task stays in one area. S covers 1–2 files and M covers 3–5. Estimates include tests. Paths and npm commands are proposed until scaffolded.
 
-For each task run the named check plus any listed test file using `node --test apps/server/dist/tests/unit/example.test.js` (substitute the compiled path for the listed `.ts` test) for unit and integration tests or `npx playwright test <path>` for browser specs. At each checkpoint run all available suites and lint, start the app from a clean install once available, and review the evidence with the project owner. Once tasks 4–6 land, run `npm run typecheck` and `npm run build` before Node tests. Playwright runs the `.spec.ts` sources directly. Use TypeScript for the disposable probes too.
+For each task run the named check plus any listed test file using `node --test apps/server/dist/tests/unit/example.test.js` (substitute the compiled path for the listed `.ts` test) for unit and integration tests or `npx playwright test <path>` for browser specs. At each checkpoint run all available suites and lint, start the app from a clean install once available, and review the evidence with the project owner. Once tasks 4–6 land, run `npm run typecheck` and `npm run build` before Node tests. Playwright runs the `.spec.ts` sources directly.
 
 ## Feasibility
+
+Probe paths for tasks 1 through 3 refer to the [archived checkout](../../README.MD#archived-proof-of-concept).
 
 ### Task 1 · Ops · Deploy a disposable Node probe
 
