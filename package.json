@@ -29,14 +29,15 @@
     "typecheck": "npm run typecheck --workspaces && tsc --noEmit -p poc/tsconfig.json",
     "typecheck:server": "npm run typecheck --workspace server",
     "check": "npm run typecheck && npm run lint && npm run format:check",
-    "test": "npm test --workspaces --if-present"
+    "test": "npm test --workspaces --if-present",
+    "lint:css": "eslint \"**/*.css\" --max-warnings=0"
   },
   "lint-staged": {
-    "*.{ts,mts,cts,js,mjs,cjs}": [
+    "*.{ts,mts,cts,js,mjs,cjs,css}": [
       "eslint --max-warnings=0",
       "prettier --check"
     ],
-    "*.{json,html,css,yml,yaml}": "prettier --check"
+    "*.{json,html,yml,yaml}": "prettier --check"
   },
   "commitlint": {
     "extends": [
@@ -46,6 +47,7 @@
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
+    "@eslint/css": "^2.0.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.56.0",
     "@types/node": "^24.0.0",

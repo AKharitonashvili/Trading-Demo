@@ -134,6 +134,9 @@ Use Mentor mode by default for learning and open-ended questions. Follow an expl
 
 ## Frontend
 
+- Reuse existing component classes in `client/src/styles/components.css`. Keep selectors shallow and use IDs only for behavior and accessibility.
+- Reuse custom properties in `client/src/styles/global.css` for colors, spacing, radii and motion. Add a token only when existing values do not fit. Respect reduced motion and use relative font sizes.
+- Leave one blank line between CSS blocks. Run `npm run lint:css -- --fix` to insert missing lines. Use Prettier for the remaining formatting.
 - Use semantic HTML.
 - Follow accessibility best practices.
 - Support keyboard navigation.

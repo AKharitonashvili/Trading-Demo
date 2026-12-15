@@ -1,15 +1,48 @@
+import css from '@eslint/css'
 import js from '@eslint/js'
 import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
+import cssBlockSpacing from './eslint/css-block-spacing.mjs'
+import designTokens from './eslint/design-tokens.mjs'
+
 export default defineConfig(
+  {
+    files: ['**/*.css'],
+    language: 'css/css',
+    plugins: { css },
+    extends: ['css/recommended'],
+  },
+  {
+    files: ['client/**/*.css'],
+    plugins: {
+      project: { rules: { 'design-tokens': designTokens, 'css-block-spacing': cssBlockSpacing } },
+    },
+    rules: {
+      'project/css-block-spacing': 'error',
+      'project/design-tokens': 'error',
+      'css/relative-font-units': 'error',
+      'css/selector-complexity': ['error', { maxIds: 0, maxCombinators: 2 }],
+    },
+  },
+  {
+    files: ['client/**/*.css'],
+    ignores: ['client/src/styles/global.css'],
+    rules: {
+      'css/no-invalid-properties': ['error', { allowUnknownVariables: true }],
+    },
+  },
   globalIgnores(['**/dist/**', '**/coverage/**', '**/.local/**', '.husky/_/**']),
-  js.configs.recommended,
+
   {
     linterOptions: {
       reportUnusedDisableDirectives: 'error',
       reportUnusedInlineConfigs: 'error',
     },
+  },
+  {
+    files: ['**/*.{js,mjs,cjs,ts,mts,cts}'],
+    extends: [js.configs.recommended],
     rules: {
       curly: ['error', 'all'],
       eqeqeq: 'error',
