@@ -41,7 +41,9 @@ Edit `PORT` in `apps/server/.env`, restart the server and use the new port in th
 | --- | --- | --- |
 | `apps/client/` | `src/pages/` for HTML, `src/styles/` for CSS, `src/main.ts` for browser code. Preview tools and tests live in `scripts/` and `tests/`. | `apps/client/dist/js/` for browser modules, `apps/client/dist/scripts/` and `apps/client/dist/tests/` for Node |
 | `apps/server/` | `src/server.ts` for HTTP, `tests/integration/` for server tests | `apps/server/dist/` |
-| `shared/` | [Public API types](shared/types/contracts.d.ts) imported with `import type` from `@trading-demo/shared` | Declarations only |
+| `packages/contracts/` | [Public API types](packages/contracts/types/contracts.d.ts) imported with `import type` from `@trading-demo/shared` | Declarations only |
+
+Custom ESLint rules live in [tooling/eslint](tooling/eslint/). The root ESLint configuration loads them for the client.
 
 One root lockfile pins all three npm workspaces. Run commands from the root. Keep credentials in the server workspace. Only explicitly listed assets are served by the preview.
 
@@ -78,9 +80,10 @@ The original Render service still uses `poc/render.yaml`. Install probe dependen
 
 ## Project documents
 
-- [Implementation plan and API contracts](tasks/plan.md)
-- [Backend architecture, data models and sequence diagrams](docs/backend-architecture.md)
-- [Task checklist](tasks/todo.md)
+- [Feasibility experiments and chart replay](docs/research/feasibility.md)
+- [Implementation plan and API contracts](docs/planning/plan.md)
+- [Backend architecture, data models and sequence diagrams](docs/architecture/backend-architecture.md)
+- [Task checklist](docs/planning/todo.md)
 
 ## Planned local setup
 
@@ -177,4 +180,4 @@ npm run test:integration
 npm run test:e2e
 ```
 
-The [release checklist](tasks/todo.md#release-validation) includes a fresh-install walkthrough to verify these instructions against the finished application.
+The [release checklist](docs/planning/todo.md#release-validation) includes a fresh-install walkthrough to verify these instructions against the finished application.

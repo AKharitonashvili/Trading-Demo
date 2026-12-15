@@ -3,8 +3,8 @@ import js from '@eslint/js'
 import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
-import cssBlockSpacing from './eslint/css-block-spacing.mjs'
-import designTokens from './eslint/design-tokens.mjs'
+import cssBlockSpacing from './tooling/eslint/css-block-spacing.mjs'
+import designTokens from './tooling/eslint/design-tokens.mjs'
 
 export default defineConfig(
   {

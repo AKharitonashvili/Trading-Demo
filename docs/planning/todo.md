@@ -1,6 +1,6 @@
 # V1 implementation checklist
 
-[Implementation plan](plan.md) · [Setup guide](../README.MD)
+[Implementation plan](plan.md) · [Setup guide](../../README.MD)
 
 BE owns server behavior, FE owns HTML, CSS and browser scripts, QA owns browser tests, and Ops owns delivery. Each task stays in one area. S covers 1–2 files and M covers 3–5. Estimates include tests. Paths and npm commands are proposed until scaffolded.
 
@@ -12,9 +12,9 @@ For each task run the named check plus any listed test file using `node --test a
 
 Check the proposed Render and Neon setup in an isolated project.
 
-**Depends on** None · **Scope** M · `poc/server.ts`, `poc/package.json`, `docs/feasibility.md`
+**Depends on** None · **Scope** M · `poc/server.ts`, `poc/package.json`, `docs/research/feasibility.md`
 
-- [x] A native HTTP endpoint runs on the assigned port. [Verified locally](../docs/feasibility.md) with PostgreSQL 17.
+- [x] A native HTTP endpoint runs on the assigned port. [Verified locally](../research/feasibility.md) with PostgreSQL 17.
 - [x] A database query succeeds after redeployment. Record costs and limits.
 - [x] **Verify** Request the deployed endpoint twice across a restart and inspect the query result.
 
@@ -22,9 +22,9 @@ Check the proposed Render and Neon setup in an isolated project.
 
 Try Kraken from the target host and evaluate Binance if necessary.
 
-**Depends on** 1 · **Scope** M · `poc/feed.ts`, `poc/feed.test.ts`, `poc/server.ts`, `poc/package.json`, `docs/feasibility.md`
+**Depends on** 1 · **Scope** M · `poc/feed.ts`, `poc/feed.test.ts`, `poc/server.ts`, `poc/package.json`, `docs/research/feasibility.md`
 
-- [x] Two pairs return history and live ticks with comparable timestamps on Render. [Hosted comparison passed](../docs/feasibility.md#render-results).
+- [x] Two pairs return history and live ticks with comparable timestamps on Render. [Hosted comparison passed](../research/feasibility.md#render-results).
 - [x] Record pair mapping, rate limits, disconnect behavior and the chosen provider.
 - [x] **Verify** Compare a REST candle with a streamed update for the same interval.
 
@@ -32,11 +32,11 @@ Try Kraken from the target host and evaluate Binance if necessary.
 
 Use captured candles in a disposable browser page.
 
-**Depends on** 2 · **Scope** M · `poc/chart.html`, `poc/chart.ts`, `docs/feasibility.md`
+**Depends on** 2 · **Scope** M · `poc/chart.html`, `poc/chart.ts`, `docs/research/feasibility.md`
 
 - [x] History renders in time order.
 - [x] An update replaces the last bar and a new interval appends one.
-- [x] **Verify** Resize the page and replay both events while counting bars. [Chrome results](../docs/feasibility.md#chart-replay).
+- [x] **Verify** Resize the page and replay both events while counting bars. [Chrome results](../research/feasibility.md#chart-replay).
 
 **Checkpoint after task 3**
 
@@ -70,13 +70,13 @@ Configure strict browser ES modules with DOM types and create the first responsi
 - [x] 5.1 Ops. Split dependencies into npm workspaces with one lockfile. Run a root build.
 - [x] 5.2 FE. Move the login page, browser code and preview into `apps/client/`. Verify preview access and the theme toggle at 320px and 1180px.
 - [x] 5.3 BE. Move the HTTP server and tests into `apps/server/`. Verify the unknown-route test.
-- [x] 5.4 Shared. Extract type-only contracts into `shared/types/` and type-check the workspace.
+- [x] 5.4 Shared. Extract type-only contracts into `packages/contracts/types/` and type-check the workspace.
 
 ### Task 6 · BE · Start the HTTP server
 
 Load validated settings and expose public GET /api/health.
 
-**Depends on** 4 · **Scope** M · `apps/server/src/server.ts`, `apps/server/src/config/env.ts`, `apps/server/.env.example`, `apps/server/tests/integration/health.test.ts`, `shared/types/contracts.d.ts`
+**Depends on** 4 · **Scope** M · `apps/server/src/server.ts`, `apps/server/src/config/env.ts`, `apps/server/.env.example`, `apps/server/tests/integration/health.test.ts`, `packages/contracts/types/contracts.d.ts`
 
 - [x] Compiled `apps/server/dist/src/server.js` starts with valid settings and health returns a typed 200 JSON response. Extend shared contracts as endpoints land.
 - [x] Invalid settings fail with a named field and no secret values.
@@ -93,7 +93,7 @@ Load validated settings and expose public GET /api/health.
 
 Dispatch by method and pathname using a custom router.
 
-**Depends on** 6 · **Scope** M · `apps/server/src/router.ts`, `apps/server/src/server.ts`, `apps/server/tests/unit/router.test.ts`
+**Depends on** 6 · **Scope** M · `apps/server/src/core/router.ts`, `apps/server/src/server.ts`, `apps/server/tests/unit/router.test.ts`
 
 - [ ] Query strings do not change route matching.
 - [ ] Unknown API routes return JSON 404 and unsupported methods return 405.
@@ -113,7 +113,7 @@ Give visitors a way back to the application.
 
 Map /login and error views explicitly and restrict static requests to approved assets.
 
-**Depends on** 5, 7, 8 · **Scope** M · `apps/server/src/server.ts`, `apps/server/src/routes/pages.ts`, `apps/server/src/middleware/static.ts`, `apps/server/tests/integration/pages.test.ts`
+**Depends on** 5, 7, 8 · **Scope** M · `apps/server/src/server.ts`, `apps/server/src/modules/pages/pages.routes.ts`, `apps/server/src/middleware/static.ts`, `apps/server/tests/integration/pages.test.ts`
 
 - [ ] /login returns complete HTML. /404 and missing pages return HTTP 404.
 - [ ] Only approved assets load with correct MIME types. CSP limits script sources.
@@ -150,7 +150,7 @@ Use ordered SQL files with transactional execution and PostgreSQL schema version
 
 Create users with unique normalized email and a salted password hash field.
 
-**Depends on** 11 · **Scope** M · `apps/server/src/database/migrations/001_users.sql`, `apps/server/src/repositories/users.ts`, `apps/server/tests/integration/users.test.ts`
+**Depends on** 11 · **Scope** M · `apps/server/src/database/migrations/001_users.sql`, `apps/server/src/modules/auth/users.repository.ts`, `apps/server/tests/integration/users.test.ts`
 
 - [ ] Concurrent inserts for one normalized email produce one user.
 - [ ] Parameterized repository methods keep password data out of public records.
@@ -167,7 +167,7 @@ Create users with unique normalized email and a salted password hash field.
 
 Apply shared JSON parsing, input limits and CSRF checks to writes.
 
-**Depends on** 7 · **Scope** M · `apps/server/src/middleware/body.ts`, `apps/server/src/middleware/origin.ts`, `apps/server/src/utils/errors.ts`, `apps/server/tests/unit/request.test.ts`
+**Depends on** 7 · **Scope** M · `apps/server/src/middleware/body.ts`, `apps/server/src/middleware/origin.ts`, `apps/server/src/core/errors.ts`, `apps/server/tests/unit/request.test.ts`
 
 - [ ] Malformed, oversized and unsupported payloads yield 400, 413 and 415.
 - [ ] Missing or foreign origins fail with 403. Errors use stable codes.
@@ -204,7 +204,7 @@ Bound repeated login and registration requests per client.
 
 Define email normalization and password rules with asynchronous node:crypto scrypt.
 
-**Depends on** 12 · **Scope** M · `apps/server/src/validators/account.ts`, `apps/server/src/services/password.ts`, `apps/server/tests/unit/password.test.ts`
+**Depends on** 12 · **Scope** M · `apps/server/src/modules/auth/account.validation.ts`, `apps/server/src/modules/auth/password.service.ts`, `apps/server/tests/unit/password.test.ts`
 
 - [ ] Invalid email and out-of-policy passwords are rejected consistently.
 - [ ] Equal passwords yield distinct salted hashes and only the right password verifies.
@@ -214,7 +214,7 @@ Define email normalization and password rules with asynchronous node:crypto scry
 
 Mount /register and POST /api/auth/register with the shared write protections.
 
-**Depends on** 9, 12, 15, 16 · **Scope** M · `apps/server/src/routes/pages.ts`, `apps/server/src/routes/auth.ts`, `apps/server/src/controllers/register.ts`, `apps/server/tests/integration/register.test.ts`
+**Depends on** 9, 12, 15, 16 · **Scope** M · `apps/server/src/modules/pages/pages.routes.ts`, `apps/server/src/modules/auth/auth.routes.ts`, `apps/server/src/modules/auth/register.controller.ts`, `apps/server/tests/integration/register.test.ts`
 
 - [ ] Valid input creates one account, returns 201 and starts no session.
 - [ ] Invalid input returns 400 and duplicate email returns 409 without leaking hashes.
@@ -241,7 +241,7 @@ Present labeled email and password inputs and the agreed validation rules.
 
 Store token digests with user IDs and expiry in sessions.
 
-**Depends on** 12 · **Scope** M · `apps/server/src/database/migrations/002_sessions.sql`, `apps/server/src/repositories/sessions.ts`, `apps/server/src/services/session.ts`, `apps/server/tests/integration/sessions.test.ts`
+**Depends on** 12 · **Scope** M · `apps/server/src/database/migrations/002_sessions.sql`, `apps/server/src/modules/auth/sessions.repository.ts`, `apps/server/src/modules/auth/session.service.ts`, `apps/server/tests/integration/sessions.test.ts`
 
 - [ ] Random tokens identify only their own account and raw tokens stay out of PostgreSQL.
 - [ ] Expired or revoked records fail lookup.
@@ -251,7 +251,7 @@ Store token digests with user IDs and expiry in sessions.
 
 Implement POST /api/auth/login and protected GET /api/auth/me.
 
-**Depends on** 15, 16, 17, 19 · **Scope** M · `apps/server/src/routes/auth.ts`, `apps/server/src/controllers/login.ts`, `apps/server/src/middleware/session.ts`, `apps/server/tests/integration/login.test.ts`
+**Depends on** 15, 16, 17, 19 · **Scope** M · `apps/server/src/modules/auth/auth.routes.ts`, `apps/server/src/modules/auth/login.controller.ts`, `apps/server/src/middleware/session.ts`, `apps/server/tests/integration/login.test.ts`
 
 - [ ] Valid login sets an HttpOnly SameSite cookie with Secure in production. Reload preserves identity.
 - [ ] Bad credentials return a generic 401. Missing or expired sessions fail /me.
@@ -261,7 +261,7 @@ Implement POST /api/auth/login and protected GET /api/auth/me.
 
 Resolve / by session and protect /market plus all private API handlers.
 
-**Depends on** 9, 20 · **Scope** M · `apps/server/src/routes/pages.ts`, `apps/server/src/middleware/authorize.ts`, `apps/server/src/router.ts`, `apps/server/tests/integration/guards.test.ts`
+**Depends on** 9, 20 · **Scope** M · `apps/server/src/modules/pages/pages.routes.ts`, `apps/server/src/middleware/authorize.ts`, `apps/server/src/core/router.ts`, `apps/server/tests/integration/guards.test.ts`
 
 - [ ] Guests reach /login and signed-in users leave guest pages for /market.
 - [ ] Private APIs return 401 without redirects. Private HTML is never cached or served statically.
@@ -288,7 +288,7 @@ Submit credentials and link visitors to registration.
 
 Handle protected POST /api/auth/logout with origin checks.
 
-**Depends on** 20, 21 · **Scope** M · `apps/server/src/routes/auth.ts`, `apps/server/src/controllers/logout.ts`, `apps/server/tests/integration/logout.test.ts`
+**Depends on** 20, 21 · **Scope** M · `apps/server/src/modules/auth/auth.routes.ts`, `apps/server/src/modules/auth/logout.controller.ts`, `apps/server/tests/integration/logout.test.ts`
 
 - [ ] Success revokes the current session, expires the cookie and returns 204.
 - [ ] Reusing the cookie fails while a separate session remains valid.
@@ -315,7 +315,7 @@ Build the private dashboard shell with account controls.
 
 Replace the temporary response with the protected dashboard template.
 
-**Depends on** 21, 24 · **Scope** S · `apps/server/src/routes/pages.ts`, `apps/server/tests/integration/guards.test.ts`
+**Depends on** 21, 24 · **Scope** S · `apps/server/src/modules/pages/pages.routes.ts`, `apps/server/tests/integration/guards.test.ts`
 
 - [ ] Authenticated requests receive the complete page with noindex.
 - [ ] Anonymous access to the route and direct file access remain blocked.
@@ -325,7 +325,7 @@ Replace the temporary response with the protected dashboard template.
 
 Create preferences keyed by user ID with database checks.
 
-**Depends on** 12, 19 · **Scope** M · `apps/server/src/database/migrations/003_preferences.sql`, `apps/server/src/repositories/preferences.ts`, `apps/server/tests/integration/preferences-db.test.ts`
+**Depends on** 12, 19 · **Scope** M · `apps/server/src/database/migrations/003_preferences.sql`, `apps/server/src/modules/preferences/preferences.repository.ts`, `apps/server/tests/integration/preferences-db.test.ts`
 
 - [ ] Only light, dark, system and en, ka, ru are accepted in their respective columns.
 - [ ] An account without a row reads system and en. Updates are scoped to its ID.
@@ -335,7 +335,7 @@ Create preferences keyed by user ID with database checks.
 
 Implement protected GET and PATCH /api/preferences.
 
-**Depends on** 13, 21, 26 · **Scope** M · `apps/server/src/routes/preferences.ts`, `apps/server/src/controllers/preferences.ts`, `apps/server/tests/integration/preferences.test.ts`
+**Depends on** 13, 21, 26 · **Scope** M · `apps/server/src/modules/preferences/preferences.routes.ts`, `apps/server/src/modules/preferences/preferences.controller.ts`, `apps/server/tests/integration/preferences.test.ts`
 
 - [ ] Partial updates preserve the omitted setting and return the resulting pair.
 - [ ] Unknown fields and invalid values fail with 400. Guests receive 401.
@@ -389,7 +389,7 @@ Wire shared controls into each page and synchronize account choices via the API.
 
 Normalize provider symbols for GET /api/market/symbols.
 
-**Depends on** 2, 21 · **Scope** M · `apps/server/src/services/exchange.ts`, `apps/server/src/routes/market.ts`, `apps/server/tests/integration/symbols.test.ts`
+**Depends on** 2, 21 · **Scope** M · `apps/server/src/modules/market/exchange.adapter.ts`, `apps/server/src/modules/market/market.routes.ts`, `apps/server/tests/integration/symbols.test.ts`
 
 - [ ] Authenticated users receive supported IDs and display labels.
 - [ ] Guests receive 401 and upstream failure returns a controlled error.
@@ -399,7 +399,7 @@ Normalize provider symbols for GET /api/market/symbols.
 
 Serve GET /api/market/candles for an allowed symbol and interval.
 
-**Depends on** 31 · **Scope** M · `apps/server/src/services/candles.ts`, `apps/server/src/routes/market.ts`, `apps/server/tests/integration/candles.test.ts`
+**Depends on** 31 · **Scope** M · `apps/server/src/modules/market/candles.service.ts`, `apps/server/src/modules/market/market.routes.ts`, `apps/server/tests/integration/candles.test.ts`
 
 - [ ] Bars are sorted, unique and expressed in UTC seconds with numeric OHLC.
 - [ ] Invalid parameters return 400 before provider access and guests receive 401.
@@ -446,7 +446,7 @@ Render the selected history with Lightweight Charts and retain an accessible pri
 
 Protect /ws/market independently of HTTP routes.
 
-**Depends on** 21, 23, 25 · **Scope** M · `apps/server/src/server.ts`, `apps/server/src/websocket/upgrade.ts`, `apps/server/src/services/session.ts`, `apps/server/tests/integration/upgrade.test.ts`
+**Depends on** 21, 23, 25 · **Scope** M · `apps/server/src/server.ts`, `apps/server/src/core/upgrade.ts`, `apps/server/src/modules/auth/session.service.ts`, `apps/server/tests/integration/upgrade.test.ts`
 
 - [ ] Only a matching origin and valid session allow an upgrade.
 - [ ] Expiry and logout close associated connections.
@@ -463,7 +463,7 @@ Protect /ws/market independently of HTTP routes.
 
 Translate provider messages into scoped candle subscriptions.
 
-**Depends on** 31, 32, 36 · **Scope** M · `apps/server/src/websocket/market.ts`, `apps/server/src/services/feed.ts`, `apps/server/src/websocket/upgrade.ts`, `apps/server/tests/integration/feed.test.ts`
+**Depends on** 31, 32, 36 · **Scope** M · `apps/server/src/modules/market/market.socket.ts`, `apps/server/src/modules/market/feed.service.ts`, `apps/server/src/core/upgrade.ts`, `apps/server/tests/integration/feed.test.ts`
 
 - [ ] Only supported pairs stream to their subscribers. Last unsubscribe releases resources.
 - [ ] Feed interruption signals stale data and retries with bounded backoff.
@@ -510,7 +510,7 @@ Give public pages distinct titles, descriptions, canonical links and Open Graph 
 
 Resolve trusted origin placeholders and serve robots.txt and sitemap.xml.
 
-**Depends on** 9, 40 · **Scope** M · `apps/server/src/routes/pages.ts`, `apps/server/src/routes/seo.ts`, `apps/server/tests/integration/seo.test.ts`
+**Depends on** 9, 40 · **Scope** M · `apps/server/src/modules/pages/pages.routes.ts`, `apps/server/src/modules/pages/seo.routes.ts`, `apps/server/tests/integration/seo.test.ts`
 
 - [ ] Only canonical login and registration URLs appear in the sitemap.
 - [ ] Crawler files use correct content types and missing pages retain 404.

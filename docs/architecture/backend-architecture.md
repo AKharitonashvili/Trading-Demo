@@ -1,6 +1,6 @@
 # Trading Demo · Backend architecture
 
-**V1 design proposal** · [Implementation plan](../tasks/plan.md) · [Task checklist](../tasks/todo.md)
+**V1 design proposal** · [Implementation plan](../planning/plan.md) · [Task checklist](../planning/todo.md)
 
 The browser and server use strict TypeScript. One Node.js process serves pages, handles JSON requests and relays live market updates. PostgreSQL remembers accounts, sessions and preferences. The exchange supplies prices. A server restart preserves login state but interrupts active streams.
 
@@ -15,16 +15,16 @@ flowchart TB
     B[Browser]
     subgraph App["Render · one Node.js process"]
         H["server.ts · node:http"]
-        R["router.ts · method and path"]
+        R["core/router.ts · method and path"]
         W["WebSocket upgrade guard"]
         G["HTTP middleware"]
         V["Page handlers and approved assets"]
         C["JSON controllers"]
-        A["Account and session services"]
-        P["Preferences repository"]
+        A["auth · account and session services"]
+        P["preferences · repository"]
         U["User and session repositories"]
         S["Live subscriptions"]
-        M["Exchange adapter"]
+        M["market · exchange adapter"]
     end
     B -->|HTTPS| H
     H -->|HTTP request| R
@@ -47,16 +47,21 @@ flowchart TB
 
 ### Module ownership
 
+The current server starts in `apps/server/src/server.ts`, reads configuration from `config/env.ts` and handles health requests directly. Task 7 introduces `core/router.ts`. Add each feature folder when its first task lands.
+
+Group files that change together. For example, a login request goes from `modules/auth/auth.routes.ts` to `login.controller.ts`. The controller validates input with `account.validation.ts`, then uses the password and session services. Only repositories issue SQL. Other features should use the authenticated user supplied by middleware and keep session storage private to auth.
+
 | Proposed path | Responsibility | Boundary |
 | --- | --- | --- |
 | `apps/server/src/server.ts`, `apps/server/src/config/` | Validate environment, create the pool, wire routes and upgrades, close resources on shutdown | Keep request-specific state out of configuration |
-| `apps/server/src/router.ts`, `apps/server/src/routes/` | Match method and pathname, select access policy and handler | Unknown path → 404. Unsupported method → 405 |
+| `apps/server/src/core/` | Match HTTP methods and paths, handle errors and dispatch WebSocket upgrades | Unknown path → 404. Unsupported method → 405 |
 | `apps/server/src/middleware/` | Check origins, request size, JSON type, rate limits and session cookies | Resolve the current user before protected handlers run |
 | `apps/client/src/pages/`, `apps/client/src/styles/`, `apps/client/dist/js/`, `apps/client/public/` | Serve complete HTML by route and public assets by allowlist | Never expose the pages directory as static files |
-| `apps/server/src/controllers/`, `apps/server/src/validators/` | Validate fields, invoke use cases and select public response fields | Keep SQL and provider formats outside HTTP handlers |
-| `apps/server/src/services/` | Hash passwords, manage sessions and normalize exchange data | Accept plain values and return application models |
-| `apps/server/src/repositories/`, `apps/server/src/database/` | Execute parameterized SQL through the shared pg pool and run ordered migrations | Keep database records private to the server |
-| `apps/server/src/websocket/` | Authorize upgrades, track subscribers, forward events and release connections | Reuse the HTTP session service and exchange adapter |
+| `apps/server/src/modules/pages/` | Route HTML pages and search metadata | Apply access rules before reading private templates |
+| `apps/server/src/modules/auth/` | Register users, verify credentials and manage sessions | Keep password hashes and session digests private |
+| `apps/server/src/modules/preferences/` | Read and update language and theme settings | Scope queries to the authenticated user |
+| `apps/server/src/modules/market/` | Serve history, manage live subscriptions and release connections | Isolate provider formats in the exchange adapter |
+| `apps/server/src/database/` | Create the shared pg pool and run ordered migrations | Feature repositories own their parameterized queries |
 
 ## Database
 
@@ -103,13 +108,13 @@ Apply migrations in order under a transaction lock. Advance the schema version i
 | `apps/server/tsconfig.json` | Server source and tests with NodeNext modules | `apps/server/dist/src/` and `apps/server/dist/tests/` |
 | `apps/client/src/tsconfig.json` | Browser ES modules and DOM types, no Node globals | `apps/client/dist/js/` |
 | `apps/client/tsconfig.json` | Node preview tools and tests | `apps/client/dist/scripts/` and `apps/client/dist/tests/` |
-| `shared/tsconfig.json` | Public declarations only | No emitted files |
+| `packages/contracts/tsconfig.json` | Public declarations only | No emitted files |
 
 Enable `strict` and `noEmitOnError` in emitting projects. Use explicit `.js` extensions for relative runtime imports. Keep shared declarations type-only and import them with `import type`. Serve generated browser modules by allowlist. Deploy HTML, CSS, locale JSON and SQL migrations alongside the compiled output and resolve these assets from the project root.
 
 ## Application models
 
-Import [public contracts](../shared/types/contracts.d.ts) with `import type` from `@trading-demo/shared`. Keep session context, credential hashes and SQL row types inside `apps/server/src/`. Validate request bodies, WebSocket frames and exchange responses as unknown data before using their typed values.
+Import [public contracts](../../packages/contracts/types/contracts.d.ts) with `import type` from `@trading-demo/shared`. Keep session context, credential hashes and SQL row types inside `apps/server/src/`. Validate request bodies, WebSocket frames and exchange responses as unknown data before using their typed values.
 
 Map private database fields to explicit public response fields. The following examples show the proposed wire format. The account ID is abbreviated for readability.
 
@@ -237,8 +242,8 @@ Each line below represents one independent message. Prices are illustrative.
 
 | Decision | Resolve before |
 | --- | --- |
-| Exchange, supported pairs, intervals and provider limits | [Feasibility review](../tasks/todo.md#feasibility) |
-| Password policy, hash parameters and session duration | [Registration](../tasks/todo.md#registration) and [login](../tasks/todo.md#login) |
-| Public origin, hosting budget and deployment settings | [Delivery workflow](../tasks/todo.md#delivery-workflow) |
+| Exchange, supported pairs, intervals and provider limits | [Feasibility review](../planning/todo.md#feasibility) |
+| Password policy, hash parameters and session duration | [Registration](../planning/todo.md#registration) and [login](../planning/todo.md#login) |
+| Public origin, hosting budget and deployment settings | [Delivery workflow](../planning/todo.md#delivery-workflow) |
 
 The design assumes a single running instance. Multiple instances would need coordinated logout notifications, subscription ownership and shared rate limits.

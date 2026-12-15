@@ -8,7 +8,7 @@
   "workspaces": [
     "apps/client",
     "apps/server",
-    "shared"
+    "packages/contracts"
   ],
   "scripts": {
     "prepare": "husky",
