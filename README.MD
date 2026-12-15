@@ -2,7 +2,22 @@
 
 A learning project for building a read-only cryptocurrency dashboard with TypeScript, native Node.js and PostgreSQL. Both frontend and backend use strict TypeScript without frameworks. V1 covers account registration, session login, live candlesticks and saved language and theme settings.
 
-**Status — Feasibility complete.** [Render checks passed](docs/feasibility.md) for Neon and Kraken. The browser chart replay passed locally.
+**Status — V1 backend scaffold.** The TypeScript server builds and listens locally. [Feasibility experiments](docs/feasibility.md) remain isolated in `poc/`.
+
+## Run the V1 scaffold
+
+Use Node.js 24.13.1 or later in the 24.x line. Run these commands in PowerShell from the repository root.
+
+```powershell
+npm ci
+npm run build
+npm run test:integration
+npm start
+```
+
+Open [the local server](http://127.0.0.1:3000/). All paths currently return **404** because routes and pages are still pending. The integration test verifies this response. No database or environment file is required for the scaffold. Stop with Ctrl+C.
+
+For development, run `npm run dev` instead of `npm start`. It builds once and restarts Node when compiled modules change. Run `npm run build:watch` in a second terminal to compile TypeScript edits automatically.
 
 ## Try the candlestick chart
 
@@ -24,14 +39,15 @@ Run `npm ci` at the repository root once after cloning. This installs the shared
 | Root command | Purpose |
 | --- | --- |
 | `npm run check` | Run TypeScript, ESLint and Prettier checks without changing files |
-| `npm run typecheck` | Check the probe's TypeScript types without compiling to disk |
+| `npm run typecheck` | Check the V1 server and probe types without writing files |
+| `npm run typecheck:server` | Check only V1 backend types |
 | `npm run lint:fix` | Apply safe ESLint fixes where available |
 | `npm run format` | Format all supported code and configuration files |
 | `npm --prefix poc test` | Compile the probe and run its tests |
 
 Before a commit, lint-staged checks staged scripts with ESLint and staged scripts, JSON, HTML, CSS and YAML with Prettier. Fix any reported problems and stage the corrections before retrying. Generated files, lockfiles and Markdown are outside the formatting checks. The commit message must follow Conventional Commits, for example `feat(poc): validate market data`.
 
-Install both dependency sets before running checks. From the root, run `npm ci` and `npm ci --prefix poc`. GitHub Actions runs the same checks and probe tests on pull requests and pushes to main.
+Install both dependency sets before running repository-wide checks. From the root, run `npm ci` and `npm ci --prefix poc`. GitHub Actions runs the checks, server build, integration tests and probe tests on pull requests and pushes to main.
 
 ESLint uses strict type-aware rules for source and tests. Handle rejected promises, narrow unknown data before using it and use type-only imports. Sort imports by binding within groups separated by blank lines. Prettier handles formatting. Install the recommended VS Code extensions for fixes and formatting on save.
 
@@ -68,7 +84,7 @@ For a hosted check, deploy the updated probe and set `RUN_FEED_PROBE=true` in Re
 
 ## Planned local setup
 
-The remaining instructions describe the future V1 project at the repository root. They do not apply to the disposable probe.
+The remaining instructions describe later V1 tasks. The migration, unit and browser test scripts are reserved for their corresponding implementations. Use the scaffold instructions above for the current version.
 
 Run the commands in PowerShell from the repository root. The proposed development baseline is Node.js 24 with npm and PostgreSQL 17 with command-line tools.
 
@@ -85,7 +101,7 @@ createdb --version
 
 ### 2. Install project dependencies
 
-Once the scaffold includes `package.json` and `package-lock.json`, run the following.
+Install the locked versions from the repository root.
 
 ```powershell
 npm ci
@@ -122,7 +138,7 @@ TEST_DATABASE_URL=postgresql://trading_demo:PASSWORD@localhost:5432/trading_demo
 MARKET_PROVIDER=kraken
 ```
 
-Kraken is the first provider to evaluate. The proof of concept will determine the final provider and any additional settings. Live prices require outbound HTTPS and WebSocket access.
+Kraken passed the hosted feasibility checks. Live prices require outbound HTTPS and WebSocket access.
 
 ### 5. Run the application
 

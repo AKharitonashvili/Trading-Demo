@@ -51,9 +51,9 @@ Set up ES modules, TypeScript-aware linting and a strict NodeNext compiler proje
 
 **Depends on** 1, 2, 3 · **Scope** M · `package.json`, `package-lock.json`, `eslint.config.mjs`, `.gitignore`, `tsconfig.server.json`
 
-- [ ] The manifest locks pg, ws, lightweight-charts, TypeScript, the declarations listed in the README, typescript-eslint, ESLint and Playwright via npm.
-- [ ] Define the README scripts for type checking, builds, development, startup, migrations and tests. Ignore `.env`, `dist/` and `public/js/`.
-- [ ] **Verify** Run `npm ci` and `npx tsc --version` on a clean checkout. Check the ignore rules.
+- [x] The manifest locks pg, ws, lightweight-charts, TypeScript, the declarations listed in the README, typescript-eslint, ESLint and Playwright via npm.
+- [x] Define the README scripts for type checking, builds, development, startup, migrations and tests. Ignore `.env`, `dist/` and `public/js/`.
+- [x] **Verify** Clean install from a fresh source copy passed with TypeScript 5.9.3. Verified ignore rules, server build and the unknown-route integration test.
 
 ### Task 5 · FE · Scaffold the browser TypeScript project
 
