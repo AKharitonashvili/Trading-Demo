@@ -18,9 +18,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
-      - run: npm ci --prefix poc
       - run: npm run check
       - run: npm run build
       - run: npm run test:integration
       - run: npm test --workspace apps/client
-      - run: npm --prefix poc test

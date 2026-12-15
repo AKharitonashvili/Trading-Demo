@@ -9,7 +9,7 @@ Trading Demo is a learning project for building a read-only cryptocurrency dashb
 - Read [README.MD](README.MD) for current setup and runnable commands.
 - Use [the implementation plan](docs/planning/plan.md) for scope and API contracts, and [the checklist](docs/planning/todo.md) for task order, dependencies and acceptance criteria.
 - Consult [the backend specification](docs/architecture/backend-architecture.md) for data models, access rules and request flows.
-- Keep experiments in `poc/` for tasks 1–3. Record evidence in [the feasibility report](docs/research/feasibility.md). Start V1 from a clean scaffold at task 4. Carry forward findings without copying the probe architecture.
+- Tasks 1 through 3 are archived. Preserve the [feasibility report](docs/research/feasibility.md) and [recovery instructions](README.MD#archived-proof-of-concept). Keep experimental code outside V1.
 
 ## Operating Modes
 

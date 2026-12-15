@@ -64,7 +64,7 @@ One root lockfile pins all three npm workspaces. Run commands from the root. Kee
 
 Refresh after HTML or CSS edits. For browser TypeScript, run `npm run build:client -- --watch` in a second terminal and refresh after compilation. For backend TypeScript use `npm run build:watch`. Node restarts when loaded server modules change.
 
-The root install activates Husky. Before committing, lint-staged checks staged scripts with ESLint and staged scripts, JSON, HTML, CSS and YAML with Prettier. Commit messages must follow Conventional Commits. GitHub Actions installs both dependency sets, checks, builds and runs both suites.
+The root install activates Husky. Before committing, lint-staged checks staged scripts with ESLint and staged scripts, JSON, HTML, CSS and YAML with Prettier. Commit messages must follow Conventional Commits. GitHub Actions runs one root install, checks, builds and runs both workspace suites.
 
 ## Writing styles
 
@@ -74,9 +74,17 @@ Start with [existing components](apps/client/src/styles/components.css) such as 
 
 Use relative font sizes and put optional transitions inside `@media (prefers-reduced-motion: no-preference)`. ESLint checks CSS in the editor, staged files and CI. Prettier handles formatting. After building, `npm test --workspace apps/client` also checks the login styles together so unresolved variables across files are caught.
 
-## Separate proof of concept
+## Archived proof of concept
 
-The original Render service still uses `poc/render.yaml`. Install probe dependencies with `npm ci --prefix poc` before running repository-wide checks. See the [original probe instructions](https://github.com/AKharitonashvili/Trading-Demo/blob/4841bee3eac0263c7aff693d83d1ae07db9f77a8/README.MD#run-the-probe).
+The [feasibility report](docs/research/feasibility.md) preserves the results from tasks 1 through 3. To recover the probe in a separate checkout, run the following from the repository root.
+
+```powershell
+git worktree add --detach ../Trading-Demo-probe 4841bee3eac0263c7aff693d83d1ae07db9f77a8
+npm ci --prefix ../Trading-Demo-probe/poc
+npm test --prefix ../Trading-Demo-probe/poc
+```
+
+The [original instructions](https://github.com/AKharitonashvili/Trading-Demo/blob/4841bee3eac0263c7aff693d83d1ae07db9f77a8/README.MD#try-the-candlestick-chart) cover chart replay, database connectivity and live prices.
 
 ## Project documents
 
