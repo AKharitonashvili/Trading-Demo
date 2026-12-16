@@ -53,6 +53,8 @@ Use Mentor mode by default for learning and open-ended questions. Follow an expl
 
 - Keep explanations concise and practical.
 - Explain important architectural decisions.
+- For each technical change, walk through the affected files in execution order. Distinguish platform and library imports from project code. Explain what each new method does, why it exists and how its caller uses it. Trace one concrete example.
+- Name each design pattern introduced or reused, identify where it appears and explain the problem it solves and its main trade-off. Distinguish patterns from language features and data structures.
 - Explain trade-offs when multiple reasonable solutions exist.
 - Challenge incorrect assumptions.
 - Mention potential risks and edge cases.
@@ -82,7 +84,7 @@ Use Mentor mode by default for learning and open-ended questions. Follow an expl
 - Define clear module responsibilities.
 - Avoid circular dependencies.
 - Prefer composition over inheritance.
-- Avoid unnecessary design patterns.
+- Apply established design patterns when they solve a concrete problem in the current task. Prefer the simplest design that fits and avoid adding abstractions for hypothetical requirements.
 - Keep external integrations isolated.
 - Maintain clear boundaries between frontend and backend.
 - Avoid global mutable state.

@@ -1,21 +1,35 @@
-import { createServer } from 'node:http'
 import type { HealthResponse } from '@trading-demo/shared'
+import { createServer, type ServerResponse } from 'node:http'
 
+import { createRouter } from './core/router.js'
 import { loadConfig } from './config/env.js'
 
+function sendJson(response: ServerResponse, status: number, body: object) {
+  response.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+  })
+  response.end(JSON.stringify(body))
+}
+
 export function createAppServer() {
+  const router = createRouter()
+  router.get('/api/health', (_request, response) => {
+    const health: HealthResponse = { status: 'ok' }
+    sendJson(response, 200, health)
+  })
+
   return createServer((request, response) => {
-    if (request.method === 'GET' && request.url?.split('?', 1)[0] === '/api/health') {
-      const health: HealthResponse = { status: 'ok' }
-      response.writeHead(200, {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'no-store',
-      })
-      response.end(JSON.stringify(health))
+    const route = router.match(request.method ?? '', request.url ?? '')
+    if ('handler' in route) {
+      route.handler(request, response)
       return
     }
 
-    response.writeHead(404).end()
+    if (route.status === 405) {
+      response.setHeader('Allow', route.allow)
+    }
+    sendJson(response, route.status, { error: { code: route.code } })
   })
 }
 
