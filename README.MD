@@ -2,7 +2,7 @@
 
 A learning project for building a read-only cryptocurrency dashboard with TypeScript, native Node.js and PostgreSQL. Both frontend and backend use strict TypeScript without frameworks. V1 covers account registration, session login, live candlesticks and saved language and theme settings.
 
-**Current status** · The login preview and backend health endpoint run locally. Sign-in is disabled.
+**Current status** · The login and 404 previews and backend health endpoint run locally. Sign-in is disabled.
 
 ## Run locally
 
@@ -14,6 +14,7 @@ npm run dev
 ```
 
 - Open [the login preview](http://127.0.0.1:4174/). Try the theme button and expand **What is Trading Demo?** with Tab and Enter.
+- Open [the 404 preview](http://127.0.0.1:4174/404). Tab to **Back to home** and press Enter to return to the login preview. The preview intentionally returns HTTP 404.
 - Open [GET /api/health](http://127.0.0.1:3000/api/health) to check the backend. Other paths, including `/`, return **404**.
 - Stop both with Ctrl+C. The combined command builds once and loads the preview alongside the backend in one Node process. The two local ports are temporary. Task 9 will serve pages and approved assets through the backend.
 
@@ -61,7 +62,7 @@ One root lockfile pins all three npm workspaces. Run commands from the root. Kee
 
 | Command | Purpose |
 | --- | --- |
-| `npm run dev --workspace apps/client` or `npm run preview` | Build and start only the login preview |
+| `npm run dev --workspace apps/client` or `npm run preview` | Build and start the frontend preview with login and 404 pages |
 | `npm run dev --workspace apps/server` | Build and start only the backend |
 | `npm run build` | Compile the frontend, preview tools, backend and tests |
 | `npm start` | Start the compiled backend only |
