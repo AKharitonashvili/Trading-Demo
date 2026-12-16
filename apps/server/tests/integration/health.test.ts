@@ -25,7 +25,10 @@ await test('health is public and returns only the server status', async (context
     assert.equal(response.headers.get('cache-control'), 'no-store')
     assert.deepEqual(await response.json(), { status: 'ok' })
   }
-  assert.equal((await fetch(url, { method: 'POST' })).ok, false)
+  const unsupported = await fetch(url, { method: 'POST' })
+  assert.equal(unsupported.status, 405)
+  assert.equal(unsupported.headers.get('allow'), 'GET')
+  assert.deepEqual(await unsupported.json(), { error: { code: 'METHOD_NOT_ALLOWED' } })
 })
 
 await test('PORT defaults only when missing and accepts decimal ports in range', () => {

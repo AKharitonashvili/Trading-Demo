@@ -28,6 +28,8 @@ Agree on these boundaries before implementing each pair of BE and FE tasks. The 
 | `GET /market` | Private HTML or redirect guests to `/login` |
 | `GET /404`, unknown page | Return the missing page with HTTP 404 |
 | `GET /api/health` | Public 200 with `{"status":"ok"}` and `Cache-Control: no-store`. Checks the HTTP server only. |
+| Unknown API path | 404 with `{"error":{"code":"NOT_FOUND"}}` |
+| Unsupported method on a known API path | 405 with `{"error":{"code":"METHOD_NOT_ALLOWED"}}` and an `Allow` header listing registered methods |
 | `POST /api/auth/register` | Email and password create a user, 201 then navigate to login |
 | `POST /api/auth/login` | Email and password establish a cookie session, 200 |
 | `GET /api/auth/me`, `POST /api/auth/logout` | Return public identity or revoke the current session with 204 |

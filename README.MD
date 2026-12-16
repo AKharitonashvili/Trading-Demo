@@ -27,6 +27,16 @@ Invoke-RestMethod http://127.0.0.1:3000/api/health
 
 Expect HTTP 200 with `{"status":"ok"}`. This public endpoint confirms that Node can respond to requests. It makes no database or exchange calls.
 
+The [router](apps/server/src/core/router.ts) matches the exact path and HTTP method. Try these requests in PowerShell while the server is running.
+
+```powershell
+curl.exe -i "http://127.0.0.1:3000/api/health?check=1"
+curl.exe -i -X POST http://127.0.0.1:3000/api/health
+curl.exe -i http://127.0.0.1:3000/api/unknown
+```
+
+The query still returns 200. The POST returns 405 with `Allow: GET`. The unknown path returns 404.
+
 The server listens on `127.0.0.1` and defaults to port `3000`. To change it, copy the example once from the repository root.
 
 ```powershell
@@ -40,7 +50,7 @@ Edit `PORT` in `apps/server/.env`, restart the server and use the new port in th
 | Workspace | Source | Generated output |
 | --- | --- | --- |
 | `apps/client/` | `src/pages/` for HTML, `src/styles/` for CSS, `src/main.ts` for browser code. Preview tools and tests live in `scripts/` and `tests/`. | `apps/client/dist/js/` for browser modules, `apps/client/dist/scripts/` and `apps/client/dist/tests/` for Node |
-| `apps/server/` | `src/server.ts` for HTTP, `tests/integration/` for server tests | `apps/server/dist/` |
+| `apps/server/` | `src/server.ts` for HTTP, `src/core/router.ts` for route matching, `tests/unit/` and `tests/integration/` for server tests | `apps/server/dist/` |
 | `packages/contracts/` | [Public API types](packages/contracts/types/contracts.d.ts) imported with `import type` from `@trading-demo/shared` | Declarations only |
 
 Custom ESLint rules live in [tooling/eslint](tooling/eslint/). The root ESLint configuration loads them for the client.
@@ -57,7 +67,8 @@ One root lockfile pins all three npm workspaces. Run commands from the root. Kee
 | `npm start` | Start the compiled backend only |
 | `npm run check` | Check workspace types, ESLint and Prettier |
 | `npm run lint:css` | Check CSS with ESLint, including component rules in the client |
-| `npm test` | Run both compiled test suites after building |
+| `npm test` | Run all compiled workspace tests after building |
+| `npm run test:unit` | Run compiled server unit tests |
 | `npm test --workspace apps/client` | Check preview assets and access restrictions after building |
 | `npm run test:integration` | Run compiled server integration tests |
 | `npm run lint:fix` and `npm run format` | Apply lint fixes and formatting |
@@ -95,7 +106,7 @@ The [original instructions](https://github.com/AKharitonashvili/Trading-Demo/blo
 
 ## Planned local setup
 
-The remaining instructions describe later V1 tasks. The migration, unit and browser test scripts are reserved for their corresponding implementations. Use the scaffold instructions above for the current version.
+The remaining instructions describe later V1 tasks. Migration and browser test scripts are reserved for their corresponding implementations. Use the scaffold instructions above for the current version.
 
 Run the commands in PowerShell from the repository root. The proposed development baseline is Node.js 24 with npm and PostgreSQL 17 with command-line tools.
 

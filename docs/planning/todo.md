@@ -97,9 +97,9 @@ Dispatch by method and pathname using a custom router.
 
 **Depends on** 6 · **Scope** M · `apps/server/src/core/router.ts`, `apps/server/src/server.ts`, `apps/server/tests/unit/router.test.ts`
 
-- [ ] Query strings do not change route matching.
-- [ ] Unknown API routes return JSON 404 and unsupported methods return 405.
-- [ ] **Verify** Exercise health with a query, a wrong method and an unknown path.
+- [x] Query strings do not change route matching.
+- [x] Unknown API routes return JSON 404 and unsupported methods return 405.
+- [x] **Verify** Local HTTP tests confirmed 200 for `GET /api/health?check=1`, 405 with `Allow: GET` for `POST /api/health` and 404 for `GET /api/unknown`.
 
 ### Task 8 · FE · Create the missing page
 

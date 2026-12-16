@@ -47,7 +47,7 @@ flowchart TB
 
 ### Module ownership
 
-The current server starts in `apps/server/src/server.ts`, reads configuration from `config/env.ts` and handles health requests directly. Task 7 introduces `core/router.ts`. Add each feature folder when its first task lands.
+The server starts in `apps/server/src/server.ts`, reads configuration from `config/env.ts` and registers the health handler on a new router per server. `core/router.ts` looks up the path without its query string, then checks the method. It returns a handler or an error that the HTTP server writes to the response. Duplicate registrations fail at setup. Add each feature folder when its first task lands.
 
 Group files that change together. For example, a login request goes from `modules/auth/auth.routes.ts` to `login.controller.ts`. The controller validates input with `account.validation.ts`, then uses the password and session services. Only repositories issue SQL. Other features should use the authenticated user supplied by middleware and keep session storage private to auth.
 
