@@ -4,7 +4,7 @@ import { test } from 'node:test'
 
 import { createPreviewServer } from '../scripts/preview.js'
 
-await test('the preview serves only the login page and its assets', async (context) => {
+await test('the preview serves the login and missing pages and their approved assets', async (context) => {
   const server = createPreviewServer()
   context.after(() => {
     server.close()
@@ -25,11 +25,19 @@ await test('the preview serves only the login page and its assets', async (conte
     assert.equal(response.headers.get('content-type'), type + '; charset=utf-8')
     assert.ok((await response.text()).length > 0)
   }
+  const missing = await fetch(origin + '/404')
+  assert.equal(missing.status, 404)
+  assert.equal(missing.headers.get('content-type'), 'text/html; charset=utf-8')
+  const html = await missing.text()
+  assert.match(html, /<title>[^<]*Page not found[^<]*<\/title>/)
+  assert.match(html, /<h1>Page not found<\/h1>/)
+  assert.match(html, /<a [^>]*href="\/">Back to home<\/a>/)
   for (const path of [
     '/.env',
     '/server/.env',
     '/apps/server/.env',
     '/src/pages/login.html',
+    '/src/pages/404.html',
     '/package.json',
   ]) {
     assert.equal((await fetch(origin + path)).status, 404, path)

@@ -107,9 +107,9 @@ Give visitors a way back to the application.
 
 **Depends on** 5 · **Scope** S · `apps/client/src/pages/404.html`
 
-- [ ] The page identifies the missing resource in its title and heading.
-- [ ] A keyboard-accessible link returns to /.
-- [ ] **Verify** Preview the HTML and follow the link with Enter once routes are mounted.
+- [x] The page identifies the missing resource in its title and heading.
+- [x] A keyboard-accessible link returns to /.
+- [x] **Verify** The local preview served HTML with status 404. Chrome at 320px and 1180px verified theme switching and Tab followed by Enter to return to the login preview at /.
 
 ### Task 9 · BE · Serve public pages and assets
 
@@ -118,6 +118,7 @@ Map /login and error views explicitly and restrict static requests to approved a
 **Depends on** 5, 7, 8 · **Scope** M · `apps/server/src/server.ts`, `apps/server/src/modules/pages/pages.routes.ts`, `apps/server/src/middleware/static.ts`, `apps/server/tests/integration/pages.test.ts`
 
 - [ ] /login returns complete HTML. /404 and missing pages return HTTP 404.
+- [ ] Repeat the keyboard check for the return link on the backend-served 404 page.
 - [ ] Only approved assets load with correct MIME types. CSP limits script sources.
 - [ ] **Verify** Request CSS, a private view path and .env. Only CSS should succeed.
 
