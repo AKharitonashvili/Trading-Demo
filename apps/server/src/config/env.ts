@@ -8,5 +8,5 @@ export function loadConfig(env: NodeJS.ProcessEnv) {
     throw new Error('Invalid PORT. Expected an integer from 1 to 65535.')
   }
 
-  return { port }
+  return { port, databaseUrl: env.DATABASE_URL }
 }

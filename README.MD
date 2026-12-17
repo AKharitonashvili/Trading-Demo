@@ -6,7 +6,7 @@ A learning project for building a read-only cryptocurrency dashboard with TypeSc
 
 ## Run locally
 
-Use Node.js 24.13.1 or later in the 24.x line with npm. In PowerShell at the repository root, run the following. No database or environment file is needed yet.
+Use Node.js 24.13.1 or later in the 24.x line with npm. In PowerShell at the repository root, run the following. The public pages work without a database. To enable PostgreSQL, follow the [database setup](#database-setup).
 
 ```powershell
 npm ci
@@ -105,11 +105,9 @@ The [original instructions](https://github.com/AKharitonashvili/Trading-Demo/blo
 - [Backend architecture, data models and sequence diagrams](docs/architecture/backend-architecture.md)
 - [Task checklist](docs/planning/todo.md)
 
-## Planned local setup
+## Database setup
 
-The remaining instructions describe later V1 tasks. Migration and browser test scripts are reserved for their corresponding implementations. Use the scaffold instructions above for the current version.
-
-Run the commands in PowerShell from the repository root. The proposed development baseline is Node.js 24 with npm and PostgreSQL 17 with command-line tools.
+Run these commands in PowerShell from the repository root. For Neon, create a separate disposable test database with a different name and skip to step 4 after `npm ci`. Keep the connection options supplied by Neon.
 
 ### 1. Install prerequisites
 
@@ -150,20 +148,21 @@ Copy the example once, preserving any existing local settings.
 if (!(Test-Path apps/server/.env)) { Copy-Item apps/server/.env.example apps/server/.env }
 ```
 
-Edit `apps/server/.env` with the proposed values below. Replace `PASSWORD` in both URLs with the URL-encoded application role password. Keep this file out of version control. Reserve the test database for disposable test data.
+Edit `apps/server/.env`. Uncomment the two URL lines and replace `PASSWORD` with the URL-encoded role password, or use your two Neon connection strings. Keep this file out of version control.
 
 ```dotenv
-NODE_ENV=development
 PORT=3000
-APP_ORIGIN=http://localhost:3000
 DATABASE_URL=postgresql://trading_demo:PASSWORD@localhost:5432/trading_demo
 TEST_DATABASE_URL=postgresql://trading_demo:PASSWORD@localhost:5432/trading_demo_test
-MARKET_PROVIDER=kraken
 ```
 
-Kraken passed the hosted feasibility checks. Live prices require outbound HTTPS and WebSocket access.
+Run `npm run build`, then `npm run test:integration`. The database test runs `SELECT 1` on the test database and closes the pool. With neither URL set, this live check is skipped. With only one URL or matching database names, the check fails before connecting. Use different names even across hosts or Neon branches.
 
-### 5. Run the application
+Run `npm start`. When `DATABASE_URL` is configured, the server checks the connection with `SELECT 1` before listening. Stop with Ctrl+C to close the pool. The health endpoint stays independent of PostgreSQL.
+
+## Planned application setup
+
+Migrations, accounts and live prices are upcoming tasks. Future settings include `NODE_ENV=development`, `APP_ORIGIN=http://localhost:3000` and `MARKET_PROVIDER=kraken`. Live prices require outbound HTTPS and WebSocket access.
 
 The planned npm scripts load local settings from `apps/server/.env`. Apply migrations before the first start and whenever new migrations land.
 

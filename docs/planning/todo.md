@@ -135,9 +135,9 @@ Create a shared pg pool with separate test configuration.
 
 **Depends on** 6 · **Scope** M · `apps/server/src/database/connection.ts`, `apps/server/tests/integration/database.test.ts`, `apps/server/tests/helpers/db.ts`
 
-- [ ] The app can query the configured database and close the pool.
-- [ ] Tests refuse a missing test URL or the development URL.
-- [ ] **Verify** Run a SELECT 1 integration test and repeat with identical database URLs.
+- [x] The app can query the configured database and close the pool.
+- [x] Tests refuse a missing test URL or the development URL.
+- [x] **Verified locally** PostgreSQL 17 returned 1 from the isolated test database. Repeated runs rejected identical URLs and a missing test URL before connecting.
 
 ### Task 11 · BE · Run versioned migrations
 
