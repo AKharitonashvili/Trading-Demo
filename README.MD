@@ -2,7 +2,7 @@
 
 A learning project for building a read-only cryptocurrency dashboard with TypeScript, native Node.js and PostgreSQL. Both frontend and backend use strict TypeScript without frameworks. V1 covers account registration, session login, live candlesticks and saved language and theme settings.
 
-**Current status** · The login and 404 previews and backend health endpoint run locally. Sign-in is disabled.
+**Current status** · One Node.js server serves the login page, missing page, approved assets and health endpoint. Sign-in is disabled.
 
 ## Run locally
 
@@ -13,10 +13,10 @@ npm ci
 npm run dev
 ```
 
-- Open [the login preview](http://127.0.0.1:4174/). Try the theme button and expand **What is Trading Demo?** with Tab and Enter.
-- Open [the 404 preview](http://127.0.0.1:4174/404). Tab to **Back to home** and press Enter to return to the login preview. The preview intentionally returns HTTP 404.
-- Open [GET /api/health](http://127.0.0.1:3000/api/health) to check the backend. Other paths, including `/`, return **404**.
-- Stop both with Ctrl+C. The combined command builds once and loads the preview alongside the backend in one Node process. The two local ports are temporary. Task 9 will serve pages and approved assets through the backend.
+- Open [the application](http://127.0.0.1:3000/). It redirects to `/login`. Try the theme button and expand **What is Trading Demo?** with Tab and Enter.
+- Open [a missing page](http://127.0.0.1:3000/unknown). Tab to **Back to home** and press Enter to return to login. Missing pages and `/404` return HTTP 404.
+- Open [GET /api/health](http://127.0.0.1:3000/api/health) to check the API. Unknown API paths return JSON errors.
+- Stop the server with Ctrl+C. For a standalone frontend preview on port 4174, run `npm run preview` separately.
 
 ## Check the backend
 
@@ -44,7 +44,7 @@ The server listens on `127.0.0.1` and defaults to port `3000`. To change it, cop
 if (!(Test-Path apps/server/.env)) { Copy-Item apps/server/.env.example apps/server/.env }
 ```
 
-Edit `PORT` in `apps/server/.env`, restart the server and use the new port in the URL. Choose a decimal integer from 1 to 65535. A blank or invalid value stops startup. An existing shell variable takes precedence over the file. When running both services, leave port 4174 free for the login preview.
+Edit `PORT` in `apps/server/.env`, restart the server and use the new port in the URL. Choose a decimal integer from 1 to 65535. A blank or invalid value stops startup. An existing shell variable takes precedence over the file.
 
 ## Where files belong
 
@@ -56,16 +56,16 @@ Edit `PORT` in `apps/server/.env`, restart the server and use the new port in th
 
 Custom ESLint rules live in [tooling/eslint](tooling/eslint/). The root ESLint configuration loads them for the client.
 
-One root lockfile pins all three npm workspaces. Run commands from the root. Keep credentials in the server workspace. Only explicitly listed assets are served by the preview.
+One root lockfile pins all three npm workspaces. Run commands from the root. Keep credentials in the server workspace. Register public files individually in [the page routes](apps/server/src/modules/pages/pages.routes.ts).
 
 ## Development commands
 
 | Command | Purpose |
 | --- | --- |
 | `npm run dev --workspace apps/client` or `npm run preview` | Build and start the frontend preview with login and 404 pages |
-| `npm run dev --workspace apps/server` | Build and start only the backend |
+| `npm run dev --workspace apps/server` | Rebuild and start the server using the existing client build |
 | `npm run build` | Compile the frontend, preview tools, backend and tests |
-| `npm start` | Start the compiled backend only |
+| `npm start` | Start the application after `npm run build` |
 | `npm run check` | Check workspace types, ESLint and Prettier |
 | `npm run lint:css` | Check CSS with ESLint, including component rules in the client |
 | `npm test` | Run all compiled workspace tests after building |
@@ -174,7 +174,7 @@ npm run migrate
 npm run dev
 ```
 
-`npm run typecheck` checks all workspaces without emitting files. `npm run build` compiles server and test sources into `apps/server/dist/` and browser modules into `apps/client/dist/js/`. `npm run dev` starts the development servers and watches loaded Node modules. Refresh the browser after frontend changes.
+`npm run typecheck` checks all workspaces without emitting files. `npm run build` compiles server and test sources into `apps/server/dist/` and browser modules into `apps/client/dist/js/`. `npm run dev` starts the application and watches loaded Node modules. Refresh the browser after frontend changes.
 
 Open [the local app](http://localhost:3000/) and expect a redirect to login. Register a test account, sign in and refresh the market page. Check that the session survives a refresh and logout blocks access to the dashboard.
 

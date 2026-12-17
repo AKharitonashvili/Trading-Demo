@@ -9,7 +9,7 @@ Build a read-only cryptocurrency dashboard. A visitor registers, signs in, selec
 See the [backend diagrams and model specification](../architecture/backend-architecture.md) for module boundaries, PostgreSQL constraints and message flows.
 
 - Write backend, browser, tests and scripts in strict TypeScript. Compile native ES modules with `tsc`. Keep browser sources in `apps/client/src/` and server sources in `apps/server/src/`. Share type-only API contracts through `packages/contracts/types/contracts.d.ts`. Validate external input at runtime.
-- Use npm workspaces with one lockfile. Run checks and builds from the root. Each workspace owns its dependencies and tests. The temporary login preview runs separately until task 9.
+- Use npm workspaces with one lockfile. Run checks and builds from the root. Each workspace owns its dependencies and tests. The standalone frontend preview is optional.
 - One native Node.js process serves a multi-page application, JSON and WebSockets on one origin. A custom router dispatches to controllers, services and parameterized SQL repositories. Use native modules without a framework, ORM or bundler.
 - FE owns the complete HTML files under `apps/client/src/pages/` and the browser sources in `apps/client/src/`. Styles live in `apps/client/src/styles/`, compiled modules in `apps/client/dist/js/` and future dictionaries in `apps/client/public/locales/`. BE owns the route policy and asset allowlist. A template's location never grants direct HTTP access.
 - Group backend routes, controllers, services, validators and repositories by feature in `apps/server/src/modules/`. Share the router through `core/` and keep database connections and migrations in `database/`.
