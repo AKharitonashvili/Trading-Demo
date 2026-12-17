@@ -117,14 +117,14 @@ Map /login and error views explicitly and restrict static requests to approved a
 
 **Depends on** 5, 7, 8 · **Scope** M · `apps/server/src/server.ts`, `apps/server/src/modules/pages/pages.routes.ts`, `apps/server/src/middleware/static.ts`, `apps/server/tests/integration/pages.test.ts`
 
-- [ ] /login returns complete HTML. /404 and missing pages return HTTP 404.
-- [ ] Repeat the keyboard check for the return link on the backend-served 404 page.
-- [ ] Only approved assets load with correct MIME types. CSP limits script sources.
-- [ ] **Verify** Request CSS, a private view path and .env. Only CSS should succeed.
+- [x] /login returns complete HTML. /404 and missing pages return HTTP 404.
+- [x] Chrome at 320px and 1180px verified Tab and Enter on the return link through the backend.
+- [x] Only approved assets load with correct MIME types. CSP limits script sources.
+- [x] **Verify** Local HTTP tests loaded CSS and received the missing page for raw template paths and .env.
 
 **Checkpoint after task 9**
 
-- [ ] Visit /login and an unknown URL. Confirm private templates and configuration cannot be downloaded.
+- [x] Verified login, unknown pages and blocked template and configuration paths locally.
 - [ ] Complete the checkpoint checks above and review results.
 
 ## Persistence

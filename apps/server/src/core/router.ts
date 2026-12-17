@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 
-type Handler = (request: IncomingMessage, response: ServerResponse) => void
+export type Handler = (request: IncomingMessage, response: ServerResponse) => void
+export type Router = ReturnType<typeof createRouter>
 type Match =
   | { handler: Handler }
   | { status: 404; code: 'NOT_FOUND' }

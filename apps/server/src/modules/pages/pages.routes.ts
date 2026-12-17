@@ -1,0 +1,15 @@
+import type { Router } from '../../core/router.js'
+import { serveFile } from '../../middleware/static.js'
+
+export const missingPage = serveFile('src/pages/404.html', 'text/html', 404)
+
+export function registerPageRoutes(router: Router) {
+  router.get('/', (_request, response) => {
+    response.writeHead(302, { Location: '/login', 'Cache-Control': 'no-store' }).end()
+  })
+  router.get('/login', serveFile('src/pages/login.html', 'text/html'))
+  router.get('/404', missingPage)
+  router.get('/css/global.css', serveFile('src/styles/global.css', 'text/css'))
+  router.get('/css/components.css', serveFile('src/styles/components.css', 'text/css'))
+  router.get('/js/main.js', serveFile('dist/js/main.js', 'text/javascript'))
+}
