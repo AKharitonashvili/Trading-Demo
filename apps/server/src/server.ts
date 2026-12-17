@@ -1,6 +1,7 @@
 import type { HealthResponse } from '@trading-demo/shared'
 import { createServer, type ServerResponse } from 'node:http'
 
+import { connectDatabase } from './database/connection.js'
 import { createRouter } from './core/router.js'
 import { loadConfig } from './config/env.js'
 
@@ -42,8 +43,19 @@ export function createAppServer() {
 }
 
 if (import.meta.main) {
-  const { port } = loadConfig(process.env)
-  createAppServer().listen(port, '127.0.0.1', () => {
+  const { port, databaseUrl } = loadConfig(process.env)
+  const pool = databaseUrl === undefined ? undefined : await connectDatabase(databaseUrl)
+  const server = createAppServer()
+  server.once('close', () => {
+    pool?.end().catch(() => {
+      console.error('Unable to close the PostgreSQL pool.')
+      process.exitCode = 1
+    })
+  })
+  const shutdown = () => server.close()
+  process.once('SIGINT', shutdown)
+  process.once('SIGTERM', shutdown)
+  server.listen(port, '127.0.0.1', () => {
     console.log(`Trading Demo listening at http://127.0.0.1:${String(port)}`)
   })
 }
