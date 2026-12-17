@@ -65,6 +65,7 @@ One root lockfile pins all three npm workspaces. Run commands from the root. Kee
 | `npm run dev --workspace apps/client` or `npm run preview` | Build and start the frontend preview with login and 404 pages |
 | `npm run dev --workspace apps/server` | Rebuild and start the server using the existing client build |
 | `npm run build` | Compile the frontend, preview tools, backend and tests |
+| `npm run migrate` | Apply pending SQL files to the database in `DATABASE_URL` after building |
 | `npm start` | Start the application after `npm run build` |
 | `npm run check` | Check workspace types, ESLint and Prettier |
 | `npm run lint:css` | Check CSS with ESLint, including component rules in the client |
@@ -160,11 +161,26 @@ Run `npm run build`, then `npm run test:integration`. The database test runs `SE
 
 Run `npm start`. When `DATABASE_URL` is configured, the server checks the connection with `SELECT 1` before listening. Stop with Ctrl+C to close the pool. The health endpoint stays independent of PostgreSQL.
 
+## Run database migrations
+
+Set `DATABASE_URL` in `apps/server/.env` and check that it points to the intended database. From the repository root, run the following before starting the server.
+
+~~~powershell
+npm run build
+npm run migrate
+~~~
+
+The command reads [numbered SQL files](apps/server/src/database/migrations/) in order. Until the first application table is added, expect `No pending migrations.` You will see the same message after all files have been applied.
+
+The database role must be able to create objects in the `public` schema and update its comment. The runner refuses to replace an unrelated schema comment. If a file fails, PostgreSQL rolls back the pending batch. Correct the failure and run the command again.
+
+To test the runner, use `npm run test:integration` with both URLs configured. It creates and removes a temporary schema in the test database. The test role needs permission to create schemas there.
+
 ## Planned application setup
 
-Migrations, accounts and live prices are upcoming tasks. Future settings include `NODE_ENV=development`, `APP_ORIGIN=http://localhost:3000` and `MARKET_PROVIDER=kraken`. Live prices require outbound HTTPS and WebSocket access.
+Accounts and live prices are upcoming tasks. Future settings include `NODE_ENV=development`, `APP_ORIGIN=http://localhost:3000` and `MARKET_PROVIDER=kraken`. Live prices require outbound HTTPS and WebSocket access.
 
-The planned npm scripts load local settings from `apps/server/.env`. Apply migrations before the first start and whenever new migrations land.
+The npm scripts load local settings from `apps/server/.env`. Apply migrations before the first start and whenever new migrations land.
 
 ```powershell
 npm run typecheck

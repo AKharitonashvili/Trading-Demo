@@ -101,7 +101,7 @@ All columns are required. Both foreign keys reference `users.id` with `ON DELETE
 | `002_sessions.sql` | Require `expires_at > created_at`. Index `user_id` and `expires_at` for account lookup and cleanup | Expired rows fail authorization even before cleanup runs |
 | `003_preferences.sql` | Check theme against `light, dark, system` and language against `en, ka, ru`. Default to `system` and `en` | Reject unsupported values and a second row for the same account |
 
-Apply migrations in order under a transaction lock. Advance the schema version in the PostgreSQL schema comment only after successful changes. This keeps the application at three tables.
+The [migration runner](../../apps/server/src/database/migrate.ts) uses one pooled connection and a transaction-scoped advisory lock. After taking the lock it reads the `public` schema comment. An absent or default comment means version zero. A marker such as `trading-demo:2` means files 001 and 002 have been applied. Unrecognized comments and versions ahead of the available files stop the run. Pending SQL and the updated comment commit together. No migration table is needed.
 
 ## TypeScript build
 
