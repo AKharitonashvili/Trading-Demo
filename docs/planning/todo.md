@@ -145,9 +145,9 @@ Use ordered SQL files with transactional execution and PostgreSQL schema version
 
 **Depends on** 10 · **Scope** S · `apps/server/src/database/migrate.ts`, `apps/server/tests/integration/migrate.test.ts`
 
-- [ ] Repeated runs skip applied changes without adding a fourth application table.
-- [ ] A failed change rolls back without advancing the version.
-- [ ] **Verify** Run `npm run migrate` twice and test a failing fixture in the test database.
+- [x] Repeated runs skip applied changes without adding a fourth application table.
+- [x] A failed change rolls back without advancing the version.
+- [x] **Verified locally** On disposable PostgreSQL 17, the first CLI run applied a sample migration and the second skipped it. A failing second migration left version 1 and zero inserted rows.
 
 ### Task 12 · BE · Store user accounts
 
