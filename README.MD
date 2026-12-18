@@ -170,11 +170,11 @@ npm run build
 npm run migrate
 ~~~
 
-The command reads [numbered SQL files](apps/server/src/database/migrations/) in order. Until the first application table is added, expect `No pending migrations.` You will see the same message after all files have been applied.
+The command reads [numbered SQL files](apps/server/src/database/migrations/) in order. On an empty database, expect `Applied 001_users.sql`. This creates the `users` table. Registration and sign-in are still disabled. Run the command again and expect `No pending migrations.`
 
 The database role must be able to create objects in the `public` schema and update its comment. The runner refuses to replace an unrelated schema comment. If a file fails, PostgreSQL rolls back the pending batch. Correct the failure and run the command again.
 
-To test the runner, use `npm run test:integration` with both URLs configured. It creates and removes a temporary schema in the test database. The test role needs permission to create schemas there.
+To test migrations and account storage, use `npm run test:integration` with both URLs configured. Each suite creates and removes its own temporary schema in the test database. The test role needs permission to create schemas there.
 
 ## Planned application setup
 

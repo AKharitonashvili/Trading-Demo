@@ -155,14 +155,14 @@ Create users with unique normalized email and a salted password hash field.
 
 **Depends on** 11 · **Scope** M · `apps/server/src/database/migrations/001_users.sql`, `apps/server/src/modules/auth/users.repository.ts`, `apps/server/tests/integration/users.test.ts`
 
-- [ ] Concurrent inserts for one normalized email produce one user.
-- [ ] Parameterized repository methods keep password data out of public records.
-- [ ] **Verify** Race two inserts with case variants and inspect the returned fields.
+- [x] Concurrent inserts for one normalized email produce one user.
+- [x] Parameterized repository methods keep password data out of public records.
+- [x] **Verified locally** Two concurrent case variants returned one conflict and one user with only `id` and `email`.
 
 **Checkpoint after task 12**
 
-- [ ] Run migrations twice against a fresh test database and confirm duplicate email enforcement.
-- [ ] Complete the checkpoint checks above and review results.
+- [x] Run migrations twice against a fresh test database and confirm duplicate email enforcement.
+- [x] **Verified locally** Disposable PostgreSQL 17 applied `001_users.sql` once, skipped the repeat run and stored one row for two concurrent attempts.
 
 ## Request handling
 
