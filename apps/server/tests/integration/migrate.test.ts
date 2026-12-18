@@ -1,16 +1,14 @@
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 
 import assert from 'node:assert/strict'
-import { escapeIdentifier } from 'pg'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
 import { tmpdir } from 'node:os'
 
 import { migrate, migrationFiles } from '../../src/database/migrate.js'
 
-import { createTestPool } from '../helpers/db.js'
+import { createTestSchema } from '../helpers/db.js'
 
 await test('migration files must start at 001 and have consecutive, unique numbers', async (context) => {
   const root = await mkdtemp(join(tmpdir(), 'migration-order-'))
@@ -31,20 +29,10 @@ await test('migrations serialize, skip applied files and roll back a failed batc
     context.skip('Set both database URLs to test migrations.')
     return
   }
-  const pool = createTestPool(process.env)
-  const schema = 'migration_test_' + randomUUID().replaceAll('-', '')
-  const target = escapeIdentifier(schema)
+  const { pool, schema, target } = await createTestSchema(context)
   const root = await mkdtemp(join(tmpdir(), 'migration-test-'))
   const directory = pathToFileURL(root + '/')
   context.after(() => rm(root, { recursive: true, force: true }))
-  context.after(async () => {
-    try {
-      await pool.query(`DROP SCHEMA IF EXISTS ${target} CASCADE`)
-    } finally {
-      await pool.end()
-    }
-  })
-  await pool.query(`CREATE SCHEMA ${target}`)
   const run = () => migrate(pool, directory, schema)
   const rows = async () =>
     (await pool.query<{ id: number }>(`SELECT id FROM ${target}.items ORDER BY id`)).rows
