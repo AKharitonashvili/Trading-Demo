@@ -172,9 +172,9 @@ Apply shared JSON parsing, input limits and CSRF checks to writes.
 
 **Depends on** 7 · **Scope** M · `apps/server/src/middleware/body.ts`, `apps/server/src/middleware/origin.ts`, `apps/server/src/core/errors.ts`, `apps/server/tests/unit/request.test.ts`
 
-- [ ] Malformed, oversized and unsupported payloads yield 400, 413 and 415.
-- [ ] Missing or foreign origins fail with 403. Errors use stable codes.
-- [ ] **Verify** Run middleware tests with matching and mismatched origins and boundary sizes.
+- [x] Malformed, oversized and unsupported payloads yield 400, 413 and 415.
+- [x] Missing or foreign origins fail with 403. Errors use stable codes.
+- [x] **Verified locally** HTTP tests accepted matching origins and exactly 16 KiB. They rejected foreign origins and one byte over the limit with both fixed-length and chunked bodies.
 
 ### Task 14 · FE · Create the browser API client
 
