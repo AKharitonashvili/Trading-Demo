@@ -51,6 +51,8 @@ The server starts in `apps/server/src/server.ts`, reads configuration from `conf
 
 `modules/pages/pages.routes.ts` maps each public route to a fixed file. `middleware/static.ts` resolves the file relative to the compiled server module and reads it asynchronously. Request paths never supply filesystem paths. HTML restricts scripts to the same origin. Unknown GET paths outside `/api` return the 404 document, while API errors remain JSON.
 
+After a successful route match, GET handlers run directly. For POST and PATCH, [write middleware](../../apps/server/src/middleware/body.ts) checks the configured origin before reading any data. It validates the media type, counts bytes while streaming and parses UTF-8 JSON. Handlers receive the result as an `unknown` third argument and must validate their own fields. The server maps failures to [stable error codes](../../apps/server/src/core/errors.ts).
+
 Group files that change together. For example, a login request goes from `modules/auth/auth.routes.ts` to `login.controller.ts`. The controller validates input with `account.validation.ts`, then uses the password and session services. Only repositories issue SQL. Other features should use the authenticated user supplied by middleware and keep session storage private to auth.
 
 | Proposed path | Responsibility | Boundary |

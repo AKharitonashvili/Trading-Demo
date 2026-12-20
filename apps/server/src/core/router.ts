@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 
-export type Handler = (request: IncomingMessage, response: ServerResponse) => void
+export type Handler = (request: IncomingMessage, response: ServerResponse, body?: unknown) => void
 export type Router = ReturnType<typeof createRouter>
 type Match =
   | { handler: Handler }

@@ -46,6 +46,12 @@ if (!(Test-Path apps/server/.env)) { Copy-Item apps/server/.env.example apps/ser
 
 Edit `PORT` in `apps/server/.env`, restart the server and use the new port in the URL. Choose a decimal integer from 1 to 65535. A blank or invalid value stops startup. An existing shell variable takes precedence over the file.
 
+### Write requests
+
+The server expects the browser's `Origin` header to match `APP_ORIGIN`. By default it uses `http://127.0.0.1` with the configured port. If you open the app at `http://localhost:3000`, set `APP_ORIGIN=http://localhost:3000` and restart. For deployment, use the public HTTPS origin without a path.
+
+Registered POST and PATCH routes require UTF-8 JSON with `Content-Type: application/json` and a maximum body of 16 KiB. The [HTTP tests](apps/server/tests/integration/request.test.ts) register temporary routes to exercise the checks. Run `npm run build` followed by `npm run test:integration`. Registration and login endpoints are still upcoming.
+
 ## Where files belong
 
 | Workspace | Source | Generated output |
@@ -178,7 +184,7 @@ To test migrations and account storage, use `npm run test:integration` with both
 
 ## Planned application setup
 
-Accounts and live prices are upcoming tasks. Future settings include `NODE_ENV=development`, `APP_ORIGIN=http://localhost:3000` and `MARKET_PROVIDER=kraken`. Live prices require outbound HTTPS and WebSocket access.
+Accounts and live prices are upcoming tasks. Future settings include `NODE_ENV=development` and `MARKET_PROVIDER=kraken`. Live prices require outbound HTTPS and WebSocket access.
 
 The npm scripts load local settings from `apps/server/.env`. Apply migrations before the first start and whenever new migrations land.
 
@@ -191,12 +197,12 @@ npm run dev
 
 `npm run typecheck` checks all workspaces without emitting files. `npm run build` compiles server and test sources into `apps/server/dist/` and browser modules into `apps/client/dist/js/`. `npm run dev` starts the application and watches loaded Node modules. Refresh the browser after frontend changes.
 
-Open [the local app](http://localhost:3000/) and expect a redirect to login. Register a test account, sign in and refresh the market page. Check that the session survives a refresh and logout blocks access to the dashboard.
+Open [the local app](http://127.0.0.1:3000/) and expect a redirect to login. Register a test account, sign in and refresh the market page. Check that the session survives a refresh and logout blocks access to the dashboard.
 
 To check the server independently, run this in another PowerShell window.
 
 ```powershell
-Invoke-RestMethod http://localhost:3000/api/health
+Invoke-RestMethod http://127.0.0.1:3000/api/health
 ```
 
 Stop the server with Ctrl+C. For a non-watching start, run `npm run build` after source changes, then `npm start` to launch `apps/server/dist/src/server.js`. If port 3000 is occupied, change both `PORT` and `APP_ORIGIN` and use the matching browser URL.

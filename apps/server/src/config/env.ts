@@ -8,5 +8,13 @@ export function loadConfig(env: NodeJS.ProcessEnv) {
     throw new Error('Invalid PORT. Expected an integer from 1 to 65535.')
   }
 
-  return { port, databaseUrl: env.DATABASE_URL }
+  const origin = URL.parse(env.APP_ORIGIN ?? `http://127.0.0.1:${String(port)}`)
+  if (
+    !origin ||
+    !['http:', 'https:'].includes(origin.protocol) ||
+    origin.href !== origin.origin + '/'
+  ) {
+    throw new Error('Invalid APP_ORIGIN. Expected an HTTP or HTTPS origin without a path.')
+  }
+  return { port, appOrigin: origin.origin, databaseUrl: env.DATABASE_URL }
 }

@@ -42,6 +42,18 @@ Only health, registration and login are public API endpoints. Use JSON errors sh
 
 Guest settings use localStorage. Account settings override them while signed in. Start with system theme and English. Offer light, dark and system plus English, Georgian and Russian. Use unprefixed public URLs initially. Add localized canonical URLs and hreflang only if dedicated translations are published at separate URLs.
 
+### Write request errors
+
+Matched POST and PATCH routes check the exact browser origin first, then require uncompressed JSON. Send `application/json` with an optional UTF-8 charset. The body limit is 16,384 bytes including whitespace.
+
+| Status | Error code | Cause |
+| --- | --- | --- |
+| 403 | `INVALID_ORIGIN` | Missing or mismatched origin |
+| 415 | `UNSUPPORTED_MEDIA_TYPE` | Missing or unsupported content type, charset or encoding |
+| 413 | `PAYLOAD_TOO_LARGE` | Declared or received body exceeds the limit |
+| 400 | `INVALID_JSON` | Empty body, invalid UTF-8 or malformed JSON |
+| 500 | `INTERNAL_ERROR` | Unexpected failure before sending a response |
+
 ## Delivery order
 
 Use the linked task ranges for dependencies, file estimates, acceptance criteria and verification. Plan one focused session per task, combining small tasks when practical. Revisit estimates after the proof of concept and the first complete account flow.
