@@ -52,6 +52,14 @@ The server expects the browser's `Origin` header to match `APP_ORIGIN`. By defau
 
 Registered POST and PATCH routes require UTF-8 JSON with `Content-Type: application/json` and a maximum body of 16 KiB. The [HTTP tests](apps/server/tests/integration/request.test.ts) register temporary routes to exercise the checks. Run `npm run build` followed by `npm run test:integration`. Registration and login endpoints are still upcoming.
 
+### Browser API client
+
+The [API client](apps/client/src/api.ts) provides `api.get(path)`, `api.post(path, body)` and `api.patch(path, body)` for same-origin `/api/` paths. The browser manages cookies. A POST without a body sends `{}`.
+
+Check `result.ok` before using a response. On success, validate `result.data` against the endpoint's expected fields. Empty 201 and 204 responses return `null`. On failure, use `result.code` for translation or display `result.message` as text. Status zero means no HTTP response was available.
+
+Run `npm run build` and `npm test --workspace apps/client` to check the client without a database. The module is not yet imported by a page. When adding the first consumer, register `/js/api.js` in the server and preview asset lists.
+
 ## Where files belong
 
 | Workspace | Source | Generated output |
