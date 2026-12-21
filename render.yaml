@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: trading-demo-v1
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    autoDeployTrigger: checksPass
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start:render
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: '24.x'
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
