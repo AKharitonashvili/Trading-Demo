@@ -46,6 +46,8 @@ if (!(Test-Path apps/server/.env)) { Copy-Item apps/server/.env.example apps/ser
 
 Edit `PORT` in `apps/server/.env`, restart the server and use the new port in the URL. Choose a decimal integer from 1 to 65535. A blank or invalid value stops startup. An existing shell variable takes precedence over the file.
 
+On a Render web service, Render supplies `PORT` and `RENDER_EXTERNAL_URL`. The server then listens on `0.0.0.0` and accepts the public Render URL as its browser origin. Set `APP_ORIGIN` to override it for a custom domain. Leave `RENDER_EXTERNAL_URL` unset locally to keep the listener on loopback.
+
 ### Write requests
 
 The server expects the browser's `Origin` header to match `APP_ORIGIN`. By default it uses `http://127.0.0.1` with the configured port. If you open the app at `http://localhost:3000`, set `APP_ORIGIN=http://localhost:3000` and restart. For deployment, use the public HTTPS origin without a path.

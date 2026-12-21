@@ -22,6 +22,20 @@ await test('the allowed origin follows the port or an explicit HTTP origin', () 
   }
 })
 
+await test('Render uses its assigned port and public origin while local servers stay on loopback', () => {
+  const render = { PORT: '10000', RENDER_EXTERNAL_URL: 'https://demo.onrender.com' }
+  const config = loadConfig(render)
+  assert.equal(config.host, '0.0.0.0')
+  assert.equal(config.port, 10000)
+  assert.equal(config.appOrigin, render.RENDER_EXTERNAL_URL)
+  assert.equal(
+    loadConfig({ ...render, APP_ORIGIN: 'https://demo.example' }).appOrigin,
+    'https://demo.example',
+  )
+  assert.equal(loadConfig({ APP_ORIGIN: 'https://demo.example' }).host, '127.0.0.1')
+  assert.throws(() => loadConfig({ RENDER_EXTERNAL_URL: 'invalid' }), /Invalid APP_ORIGIN/)
+})
+
 await test('origin checks require an exact scheme, hostname and port', () => {
   const allowed = 'https://demo.example'
   requireOrigin(allowed, allowed)
