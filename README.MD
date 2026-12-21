@@ -93,6 +93,10 @@ Refresh after HTML or CSS edits. For browser TypeScript, run `npm run build:clie
 
 The root install activates Husky. Before committing, lint-staged checks staged scripts with ESLint and staged scripts, JSON, HTML, CSS and YAML with Prettier. Commit messages must follow Conventional Commits. GitHub Actions runs one root install, checks, builds and runs both workspace suites.
 
+### Continuous integration
+
+[Code quality](.github/workflows/quality.yml) runs on pull requests and pushes to `main`. The `check` job starts a disposable PostgreSQL 17 service on the GitHub runner's loopback interface. It builds the app, applies migrations to `trading_demo_test` and runs all workspace tests. The two database URLs belong to the runner. This workflow needs no Neon credentials.
+
 ## Writing styles
 
 Leave one blank line between neighboring CSS blocks, including inside media queries. Run `npm run lint:css -- --fix` to insert missing lines. VS Code also runs ESLint fixes on explicit save with the ESLint extension enabled.

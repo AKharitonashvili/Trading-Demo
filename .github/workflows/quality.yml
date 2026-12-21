@@ -12,6 +12,22 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: trading_demo_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d trading_demo_test"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
+    env:
+      DATABASE_URL: postgresql://postgres@127.0.0.1:5432/postgres
+      TEST_DATABASE_URL: postgresql://postgres@127.0.0.1:5432/trading_demo_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,4 +36,6 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
+      - name: Apply migrations to the disposable test database
+        run: DATABASE_URL="$TEST_DATABASE_URL" npm run migrate
       - run: npm test
