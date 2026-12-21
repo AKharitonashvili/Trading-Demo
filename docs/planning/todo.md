@@ -186,6 +186,16 @@ Centralize same-origin JSON requests and error handling.
 - [x] Network errors and invalid responses become safe display messages.
 - [x] **Verified locally** Stubbed success, offline and malformed responses. Chrome also verified the compiled module with temporary routes, an HttpOnly test cookie, empty 204, 404, invalid JSON and offline mode.
 
+### Tasks 14.1–14.5 · Ops · Early V1 delivery
+
+Keep manual PR review and let Render deploy passing revisions of `main` after the first Blueprint setup. Follow [the release guide](../deployment.md). Tasks 46–49 still cover browser journeys, release verification and rollback rehearsal.
+
+- [x] **14.1** The [PostgreSQL CI run](https://github.com/AKharitonashvili/Trading-Demo/actions/runs/50838430578) passed on GitHub. The local rehearsal ran all 40 tests without skips.
+- [ ] **14.2** Import [the main ruleset](../main-protection.md) and confirm a failing check blocks merge.
+- [x] **14.3** Verified the Render host, port and public origin locally. Local startup keeps its loopback default.
+- [ ] **14.4** Activate the [Blueprint](../../render.yaml) with a dedicated Neon URL and confirm a passing merge triggers a single deployment. Local startup tests passed on first migration and restart. A failing migration stopped startup.
+- [ ] **14.5** Confirm Render marks the new instance healthy and the public `/api/health` endpoint returns HTTP 200 with `{"status":"ok"}`. Confirm the public login page loads.
+
 ### Task 15 · BE · Limit authentication attempts
 
 Bound repeated login and registration requests per client.
