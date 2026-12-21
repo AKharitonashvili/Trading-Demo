@@ -17,6 +17,7 @@
     "build:watch": "npm run build:watch --workspace apps/server",
     "preview": "npm run dev --workspace apps/client",
     "start": "npm start --workspace apps/server",
+    "start:render": "npm run migrate && npm start",
     "dev": "npm run build && node --watch --env-file-if-exists=apps/server/.env apps/server/dist/src/server.js",
     "migrate": "npm run migrate --workspace apps/server",
     "test:unit": "npm run test:unit --workspace apps/server",
