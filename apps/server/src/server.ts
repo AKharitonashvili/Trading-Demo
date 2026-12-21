@@ -64,7 +64,7 @@ export function createAppServer(appOrigin = loadConfig({}).appOrigin, router = c
 }
 
 if (import.meta.main) {
-  const { port, databaseUrl, appOrigin } = loadConfig(process.env)
+  const { host, port, databaseUrl, appOrigin } = loadConfig(process.env)
   const pool = databaseUrl === undefined ? undefined : await connectDatabase(databaseUrl)
   const server = createAppServer(appOrigin)
   server.once('close', () => {
@@ -76,7 +76,7 @@ if (import.meta.main) {
   const shutdown = () => server.close()
   process.once('SIGINT', shutdown)
   process.once('SIGTERM', shutdown)
-  server.listen(port, '127.0.0.1', () => {
-    console.log(`Trading Demo listening at http://127.0.0.1:${String(port)}`)
+  server.listen(port, host, () => {
+    console.log(`Trading Demo listening at http://${host}:${String(port)}`)
   })
 }
