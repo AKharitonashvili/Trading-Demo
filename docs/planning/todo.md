@@ -182,9 +182,9 @@ Centralize same-origin JSON requests and error handling.
 
 **Depends on** 5, 13 · **Scope** S · `apps/client/src/api.ts`, `apps/client/tests/unit/api.test.ts`
 
-- [ ] Writes send JSON with browser-managed cookies.
-- [ ] Network errors and invalid responses become safe display messages.
-- [ ] **Verify** Stub success, offline and malformed responses and inspect the returned values.
+- [x] Writes send JSON with browser-managed cookies.
+- [x] Network errors and invalid responses become safe display messages.
+- [x] **Verified locally** Stubbed success, offline and malformed responses. Chrome also verified the compiled module with temporary routes, an HttpOnly test cookie, empty 204, 404, invalid JSON and offline mode.
 
 ### Task 15 · BE · Limit authentication attempts
 
