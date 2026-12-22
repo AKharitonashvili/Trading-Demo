@@ -194,7 +194,7 @@ Keep manual PR review and let Render deploy passing revisions of `main` after th
 - [ ] **14.2** Import [the main ruleset](../main-protection.md) and confirm a failing check blocks merge.
 - [x] **14.3** Verified the Render host, port and public origin locally. Local startup keeps its loopback default.
 - [ ] **14.4** Activate the [Blueprint](../../render.yaml) with a dedicated Neon URL and confirm a passing merge triggers a single deployment. Local startup tests passed on first migration and restart. A failing migration stopped startup.
-- [ ] **14.5** Confirm Render marks the new instance healthy and the public `/api/health` endpoint returns HTTP 200 with `{"status":"ok"}`. Confirm the public login page loads.
+- [x] **14.5** Render reported V1 live. Public `/api/health` returned HTTP 200 with `{"status":"ok"}` and `/` redirected to `/login` (HTTP 200).
 
 ### Task 15 · BE · Limit authentication attempts
 
@@ -202,14 +202,14 @@ Bound repeated login and registration requests per client.
 
 **Depends on** 13 · **Scope** S · `apps/server/src/middleware/rate-limit.ts`, `apps/server/tests/unit/rate-limit.test.ts`
 
-- [ ] Both handlers can apply the same limit and return 429 with retry timing.
-- [ ] Counters expire and unrelated clients retain access.
-- [ ] **Verify** Use a controlled clock to reach the limit and advance past the window.
+- [x] Temporary login and registration handlers shared five attempts per minute and returned 429 with `Retry-After`.
+- [x] Counters expire and unrelated clients retain access.
+- [x] **Verified locally** A controlled clock confirmed retry rounding and separate client windows at and beyond expiry.
 
 **Checkpoint after task 15**
 
-- [ ] Submit malformed, oversized and cross-origin requests. Confirm the browser displays a useful error without executing returned text.
-- [ ] Complete the checkpoint checks above and review results.
+- [x] A temporary Chrome page using the compiled API client displayed local messages for malformed JSON, oversized bodies and foreign origins. An HTML error code produced a generic message.
+- [x] Reviewed the browser results and local HTTP tests. Production authentication routes are still pending.
 
 ## Registration
 
