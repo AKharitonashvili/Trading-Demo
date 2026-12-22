@@ -7,6 +7,7 @@ import { test } from 'node:test'
 import { createAppServer } from '../../src/server.js'
 import { createRouter, type Handler } from '../../src/core/router.js'
 
+import { createAuthRateLimiter } from '../../src/middleware/rate-limit.js'
 import { maxBodyBytes } from '../../src/middleware/body.js'
 
 await test('write routes validate requests before invoking handlers', async (context) => {
@@ -20,6 +21,13 @@ await test('write routes validate requests before invoking handlers', async (con
   }
   router.post('/write', accept)
   router.patch('/write', accept)
+  const checkAttempt = createAuthRateLimiter(() => 0)
+  const authenticate: Handler = (request, response) => {
+    checkAttempt(request.socket.remoteAddress ?? 'unknown')
+    response.writeHead(204).end()
+  }
+  router.post('/api/auth/login', authenticate)
+  router.post('/api/auth/register', authenticate)
   router.post('/failure', () => {
     throw new Error('private detail')
   })
@@ -121,6 +129,19 @@ await test('write routes validate requests before invoking handlers', async (con
       assert.deepEqual(received, [JSON.parse(exact), { theme: 'dark' }])
     },
   )
+
+  await context.test('login and registration share a limit and return retry timing', async () => {
+    const post = (path: string) => fetch(base + path, { method: 'POST', headers, body: '{}' })
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      assert.equal((await post('/api/auth/login')).status, 204)
+    }
+    for (const path of ['/api/auth/register', '/api/auth/login']) {
+      const response = await post(path)
+      await reject(response, 429, 'RATE_LIMITED')
+      assert.equal(response.headers.get('retry-after'), '60')
+    }
+    assert.equal((await post('/write')).status, 204)
+  })
 
   await context.test('unexpected failures keep implementation details private', async () => {
     await reject(

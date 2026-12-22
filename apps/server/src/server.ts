@@ -5,7 +5,7 @@ import { connectDatabase } from './database/connection.js'
 import { createRouter } from './core/router.js'
 import { loadConfig } from './config/env.js'
 import { readWriteBody } from './middleware/body.js'
-import { RequestError } from './core/errors.js'
+import { RateLimitError, RequestError } from './core/errors.js'
 
 import { missingPage, registerPageRoutes } from './modules/pages/pages.routes.js'
 
@@ -23,6 +23,9 @@ function sendWriteError(response: ServerResponse, error: unknown) {
     return
   }
   const failure = error instanceof RequestError ? error : new RequestError('INTERNAL_ERROR')
+  if (failure instanceof RateLimitError) {
+    response.setHeader('Retry-After', failure.retryAfterSeconds)
+  }
   if (!response.req.complete) {
     response.setHeader('Connection', 'close')
   }

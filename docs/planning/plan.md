@@ -17,6 +17,12 @@ See the [backend diagrams and model specification](../architecture/backend-archi
 - The server adapts one exchange to a common data format. The browser consumes only same-origin endpoints. Keep provider credentials, if needed, on the server. Use recorded fixtures for automated tests.
 - Start with one Render instance and persistent Neon storage. Keep active sockets and temporary rate counters in memory. Revisit shared rate limits and session revocation before scaling out.
 
+## Authentication attempt limits
+
+Login and registration share one in-memory limiter per server. Each client gets five attempts in a fixed 60-second window starting with its first attempt. Further requests return HTTP 429 with `{"error":{"code":"RATE_LIMITED"}}` and a `Retry-After` header in whole seconds rounded up. Rejected attempts leave the deadline unchanged. Restarting the process clears all counters.
+
+When mounting the real handlers, check the limit after write validation and before password work. Verify how Render identifies the client through its proxy before choosing the client key. A shared proxy address could group unrelated users, and arbitrary forwarded headers can be forged.
+
 ## Proposed contracts
 
 Agree on these boundaries before implementing each pair of BE and FE tasks. The [checklist](todo.md) tracks completion.
