@@ -219,9 +219,9 @@ Define email normalization and password rules with asynchronous node:crypto scry
 
 **Depends on** 12 · **Scope** M · `apps/server/src/modules/auth/account.validation.ts`, `apps/server/src/modules/auth/password.service.ts`, `apps/server/tests/unit/password.test.ts`
 
-- [ ] Invalid email and out-of-policy passwords are rejected consistently.
-- [ ] Equal passwords yield distinct salted hashes and only the right password verifies.
-- [ ] **Verify** Run password boundary, salt and verification tests.
+- [x] Invalid email and out-of-policy passwords are rejected consistently.
+- [x] Equal passwords yield distinct salted hashes and only the right password verifies.
+- [x] **Verified locally** Tested 14, 15, 128 and 129 code points, distinct salts, exact password matching and malformed stored records.
 
 ### Task 17 · BE · Register an account
 

@@ -1,12 +1,9 @@
 import { escapeIdentifier, type Pool } from 'pg'
 
+import { normalizeEmail } from './account.validation.js'
 import type { PublicUser } from '@trading-demo/shared'
 
 type CredentialRow = PublicUser & { password_hash: string }
-
-function normalizeEmail(email: string) {
-  return email.trim().toLowerCase()
-}
 
 export function createUsersRepository(pool: Pool, schema = 'public') {
   const users = escapeIdentifier(schema) + '.users'

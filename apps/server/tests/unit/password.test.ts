@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+
+import { hashPassword, verifyPassword } from '../../src/modules/auth/password.service.js'
+
+import { validateCredentials } from '../../src/modules/auth/account.validation.js'
+
+const email = 'demo@example.com'
+const password = '  long passphrase with spaces  '
+
+await test('normalize email and preserve the password exactly', () => {
+  assert.deepEqual(validateCredentials({ email: "  O'Brien+Demo@Sub.Example.COM\t", password }), {
+    email: "o'brien+demo@sub.example.com",
+    password,
+  })
+})
+
+await test('reject malformed credentials and invalid email addresses', () => {
+  for (const input of [
+    null,
+    [],
+    true,
+    {},
+    { email },
+    { email, password: 42 },
+    { email: [], password },
+  ]) {
+    assert.equal(validateCredentials(input), null)
+  }
+  for (const invalid of [
+    '',
+    'demo',
+    '@example.com',
+    'demo@',
+    'demo@@example.com',
+    'a b@example.com',
+    '.demo@example.com',
+    'demo.@example.com',
+    'd..emo@example.com',
+    'demo@localhost',
+    'demo@-example.com',
+    'demo@example-.com',
+    'demo@example..com',
+    'a'.repeat(65) + '@example.com',
+    'demo@' + 'a'.repeat(64) + '.com',
+    'demo@' + 'example.'.repeat(31) + 'com',
+  ]) {
+    assert.equal(validateCredentials({ email: invalid, password }), null)
+  }
+})
+
+await test('password boundaries count Unicode code points and reject invalid text', async () => {
+  for (const value of ['🔑'.repeat(15), 'a'.repeat(128)]) {
+    assert.deepEqual(validateCredentials({ email, password: value }), { email, password: value })
+  }
+  for (const value of ['', '🔑'.repeat(14), 'a'.repeat(129), ' '.repeat(20), password + '\ud800']) {
+    assert.equal(validateCredentials({ email, password: value }), null)
+    await assert.rejects(hashPassword(value), RangeError)
+  }
+})
+
+await test('equal passwords get distinct salts and only the original password verifies', async () => {
+  const first = await hashPassword(password)
+  const second = await hashPassword(password)
+  assert.match(first, /^scrypt\$32768\$8\$3\$[a-f0-9]{32}\$[a-f0-9]{64}$/)
+  assert.notEqual(first.split('$')[4], second.split('$')[4])
+  assert.notEqual(first.split('$')[5], second.split('$')[5])
+  assert.equal(await verifyPassword(password, first), true)
+  assert.equal(await verifyPassword(password, second), true)
+  assert.equal(await verifyPassword(password.trim(), first), false)
+})
+
+await test('reject malformed records and unsupported parameters', async () => {
+  const record = await hashPassword(password)
+  for (const invalid of [
+    '',
+    record.slice(0, -1),
+    record + '$extra',
+    record.slice(0, -1) + 'z',
+    record.replace('32768', '65536'),
+  ]) {
+    assert.equal(await verifyPassword(password, invalid), false)
+  }
+})
