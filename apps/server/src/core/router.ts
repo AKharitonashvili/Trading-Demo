@@ -1,6 +1,10 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 
-export type Handler = (request: IncomingMessage, response: ServerResponse, body?: unknown) => void
+export type Handler = (
+  request: IncomingMessage,
+  response: ServerResponse,
+  body?: unknown,
+) => void | Promise<void>
 export type Router = ReturnType<typeof createRouter>
 type Match =
   | { handler: Handler }

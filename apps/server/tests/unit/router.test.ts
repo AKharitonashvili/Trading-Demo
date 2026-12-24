@@ -5,8 +5,8 @@ import { createRouter } from '../../src/core/router.js'
 
 await test('matches the exact path and method independently of query parameters', () => {
   const router = createRouter()
-  const read = () => 'read'
-  const update = () => 'update'
+  const read = () => undefined
+  const update = () => undefined
   router.get('/api/preferences', read)
   router.patch('/api/preferences', update)
 
@@ -21,7 +21,7 @@ await test('matches the exact path and method independently of query parameters'
 
 await test('similar paths and query values cannot select a registered route', () => {
   const router = createRouter()
-  router.get('/api/health', () => 'ok')
+  router.get('/api/health', () => undefined)
   for (const path of ['/api/health/', '/api/healthcheck', '/api/Health', '/?next=/api/health']) {
     assert.deepEqual(router.match('GET', path), { status: 404, code: 'NOT_FOUND' })
   }
@@ -29,10 +29,10 @@ await test('similar paths and query values cannot select a registered route', ()
 
 await test('duplicate registrations fail without replacing the original handler', () => {
   const router = createRouter()
-  const login = () => 'login'
+  const login = () => undefined
   router.post('/api/auth/login', login)
   assert.throws(() => {
-    router.post('/api/auth/login', () => 'duplicate')
+    router.post('/api/auth/login', () => undefined)
   }, /Duplicate route/)
   assert.deepEqual(router.match('POST', '/api/auth/login'), { handler: login })
 })

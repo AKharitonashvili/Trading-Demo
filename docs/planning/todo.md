@@ -229,9 +229,9 @@ Mount /register and POST /api/auth/register with the shared write protections.
 
 **Depends on** 9, 12, 15, 16 · **Scope** M · `apps/server/src/modules/pages/pages.routes.ts`, `apps/server/src/modules/auth/auth.routes.ts`, `apps/server/src/modules/auth/register.controller.ts`, `apps/server/tests/integration/register.test.ts`
 
-- [ ] Valid input creates one account, returns 201 and starts no session.
-- [ ] Invalid input returns 400 and duplicate email returns 409 without leaking hashes.
-- [ ] **Verify** Run registration integration tests including two simultaneous submissions.
+- [x] Valid input creates one account, returns 201 and starts no session.
+- [x] Invalid input returns 400 and duplicate email returns 409 without leaking hashes.
+- [x] **Verified locally** Concurrent case variants produced one 201 and one 409. PostgreSQL held one account with a verifiable hash. The page and browser assets follow in Task 18.
 
 ### Task 18 · FE · Build the registration form
 

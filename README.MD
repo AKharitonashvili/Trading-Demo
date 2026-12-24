@@ -2,7 +2,7 @@
 
 A learning project for building a read-only cryptocurrency dashboard with TypeScript, native Node.js and PostgreSQL. Both frontend and backend use strict TypeScript without frameworks. V1 covers account registration, session login, live candlesticks and saved language and theme settings.
 
-**Current status** · One Node.js server serves the login page, missing page, approved assets and health endpoint. Sign-in is disabled.
+**Current status** · The Node.js server supports account registration through the API. Sign-in is disabled.
 
 ## Run locally
 
@@ -52,7 +52,13 @@ On a Render web service, Render supplies `PORT` and `RENDER_EXTERNAL_URL`. The s
 
 The server expects the browser's `Origin` header to match `APP_ORIGIN`. By default it uses `http://127.0.0.1` with the configured port. If you open the app at `http://localhost:3000`, set `APP_ORIGIN=http://localhost:3000` and restart. For deployment, use the public HTTPS origin without a path.
 
-Registered POST and PATCH routes require UTF-8 JSON with `Content-Type: application/json` and a maximum body of 16 KiB. The [HTTP tests](apps/server/tests/integration/request.test.ts) register temporary routes to exercise the checks. Run `npm run build` followed by `npm run test:integration`. Registration and login endpoints are still upcoming.
+Registered POST and PATCH routes require UTF-8 JSON with `Content-Type: application/json` and a maximum body of 16 KiB. Run `npm run build` followed by `npm run test:integration` to check request validation and registration with the [test database](#database-setup).
+
+### Account registration
+
+Set the development `DATABASE_URL`, run `npm run build`, then `npm run migrate` and `npm start`. Send `POST /api/auth/register` with the matching origin and a JSON object containing `email` and `password`. Use a 15–128 character passphrase with at least one non-space character.
+
+Success returns an empty 201 without a session. Invalid credentials return 400 (`INVALID_INPUT`), duplicate addresses return 409 (`EMAIL_IN_USE`) and a missing database configuration returns 503 (`SERVICE_UNAVAILABLE`). Five attempts per client are allowed in 60 seconds. Further attempts return 429 (`RATE_LIMITED`) with `Retry-After`.
 
 ### Browser API client
 
