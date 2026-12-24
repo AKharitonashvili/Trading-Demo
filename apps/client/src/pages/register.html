@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Create account · Trading Demo</title>
+    <meta
+      name="description"
+      content="Create a Trading Demo account to follow cryptocurrency prices and charts."
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/css/global.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <script type="module" src="/js/main.js"></script>
+    <script type="module" src="/js/register.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+          <path d="M6 14v16M16 4v21M26 0v16" stroke="currentColor" stroke-width="2" />
+          <path d="M6 17v9M16 9v12M26 4v8" stroke="currentColor" stroke-width="7" />
+        </svg>
+        Trading Demo
+      </div>
+      <button id="theme" class="theme-switch" type="button" aria-pressed="false" hidden>
+        Dark mode
+      </button>
+    </header>
+    <main class="auth-layout">
+      <div class="illustration" aria-hidden="true">
+        <img src="/images/market.svg" alt="" />
+      </div>
+      <section class="auth-panel" aria-labelledby="heading">
+        <h1 id="heading">Create account</h1>
+        <p>Sign-in and charts are coming soon.</p>
+        <form id="register" method="post" action="/api/auth/register" novalidate>
+          <fieldset class="form-group" disabled>
+            <legend class="visually-hidden">Account details</legend>
+            <label class="field-label" for="email">Email address</label>
+            <input
+              class="text-field"
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="username"
+              placeholder="you@example.com"
+              required
+            />
+            <label class="field-label" for="password">Password</label>
+            <input
+              class="text-field"
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              aria-describedby="password-hint"
+              placeholder="Create a passphrase"
+              required
+            />
+            <p class="field-hint" id="password-hint">Use 15–128 characters. Spaces are allowed.</p>
+            <button class="button" type="submit">Create account</button>
+          </fieldset>
+          <p class="form-message" role="alert"></p>
+          <p class="visually-hidden" role="status"></p>
+          <noscript>Enable JavaScript to create an account.</noscript>
+        </form>
+        <p>Already have an account? <a class="auth-link" href="/login">Sign in</a></p>
+      </section>
+    </main>
+  </body>
+</html>

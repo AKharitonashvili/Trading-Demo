@@ -5,6 +5,7 @@
   --secondary: light-dark(#525674, #bec1dd);
   --line: light-dark(#c6c9df, #535779);
   --accent: light-dark(#4737bc, #b9b4ff);
+  --error: light-dark(#ad233d, #ff9ca8);
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;

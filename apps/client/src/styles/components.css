@@ -69,7 +69,8 @@
   border-radius: var(--radius-panel);
 }
 
-.illustration svg {
+.illustration img {
+  object-fit: cover;
   width: 100%;
   height: 100%;
   display: block;
@@ -123,6 +124,42 @@
   background: var(--secondary);
   color: var(--paper);
   font-weight: var(--weight-semibold);
+}
+
+.auth-link,
+.registration-success {
+  color: var(--accent);
+  font-weight: var(--weight-semibold);
+}
+
+.registration-success:not(:target) {
+  display: none;
+}
+
+.form-message:empty {
+  margin: 0;
+}
+
+.form-message {
+  color: var(--error);
+  font-weight: var(--weight-semibold);
+}
+
+.field-hint {
+  margin-block-start: var(--space-2);
+  font-size: 0.9rem;
+}
+
+.text-field[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+.button:enabled {
+  background: var(--accent);
+}
+
+.button:enabled:hover {
+  text-decoration: underline;
 }
 
 .disclosure-label {

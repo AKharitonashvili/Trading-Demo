@@ -115,6 +115,24 @@ await test('HTTP errors preserve status and use only local messages', async (con
   }
 })
 
+await test('registration errors use local messages for conflicts, limits and unavailable storage', async (context) => {
+  const stub = context.mock.method(globalThis, 'fetch')
+  for (const [status, code, message] of [
+    [409, 'EMAIL_IN_USE', /already uses/],
+    [429, 'RATE_LIMITED', /Wait a minute/],
+    [503, 'SERVICE_UNAVAILABLE', /unavailable/],
+  ] as const) {
+    stub.mock.mockImplementation(() =>
+      Promise.resolve(Response.json({ error: { code, message: 'private' } }, { status })),
+    )
+    const result = await api.post('/api/auth/register')
+    assert.equal(result.ok, false)
+    assert.equal(result.code, code)
+    assert.match(result.message, message)
+    assert.doesNotMatch(result.message, /private/)
+  }
+})
+
 await test('malformed responses cannot become display text or successful data', async (context) => {
   const stub = context.mock.method(globalThis, 'fetch')
   for (const response of [

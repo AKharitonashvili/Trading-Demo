@@ -239,14 +239,14 @@ Present labeled email and password inputs and the agreed validation rules.
 
 **Depends on** 14, 17 · **Scope** M · `apps/client/src/pages/register.html`, `apps/client/src/register.ts`, `apps/client/src/styles/components.css`
 
-- [ ] Successful submission navigates to /login.
-- [ ] Validation and conflict messages are announced. Pending submissions cannot be repeated.
-- [ ] **Verify** Register using the keyboard and retry with the same email and a weak password.
+- [x] Successful submission navigates to /login.
+- [x] Validation and conflict messages use an alert region. Pending submissions cannot be repeated.
+- [x] **Verified locally** Chrome accepted keyboard signup, blocked a short password before submission and focused the email field on conflict.
 
 **Checkpoint after task 18**
 
-- [ ] Register once through the browser, retry the same email and inspect the stored record for a hash.
-- [ ] Complete the checkpoint checks above and review results.
+- [x] Registered in Chrome against temporary PostgreSQL, verified the stored hash and retried with a case variant.
+- [x] Reviewed the local registration journey. The server issued no session cookie.
 
 ## Login
 
