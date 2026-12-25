@@ -7,9 +7,9 @@ export type Handler = (
 ) => void | Promise<void>
 export type Router = ReturnType<typeof createRouter>
 type Match =
-  | { handler: Handler }
-  | { status: 404; code: 'NOT_FOUND' }
-  | { status: 405; code: 'METHOD_NOT_ALLOWED'; allow: string }
+  | { path: string; handler: Handler }
+  | { path: null; status: 404; code: 'NOT_FOUND' }
+  | { path: string; status: 405; code: 'METHOD_NOT_ALLOWED'; allow: string }
 
 export function createRouter() {
   const routes = new Map<string, Map<string, Handler>>()
@@ -27,14 +27,19 @@ export function createRouter() {
     const [path = ''] = url.split('?', 1)
     const methods = routes.get(path)
     if (!methods) {
-      return { status: 404, code: 'NOT_FOUND' }
+      return { path: null, status: 404, code: 'NOT_FOUND' }
     }
 
     const handler = methods.get(method)
     if (!handler) {
-      return { status: 405, code: 'METHOD_NOT_ALLOWED', allow: [...methods.keys()].join(', ') }
+      return {
+        path,
+        status: 405,
+        code: 'METHOD_NOT_ALLOWED',
+        allow: [...methods.keys()].join(', '),
+      }
     }
-    return { handler }
+    return { path, handler }
   }
 
   return {

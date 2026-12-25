@@ -38,6 +38,12 @@ curl.exe -i http://127.0.0.1:3000/api/unknown
 
 The query still returns 200. The POST returns 405 with `Allow: GET`. The unknown path returns 404.
 
+### Request logs
+
+Run the commands above and match the `X-Request-Id` response header to `requestId` in the server terminal. Each HTTP request reaching the router produces one JSON line on standard output with a UTC timestamp, level, method, registered path, status, duration in milliseconds and outcome. The health request logs `/api/health` without the query. Unknown paths appear as `unmatched`. Headers, bodies and exception details are excluded.
+
+Successful responses and redirects use `INFO`, client errors and interrupted connections use `WARN`, and server errors use `ERROR`. An interrupted response keeps its sent status or reports `null` if headers never went out. Completion means Node finished writing the response. It cannot confirm delivery to the browser.
+
 The server listens on `127.0.0.1` and defaults to port `3000`. To change it, copy the example once from the repository root.
 
 ```powershell

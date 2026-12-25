@@ -5,6 +5,7 @@ import { connectDatabase } from './database/connection.js'
 import { createRouter } from './core/router.js'
 import { createUsersRepository } from './modules/auth/users.repository.js'
 import { loadConfig } from './config/env.js'
+import { observeRequest } from './middleware/request-logger.js'
 import { readWriteBody } from './middleware/body.js'
 import { registerAuthRoutes } from './modules/auth/auth.routes.js'
 import { RateLimitError, RequestError } from './core/errors.js'
@@ -44,6 +45,7 @@ export function createAppServer(appOrigin = loadConfig({}).appOrigin, router = c
   return createServer((request, response) => {
     const url = request.url ?? ''
     const route = router.match(request.method ?? '', url)
+    observeRequest(response, route.path)
     if ('handler' in route) {
       const body =
         request.method === 'GET' ? Promise.resolve(undefined) : readWriteBody(request, appOrigin)
