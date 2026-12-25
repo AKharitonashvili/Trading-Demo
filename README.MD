@@ -206,7 +206,9 @@ npm run migrate
 
 The command reads [numbered SQL files](apps/server/src/database/migrations/) in order. A fresh database gets `001_users.sql` and `002_sessions.sql`. An existing version 1 database applies only `002_sessions.sql` and keeps its accounts. Run the command again and expect `No pending migrations.`
 
-The session service supports independent one-hour sessions per device. Run `npm run test:integration` after building with both database URLs configured to verify expiry and revocation. Registration still creates no session. The login route and browser cookie are planned for Task 20.
+Each device has an independent session. The server expires it one hour after the last recorded activity or 24 hours after login, whichever comes first. It records activity at most once every five minutes, so the idle timeout can occur up to five minutes early relative to the last action. Passive checks never extend a session.
+
+Run `npm run test:integration` after building with both database URLs configured to verify expiry and revocation. Registration still creates no session. The login route and browser cookie are planned for Task 20.
 
 The database role must be able to create objects in the `public` schema and update its comment. The runner refuses to replace an unrelated schema comment. If a file fails, PostgreSQL rolls back the pending batch. Correct the failure and run the command again.
 

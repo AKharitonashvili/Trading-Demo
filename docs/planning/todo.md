@@ -266,6 +266,11 @@ Store token digests with user IDs and expiry in sessions.
 - [x] Expired or revoked records fail lookup.
 - [x] **Verified locally** PostgreSQL 17 preserved an existing account during upgrade. Two accounts and three sessions verified device isolation, revocation, account deletion and the exact one-hour boundary with a controlled clock.
 
+### Task 19.1 · BE · Hybrid session expiration
+
+- [x] Passive checks preserve the deadline. Explicit user activity refreshes the idle window at most once every five minutes, up to 24 hours from creation.
+- [x] **Verified locally** PostgreSQL 17 tests covered concurrent refresh, device isolation, expired and revoked tokens, the one-hour idle deadline and the 24-hour cap.
+
 ### Task 20 · BE · Authenticate login requests
 
 Implement POST /api/auth/login and protected GET /api/auth/me.

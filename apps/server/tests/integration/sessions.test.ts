@@ -71,6 +71,7 @@ await test('persist independent sessions and enforce expiration and revocation',
     await sessions.revoke(active.tokenDigest)
     await sessions.revoke(active.tokenDigest)
     assert.equal(await sessions.resolve(first.token), null)
+    assert.equal(await sessions.resolve(first.token, 'user'), null)
     assert.equal((await sessions.resolve(second.token))?.userId, alex.id)
     assert.equal((await sessions.resolve(other.token))?.userId, sam.id)
   })
@@ -82,17 +83,60 @@ await test('persist independent sessions and enforce expiration and revocation',
   })
 
   await context.test(
-    'expiry is absolute even after a lookup just before the deadline',
+    'passive checks do not extend idle expiry and activity cannot revive an expired session',
     async () => {
       time = second.expiresAt.getTime() - 1
       assert.ok(await sessions.resolve(second.token))
       time += 1
       assert.equal(await sessions.resolve(second.token), null)
+      assert.equal(await sessions.resolve(second.token, 'user'), null)
       time += 1
       assert.equal(await sessions.resolve(second.token), null)
       assert.equal((await pool.query(`SELECT user_id FROM ${target}.sessions`)).rowCount, 1)
     },
   )
+
+  await context.test(
+    'activity refreshes only the current device at five-minute intervals',
+    async () => {
+      const start = time
+      const minute = 60_000
+      const device = await sessions.issue(alex.id)
+      const idleDevice = await sessions.issue(alex.id)
+      const active = () => sessions.resolve(device.token, 'user')
+      time = start + 5 * minute - 1
+      assert.deepEqual((await active())?.expiresAt, device.expiresAt)
+      time += 1
+      const concurrent = await Promise.all([active(), active()])
+      for (const session of concurrent) {
+        assert.equal(session?.expiresAt.getTime(), start + 65 * minute)
+      }
+      time = start + 9 * minute
+      assert.equal((await active())?.expiresAt.getTime(), start + 65 * minute)
+      time = start + 60 * minute
+      assert.equal(await sessions.resolve(idleDevice.token, 'user'), null)
+      assert.equal((await sessions.resolve(device.token))?.expiresAt.getTime(), start + 65 * minute)
+      assert.equal((await active())?.expiresAt.getTime(), start + 120 * minute)
+      time = start + 120 * minute
+      assert.equal(await active(), null)
+    },
+  )
+
+  await context.test('regular activity cannot extend a session past 24 hours', async () => {
+    const start = time
+    const hour = 3_600_000
+    const deadline = start + 24 * hour
+    const device = await sessions.issue(alex.id)
+    const active = () => sessions.resolve(device.token, 'user')
+    for (time = start + hour / 2; time < deadline; time += hour / 2) {
+      assert.equal((await active())?.expiresAt.getTime(), Math.min(time + hour, deadline))
+    }
+    time = deadline - 1
+    assert.equal((await active())?.expiresAt.getTime(), deadline)
+    time = deadline
+    assert.equal(await active(), null)
+    assert.equal(await sessions.resolve(device.token), null)
+  })
 
   await context.test('the database rejects invalid lifetimes and digest sizes', async () => {
     const start = new Date(time)

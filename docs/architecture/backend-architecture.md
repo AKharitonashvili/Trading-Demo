@@ -174,9 +174,11 @@ sequenceDiagram
     end
 ```
 
-The [session service](../../apps/server/src/modules/auth/session.service.ts) issues 32 random bytes as a hexadecimal token. The [repository](../../apps/server/src/modules/auth/sessions.repository.ts) stores only its SHA-256 digest, user ID and timestamps. A session lasts one hour from creation. Activity never extends that deadline. Lookup rejects expired rows even if they remain in storage. Revocation deletes only the session identified by the resolved digest.
+The [session service](../../apps/server/src/modules/auth/session.service.ts) issues 32 random bytes as a hexadecimal token. The [repository](../../apps/server/src/modules/auth/sessions.repository.ts) stores only its SHA-256 digest, user ID and timestamps. The initial idle deadline is one hour from creation. Every session ends at most 24 hours after creation. Revocation deletes only the session identified by the resolved digest.
 
-Task 20 will send the raw session token in an HttpOnly, SameSite=Lax cookie with Secure enabled in production. Keep it out of JSON, logs and localStorage. Protected HTML uses `Cache-Control: no-store`. Validate the configured origin for writes and upgrades.
+Use `resolve(token)` for passive checks, automatic reconnects and background traffic. Streaming prices never refresh the session. Server handlers may use `resolve(token, 'user')` for deliberate user actions. The server chooses the activity type. PostgreSQL updates a live session only when at least five minutes have elapsed since the previous refresh and caps the new deadline at creation plus 24 hours. Concurrent requests share the stored deadline. An action at 12:04 following a 12:00 login leaves expiry at 13:00. An action at 12:05 moves it to 13:05.
+
+Task 20 will send the raw session token in an HttpOnly, SameSite=Lax cookie with Secure enabled in production. Use a browser session cookie or update its expiry on refresh so the initial idle deadline does not cut an active session short. PostgreSQL remains authoritative. Keep tokens out of JSON, logs and localStorage. Protected HTML uses `Cache-Control: no-store`. Validate the configured origin for writes and upgrades.
 
 | Access attempt | Missing or expired session | Valid session |
 | --- | --- | --- |
@@ -186,7 +188,7 @@ Task 20 will send the raw session token in an HttpOnly, SameSite=Lax cookie with
 | Protected API | 401 JSON | Run handler for session owner |
 | `/ws/market` | Reject before upgrade | Accept only with matching origin |
 
-**Logout and expiry.** On `POST /api/auth/logout`, delete the current session row, close its sockets, expire the cookie and return 204. Leave other devices signed in. Schedule socket closure at session expiry and reject subsequent requests even if the browser still sends its cookie.
+**Logout and expiry.** On `POST /api/auth/logout`, delete the current session row, close its sockets, expire the cookie and return 204. Leave other devices signed in. At a socket's scheduled expiry, recheck the session passively. Reschedule if a user action extended the deadline, otherwise close the socket. Reject expired requests even if the browser still sends its cookie.
 
 ## Preferences
 
