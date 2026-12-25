@@ -262,9 +262,9 @@ Store token digests with user IDs and expiry in sessions.
 
 **Depends on** 12 · **Scope** M · `apps/server/src/database/migrations/002_sessions.sql`, `apps/server/src/modules/auth/sessions.repository.ts`, `apps/server/src/modules/auth/session.service.ts`, `apps/server/tests/integration/sessions.test.ts`
 
-- [ ] Random tokens identify only their own account and raw tokens stay out of PostgreSQL.
-- [ ] Expired or revoked records fail lookup.
-- [ ] **Verify** Use two accounts and advance a test clock through expiry.
+- [x] Random tokens identify only their own account and raw tokens stay out of PostgreSQL.
+- [x] Expired or revoked records fail lookup.
+- [x] **Verified locally** PostgreSQL 17 preserved an existing account during upgrade. Two accounts and three sessions verified device isolation, revocation, account deletion and the exact one-hour boundary with a controlled clock.
 
 ### Task 20 · BE · Authenticate login requests
 

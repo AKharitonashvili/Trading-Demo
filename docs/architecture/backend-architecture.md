@@ -174,7 +174,9 @@ sequenceDiagram
     end
 ```
 
-The raw session token travels in an HttpOnly, SameSite=Lax cookie with Secure enabled in production. Keep it out of JSON, logs and localStorage. Protected HTML uses `Cache-Control: no-store`. Validate the configured origin for writes and upgrades.
+The [session service](../../apps/server/src/modules/auth/session.service.ts) issues 32 random bytes as a hexadecimal token. The [repository](../../apps/server/src/modules/auth/sessions.repository.ts) stores only its SHA-256 digest, user ID and timestamps. A session lasts one hour from creation. Activity never extends that deadline. Lookup rejects expired rows even if they remain in storage. Revocation deletes only the session identified by the resolved digest.
+
+Task 20 will send the raw session token in an HttpOnly, SameSite=Lax cookie with Secure enabled in production. Keep it out of JSON, logs and localStorage. Protected HTML uses `Cache-Control: no-store`. Validate the configured origin for writes and upgrades.
 
 | Access attempt | Missing or expired session | Valid session |
 | --- | --- | --- |
@@ -253,7 +255,6 @@ Each line below represents one independent message. Prices are illustrative.
 | Decision | Resolve before |
 | --- | --- |
 | Exchange, supported pairs, intervals and provider limits | [Feasibility review](../planning/todo.md#feasibility) |
-| Session duration | [Login](../planning/todo.md#login) |
 | Public origin, hosting budget and deployment settings | [Delivery workflow](../planning/todo.md#delivery-workflow) |
 
 The design assumes a single running instance. Multiple instances would need coordinated logout notifications, subscription ownership and shared rate limits.
