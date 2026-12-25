@@ -97,7 +97,7 @@ After task 4, the HTML shell and HTTP listener can proceed independently. After 
 | Stale updates after pair changes or reconnects | Scope updates to the current subscription, refresh history and merge by timestamp. |
 | Local and production settings diverge | Exercise a clean checkout and verify the deployed routes after each release. |
 
-Use the [credential rules](../architecture/backend-architecture.md) for registration and login. Settle the session lifetime before login. Before market integration, confirm the initial pairs and intervals. Before release, confirm the public origin and hosting budget. The example pair and interval above are provisional.
+Use the [credential rules](../architecture/backend-architecture.md) for registration and login. Sessions expire one hour after creation. Before market integration, confirm the initial pairs and intervals. Before release, confirm the public origin and hosting budget. The example pair and interval above are provisional.
 
 ## Definition of done
 
