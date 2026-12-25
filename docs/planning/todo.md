@@ -248,6 +248,12 @@ Present labeled email and password inputs and the agreed validation rules.
 - [x] Registered in Chrome against temporary PostgreSQL, verified the stored hash and retried with a case variant.
 - [x] Reviewed the local registration journey. The server issued no session cookie.
 
+### Task 18.1 · BE · Log HTTP requests
+
+- [x] Return a server-generated request ID and log one JSON event with timing, route, status, outcome and severity.
+- [x] Exclude query strings, unmatched URL text, headers, bodies and exception details.
+- [x] **Verified locally** HTTP tests covered pages, API responses, 400, 404, 405, 500 and a connection interrupted before headers.
+
 ## Login
 
 ### Task 19 · BE · Persist expiring sessions
