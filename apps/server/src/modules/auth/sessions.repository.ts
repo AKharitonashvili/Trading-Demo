@@ -1,6 +1,8 @@
 import { escapeIdentifier, type Pool } from 'pg'
 
 type SessionRow = { user_id: string; expires_at: Date }
+type Refresh = { expiresAt: Date; refreshBefore: Date }
+const absoluteDeadline = "created_at + INTERVAL '24 hours'"
 export type SessionsRepository = ReturnType<typeof createSessionsRepository>
 
 export function createSessionsRepository(pool: Pool, schema = 'public') {
@@ -14,10 +16,26 @@ export function createSessionsRepository(pool: Pool, schema = 'public') {
     )
   }
 
-  async function findActive(tokenDigest: Buffer, now: Date) {
+  async function refreshActive(tokenDigest: Buffer, now: Date, refresh: Refresh) {
     const result = await pool.query<SessionRow>(
-      `SELECT user_id, expires_at FROM ${sessions}
-       WHERE token_digest = $1 AND expires_at > $2`,
+      `UPDATE ${sessions}
+       SET expires_at = LEAST($3, ${absoluteDeadline})
+       WHERE token_digest = $1 AND expires_at > $2
+         AND expires_at <= $4 AND expires_at < ${absoluteDeadline}
+       RETURNING user_id, expires_at`,
+      [tokenDigest, now, refresh.expiresAt, refresh.refreshBefore],
+    )
+    return result.rows[0]
+  }
+
+  async function findActive(tokenDigest: Buffer, now: Date, refresh?: Refresh) {
+    const updated = refresh && (await refreshActive(tokenDigest, now, refresh))
+    if (updated) {
+      return { userId: updated.user_id, tokenDigest, expiresAt: updated.expires_at }
+    }
+    const result = await pool.query<SessionRow>(
+      `SELECT user_id, LEAST(expires_at, ${absoluteDeadline}) AS expires_at FROM ${sessions}
+       WHERE token_digest = $1 AND expires_at > $2 AND ${absoluteDeadline} > $2`,
       [tokenDigest, now],
     )
     const row = result.rows[0]

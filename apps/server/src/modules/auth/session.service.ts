@@ -3,7 +3,9 @@ import { createHash, randomBytes } from 'node:crypto'
 import type { SessionsRepository } from './sessions.repository.js'
 
 const tokenBytes = 32
-const lifetimeMs = 60 * 60 * 1000
+const minuteMs = 60_000
+const idleTimeoutMs = 60 * minuteMs
+const refreshIntervalMs = 5 * minuteMs
 
 function digest(token: string) {
   return createHash('sha256').update(token).digest()
@@ -13,12 +15,12 @@ export function createSessionService(sessions: SessionsRepository, now = Date.no
   async function issue(userId: string) {
     const token = randomBytes(tokenBytes).toString('hex')
     const createdAt = new Date(now())
-    const expiresAt = new Date(createdAt.getTime() + lifetimeMs)
+    const expiresAt = new Date(createdAt.getTime() + idleTimeoutMs)
     await sessions.create(userId, digest(token), createdAt, expiresAt)
     return { token, expiresAt }
   }
 
-  async function resolve(token: unknown) {
+  async function resolve(token: unknown, activity: 'passive' | 'user' = 'passive') {
     if (
       typeof token !== 'string' ||
       token.length !== tokenBytes * 2 ||
@@ -26,7 +28,15 @@ export function createSessionService(sessions: SessionsRepository, now = Date.no
     ) {
       return null
     }
-    const session = await sessions.findActive(digest(token), new Date(now()))
+    const timestamp = now()
+    const refresh =
+      activity === 'user'
+        ? {
+            expiresAt: new Date(timestamp + idleTimeoutMs),
+            refreshBefore: new Date(timestamp + idleTimeoutMs - refreshIntervalMs),
+          }
+        : undefined
+    const session = await sessions.findActive(digest(token), new Date(timestamp), refresh)
     if (!session || session.expiresAt.getTime() <= now()) {
       return null
     }
