@@ -16,6 +16,11 @@ await test('the preview serves the login and missing pages and their approved as
   const origin = `http://127.0.0.1:${String(address.port)}`
   for (const [path, type] of Object.entries({
     '/': 'text/html',
+    '/login': 'text/html',
+    '/register': 'text/html',
+    '/images/market.svg': 'image/svg+xml',
+    '/js/register.js': 'text/javascript',
+    '/js/api.js': 'text/javascript',
     '/css/global.css': 'text/css',
     '/css/components.css': 'text/css',
     '/js/main.js': 'text/javascript',

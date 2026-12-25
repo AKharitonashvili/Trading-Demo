@@ -2,7 +2,7 @@
 
 A learning project for building a read-only cryptocurrency dashboard with TypeScript, native Node.js and PostgreSQL. Both frontend and backend use strict TypeScript without frameworks. V1 covers account registration, session login, live candlesticks and saved language and theme settings.
 
-**Current status** · The Node.js server supports account registration through the API. Sign-in is disabled.
+**Current status** · Registration works with PostgreSQL. Sign-in is disabled.
 
 ## Run locally
 
@@ -58,6 +58,8 @@ Registered POST and PATCH routes require UTF-8 JSON with `Content-Type: applicat
 
 Set the development `DATABASE_URL`, run `npm run build`, then `npm run migrate` and `npm start`. Send `POST /api/auth/register` with the matching origin and a JSON object containing `email` and `password`. Use a 15–128 character passphrase with at least one non-space character.
 
+Open [Create account](http://127.0.0.1:3000/register) on the full server. Submit a new test address and passphrase. Expect an account confirmation on the login page. Retry with the same address to see the conflict message. The standalone preview serves the form without an API.
+
 Success returns an empty 201 without a session. Invalid credentials return 400 (`INVALID_INPUT`), duplicate addresses return 409 (`EMAIL_IN_USE`) and a missing database configuration returns 503 (`SERVICE_UNAVAILABLE`). Five attempts per client are allowed in 60 seconds. Further attempts return 429 (`RATE_LIMITED`) with `Retry-After`.
 
 ### Browser API client
@@ -66,7 +68,7 @@ The [API client](apps/client/src/api.ts) provides `api.get(path)`, `api.post(pat
 
 Check `result.ok` before using a response. On success, validate `result.data` against the endpoint's expected fields. Empty 201 and 204 responses return `null`. On failure, use `result.code` for translation or display `result.message` as text. Status zero means no HTTP response was available.
 
-Run `npm run build` and `npm test --workspace apps/client` to check the client without a database. The module is not yet imported by a page. When adding the first consumer, register `/js/api.js` in the server and preview asset lists.
+Run `npm run build` and `npm test --workspace apps/client` to check the client without a database. The [registration form](apps/client/src/register.ts) uses the API client and renders local messages as text.
 
 ## Where files belong
 
@@ -84,7 +86,7 @@ One root lockfile pins all three npm workspaces. Run commands from the root. Kee
 
 | Command | Purpose |
 | --- | --- |
-| `npm run dev --workspace apps/client` or `npm run preview` | Build and start the frontend preview with login and 404 pages |
+| `npm run dev --workspace apps/client` or `npm run preview` | Build and preview the login, registration and 404 pages |
 | `npm run dev --workspace apps/server` | Rebuild and start the server using the existing client build |
 | `npm run build` | Compile the frontend, preview tools, backend and tests |
 | `npm run migrate` | Apply pending SQL files to the database in `DATABASE_URL` after building |
@@ -196,7 +198,7 @@ npm run build
 npm run migrate
 ~~~
 
-The command reads [numbered SQL files](apps/server/src/database/migrations/) in order. On an empty database, expect `Applied 001_users.sql`. This creates the `users` table. Registration and sign-in are still disabled. Run the command again and expect `No pending migrations.`
+The command reads [numbered SQL files](apps/server/src/database/migrations/) in order. On an empty database, expect `Applied 001_users.sql`. This creates the `users` table for registration. Run the command again and expect `No pending migrations.`
 
 The database role must be able to create objects in the `public` schema and update its comment. The runner refuses to replace an unrelated schema comment. If a file fails, PostgreSQL rolls back the pending batch. Correct the failure and run the command again.
 
@@ -217,7 +219,7 @@ npm run dev
 
 `npm run typecheck` checks all workspaces without emitting files. `npm run build` compiles server and test sources into `apps/server/dist/` and browser modules into `apps/client/dist/js/`. `npm run dev` starts the application and watches loaded Node modules. Refresh the browser after frontend changes.
 
-Open [the local app](http://127.0.0.1:3000/) and expect a redirect to login. Register a test account, sign in and refresh the market page. Check that the session survives a refresh and logout blocks access to the dashboard.
+Open [the local app](http://127.0.0.1:3000/) and expect a redirect to login. Choose **Create account** to [verify registration](#account-registration). Session and market checks come later.
 
 To check the server independently, run this in another PowerShell window.
 
