@@ -28,7 +28,11 @@ export async function hashPassword(password: string) {
   return [profile, salt.toString('hex'), key.toString('hex')].join('$')
 }
 
-export async function verifyPassword(password: string, record: string) {
+export async function verifyPassword(password: string, record: string | undefined) {
+  if (record === undefined) {
+    await deriveKey(password, Buffer.alloc(saltBytes))
+    return false
+  }
   const prefix = profile + '$'
   if (!record.startsWith(prefix) || !validPassword(password)) {
     return false

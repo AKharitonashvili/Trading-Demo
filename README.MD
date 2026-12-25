@@ -2,7 +2,7 @@
 
 A learning project for building a read-only cryptocurrency dashboard with TypeScript, native Node.js and PostgreSQL. Both frontend and backend use strict TypeScript without frameworks. V1 covers account registration, session login, live candlesticks and saved language and theme settings.
 
-**Current status** · Registration works with PostgreSQL. Sign-in is disabled.
+**Current status** · Registration, login and session lookup work through the API with PostgreSQL. The browser sign-in form is disabled until Task 22.
 
 ## Run locally
 
@@ -218,7 +218,21 @@ The command reads [numbered SQL files](apps/server/src/database/migrations/) in 
 
 Each device has an independent session. The server expires it one hour after the last recorded activity or 24 hours after login, whichever comes first. It records activity at most once every five minutes, so the idle timeout can occur up to five minutes early relative to the last action. Passive checks never extend a session.
 
-Run `npm run test:integration` after building with both database URLs configured to verify expiry and revocation. Registration still creates no session. The login route and browser cookie are planned for Task 20.
+### Verify login
+
+Run `npm run test:integration` after building with both database URLs configured. The login tests register a fixture account in an isolated schema, replay its cookie and check expiry and revocation.
+
+For a manual check, start the full server and [register a test account](#account-registration). Run this in PowerShell with the same test credentials. The web session keeps the cookie for the second request.
+
+```powershell
+$origin = 'http://127.0.0.1:3000'
+$account = Get-Credential -Message 'Enter your test email and password'
+$body = @{ email = $account.UserName; password = $account.GetNetworkCredential().Password } | ConvertTo-Json
+Invoke-RestMethod "$origin/api/auth/login" -Method Post -Headers @{ Origin = $origin } -ContentType 'application/json' -Body $body -SessionVariable login
+Invoke-RestMethod "$origin/api/auth/me" -WebSession $login
+```
+
+Both calls should return the same ID and email. Without `-WebSession $login`, the second call returns 401. Login and registration share the five-attempt limit.
 
 The database role must be able to create objects in the `public` schema and update its comment. The runner refuses to replace an unrelated schema comment. If a file fails, PostgreSQL rolls back the pending batch. Correct the failure and run the command again.
 
@@ -239,7 +253,7 @@ npm run dev
 
 `npm run typecheck` checks all workspaces without emitting files. `npm run build` compiles server and test sources into `apps/server/dist/` and browser modules into `apps/client/dist/js/`. `npm run dev` starts the application and watches loaded Node modules. Refresh the browser after frontend changes.
 
-Open [the local app](http://127.0.0.1:3000/) and expect a redirect to login. Choose **Create account** to [verify registration](#account-registration). Session and market checks come later.
+Open [the local app](http://127.0.0.1:3000/) and expect a redirect to login. Choose **Create account** to [verify registration](#account-registration), then [verify login](#verify-login). Page redirects based on session state come in Task 21.
 
 To check the server independently, run this in another PowerShell window.
 

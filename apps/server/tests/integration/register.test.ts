@@ -17,7 +17,12 @@ const password = 'TestAccount42'
 
 async function startRegistration(users?: UsersRepository, behindRender = false) {
   const router = createRouter()
-  registerAuthRoutes(router, users, behindRender)
+  registerAuthRoutes(router, {
+    users,
+    sessions: undefined,
+    behindRender,
+    secureCookie: behindRender,
+  })
   const server = createAppServer(origin, router)
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
