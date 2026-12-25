@@ -1,4 +1,6 @@
-const statusByCode = {
+import type { RequestErrorCode } from '@trading-demo/shared'
+
+const statusByCode: Record<RequestErrorCode, number> = {
   INVALID_JSON: 400,
   INVALID_INPUT: 400,
   INVALID_ORIGIN: 403,
@@ -13,7 +15,7 @@ const statusByCode = {
 export class RequestError extends Error {
   readonly status: number
 
-  constructor(readonly code: keyof typeof statusByCode) {
+  constructor(readonly code: RequestErrorCode) {
     super(code)
     this.status = statusByCode[code]
   }

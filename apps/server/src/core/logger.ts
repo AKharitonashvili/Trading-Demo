@@ -1,11 +1,4 @@
-export type RequestLog = {
-  requestId: string
-  method: string
-  path: string
-  status: number | null
-  durationMs: number
-  outcome: 'completed' | 'interrupted'
-}
+import type { RequestLog } from '../shared/models/request-log.model.js'
 
 function requestLevel({ status, outcome }: RequestLog) {
   if (status !== null && status >= 500) {

@@ -1,4 +1,4 @@
-import type { Router } from '../../core/router.js'
+import type { Router } from '../../shared/models/router.model.js'
 import { serveFile } from '../../middleware/static.js'
 
 export const missingPage = serveFile('src/pages/404.html', 'text/html', 404)

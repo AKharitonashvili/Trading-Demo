@@ -1,11 +1,12 @@
 import { RateLimitError } from '../core/errors.js'
+import type { RateLimitWindow } from './models/rate-limit.model.js'
 
 const maxAttempts = 5
 const windowMs = 60_000
 const msPerSecond = 1000
 
 export function createAuthRateLimiter(now = () => performance.now()) {
-  const windows = new Map<string, { attempts: number; expiresAt: number }>()
+  const windows = new Map<string, RateLimitWindow>()
 
   return function checkAttempt(client: string) {
     const time = now()

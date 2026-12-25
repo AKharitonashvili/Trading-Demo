@@ -3,6 +3,8 @@ import { readdir, readFile } from 'node:fs/promises'
 
 import { createPool, databaseUrl } from './connection.js'
 
+import type { SchemaVersionRow } from './models/database.model.js'
+
 const migrations = new URL('../../../src/database/migrations/', import.meta.url)
 const versionPrefix = 'trading-demo:'
 
@@ -17,7 +19,7 @@ export async function migrationFiles(directory: URL) {
 }
 
 async function schemaVersion(client: PoolClient, schema: string) {
-  const result = await client.query<{ comment: string | null }>(
+  const result = await client.query<SchemaVersionRow>(
     "SELECT obj_description(oid, 'pg_namespace') AS comment FROM pg_namespace WHERE nspname = $1",
     [schema],
   )

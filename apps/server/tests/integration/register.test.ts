@@ -5,13 +5,10 @@ import { test } from 'node:test'
 import { createAppServer } from '../../src/server.js'
 import { createRouter } from '../../src/core/router.js'
 import { createTestSchema } from '../helpers/db.js'
+import { createUsersRepository } from '../../src/modules/auth/users.repository.js'
 import { migrate } from '../../src/database/migrate.js'
 import { registerAuthRoutes } from '../../src/modules/auth/auth.routes.js'
-import {
-  createUsersRepository,
-  type UsersRepository,
-} from '../../src/modules/auth/users.repository.js'
-
+import type { UsersRepository } from '../../src/modules/auth/models/repositories.model.js'
 import { verifyPassword } from '../../src/modules/auth/password.service.js'
 
 const origin = 'https://demo.example'

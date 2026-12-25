@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs'
 
-import type { Handler } from '../core/router.js'
+import type { AssetContentType } from './models/static.model.js'
+import type { Handler } from '../shared/models/router.model.js'
 
 const clientRoot = new URL('../../../../client/', import.meta.url)
 const pagePolicy = [
@@ -14,11 +15,7 @@ const pagePolicy = [
   "form-action 'self'",
 ].join('; ')
 
-export function serveFile(
-  file: string,
-  type: 'text/html' | 'text/css' | 'text/javascript' | 'image/svg+xml',
-  status = 200,
-) {
+export function serveFile(file: string, type: AssetContentType, status = 200) {
   const location = new URL(file, clientRoot)
 
   return ((_request, response) => {
