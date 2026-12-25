@@ -2,8 +2,8 @@ import { isIP } from 'node:net'
 
 import { createAuthRateLimiter } from '../../middleware/rate-limit.js'
 import { registerAccount } from './register.controller.js'
-import type { Router } from '../../core/router.js'
-import type { UsersRepository } from './users.repository.js'
+import type { Router } from '../../shared/models/router.model.js'
+import type { UsersRepository } from './models/repositories.model.js'
 
 export function registerAuthRoutes(
   router: Router,

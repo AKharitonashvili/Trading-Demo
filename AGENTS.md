@@ -78,6 +78,8 @@ Use Mentor mode by default for learning and open-ended questions. Follow an expl
 
 ## Architecture
 
+- Put types, interfaces and data models in dedicated `*.model.ts` files. Group related declarations by purpose in the owning feature's `models/` folder, for example `apps/server/src/modules/auth/models/`. Keep database and middleware details in their own `models/` folders.
+- Reuse types across features in the same app through `src/shared/models/`. Keep browser-only and server-only types in their respective apps. Group public API contracts by feature in `packages/contracts/types/*.model.d.ts` and re-export them from `contracts.d.ts`. Use type-only imports. Keep test fixtures under tests.
 - Maintain separation of concerns.
 - Keep business logic independent from presentation logic.
 - Keep modules loosely coupled and highly cohesive.

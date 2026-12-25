@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto'
 
-import type { SessionsRepository } from './sessions.repository.js'
+import type { SessionsRepository } from './models/repositories.model.js'
+import type { IssuedSession, SessionActivity } from './models/session.model.js'
 
 const tokenBytes = 32
 const minuteMs = 60_000
@@ -12,7 +13,7 @@ function digest(token: string) {
 }
 
 export function createSessionService(sessions: SessionsRepository, now = Date.now) {
-  async function issue(userId: string) {
+  async function issue(userId: string): Promise<IssuedSession> {
     const token = randomBytes(tokenBytes).toString('hex')
     const createdAt = new Date(now())
     const expiresAt = new Date(createdAt.getTime() + idleTimeoutMs)
@@ -20,7 +21,7 @@ export function createSessionService(sessions: SessionsRepository, now = Date.no
     return { token, expiresAt }
   }
 
-  async function resolve(token: unknown, activity: 'passive' | 'user' = 'passive') {
+  async function resolve(token: unknown, activity: SessionActivity = 'passive') {
     if (
       typeof token !== 'string' ||
       token.length !== tokenBytes * 2 ||

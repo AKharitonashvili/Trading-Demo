@@ -84,6 +84,16 @@ Run `npm run build` and `npm test --workspace apps/client` to check the client w
 | `apps/server/` | `src/server.ts` for HTTP, `src/core/router.ts` for route matching, `tests/unit/` and `tests/integration/` for server tests | `apps/server/dist/` |
 | `packages/contracts/` | [Public API types](packages/contracts/types/contracts.d.ts) imported with `import type` from `@trading-demo/shared` | Declarations only |
 
+### Where types belong
+
+| Used by | Location | Example |
+| --- | --- | --- |
+| One feature or module | Its own `models/` folder | [Auth sessions](apps/server/src/modules/auth/models/session.model.ts) |
+| Multiple features in one app | That app's `src/shared/models/` | [Server router](apps/server/src/shared/models/router.model.ts), [browser API results](apps/client/src/shared/models/api.model.ts) |
+| Browser and server | [Public contracts](packages/contracts/types/) grouped by feature and exported through `@trading-demo/shared` | [Public user](packages/contracts/types/auth.model.d.ts) |
+
+Group related declarations in a named model file. Keep credentials, database rows and session internals inside the server. Import types with `import type`.
+
 Custom ESLint rules live in [tooling/eslint](tooling/eslint/). The root ESLint configuration loads them for the client.
 
 One root lockfile pins all three npm workspaces. Run commands from the root. Keep credentials in the server workspace. Register public files individually in [the page routes](apps/server/src/modules/pages/pages.routes.ts).

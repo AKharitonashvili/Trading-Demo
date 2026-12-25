@@ -1,9 +1,8 @@
 import { escapeIdentifier, type Pool } from 'pg'
 
-type SessionRow = { user_id: string; expires_at: Date }
-type Refresh = { expiresAt: Date; refreshBefore: Date }
+import type { SessionContext, SessionRefresh, SessionRow } from './models/session.model.js'
+
 const absoluteDeadline = "created_at + INTERVAL '24 hours'"
-export type SessionsRepository = ReturnType<typeof createSessionsRepository>
 
 export function createSessionsRepository(pool: Pool, schema = 'public') {
   const sessions = escapeIdentifier(schema) + '.sessions'
@@ -16,7 +15,7 @@ export function createSessionsRepository(pool: Pool, schema = 'public') {
     )
   }
 
-  async function refreshActive(tokenDigest: Buffer, now: Date, refresh: Refresh) {
+  async function refreshActive(tokenDigest: Buffer, now: Date, refresh: SessionRefresh) {
     const result = await pool.query<SessionRow>(
       `UPDATE ${sessions}
        SET expires_at = LEAST($3, ${absoluteDeadline})
@@ -28,7 +27,11 @@ export function createSessionsRepository(pool: Pool, schema = 'public') {
     return result.rows[0]
   }
 
-  async function findActive(tokenDigest: Buffer, now: Date, refresh?: Refresh) {
+  async function findActive(
+    tokenDigest: Buffer,
+    now: Date,
+    refresh?: SessionRefresh,
+  ): Promise<SessionContext | null> {
     const updated = refresh && (await refreshActive(tokenDigest, now, refresh))
     if (updated) {
       return { userId: updated.user_id, tokenDigest, expiresAt: updated.expires_at }

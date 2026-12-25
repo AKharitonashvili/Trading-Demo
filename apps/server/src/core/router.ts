@@ -1,17 +1,6 @@
-import type { IncomingMessage, ServerResponse } from 'node:http'
+import type { Handler, RouteMatch, Router } from '../shared/models/router.model.js'
 
-export type Handler = (
-  request: IncomingMessage,
-  response: ServerResponse,
-  body?: unknown,
-) => void | Promise<void>
-export type Router = ReturnType<typeof createRouter>
-type Match =
-  | { path: string; handler: Handler }
-  | { path: null; status: 404; code: 'NOT_FOUND' }
-  | { path: string; status: 405; code: 'METHOD_NOT_ALLOWED'; allow: string }
-
-export function createRouter() {
+export function createRouter(): Router {
   const routes = new Map<string, Map<string, Handler>>()
 
   function register(method: string, path: string, handler: Handler) {
@@ -23,7 +12,7 @@ export function createRouter() {
     routes.set(path, methods)
   }
 
-  function match(method: string, url: string): Match {
+  function match(method: string, url: string): RouteMatch {
     const [path = ''] = url.split('?', 1)
     const methods = routes.get(path)
     if (!methods) {

@@ -7,6 +7,7 @@ import { createSessionsRepository } from '../../src/modules/auth/sessions.reposi
 import { createTestSchema } from '../helpers/db.js'
 import { createUsersRepository } from '../../src/modules/auth/users.repository.js'
 import { migrate } from '../../src/database/migrate.js'
+import type { StoredDigestRow } from './models/database-fixtures.model.js'
 
 await test('persist independent sessions and enforce expiration and revocation', async (context) => {
   if (process.env.DATABASE_URL === undefined && process.env.TEST_DATABASE_URL === undefined) {
@@ -34,7 +35,7 @@ await test('persist independent sessions and enforce expiration and revocation',
   await context.test(
     'only digests persist and a new service can resolve the original tokens',
     async () => {
-      const stored = await pool.query<{ token_digest: Buffer }>(`SELECT * FROM ${target}.sessions`)
+      const stored = await pool.query<StoredDigestRow>(`SELECT * FROM ${target}.sessions`)
       assert.equal(stored.rowCount, 3)
       const restarted = createSessionService(createSessionsRepository(pool, schema), () => time)
       for (const [issued, user] of [

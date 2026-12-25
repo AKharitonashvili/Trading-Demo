@@ -1,3 +1,5 @@
+import type { AccountCredentials } from './models/user.model.js'
+
 const maxEmailLength = 254
 const maxLocalLength = 64
 const minPasswordLength = 9
@@ -38,7 +40,7 @@ export function validPassword(password: string) {
   )
 }
 
-export function validateCredentials(input: unknown) {
+export function validateCredentials(input: unknown): AccountCredentials | null {
   if (!input || typeof input !== 'object' || !('email' in input) || !('password' in input)) {
     return null
   }

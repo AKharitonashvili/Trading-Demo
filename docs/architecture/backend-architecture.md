@@ -120,7 +120,7 @@ Enable `strict` and `noEmitOnError` in emitting projects. Use explicit `.js` ext
 
 ## Application models
 
-Import [public contracts](../../packages/contracts/types/contracts.d.ts) with `import type` from `@trading-demo/shared`. Keep session context, credential hashes and SQL row types inside `apps/server/src/`. Validate request bodies, WebSocket frames and exchange responses as unknown data before using their typed values.
+Import [public contracts](../../packages/contracts/types/contracts.d.ts) with `import type` from `@trading-demo/shared`. The package re-exports declarations grouped by feature. Keep credential rows, session context and repository types in [auth models](../../apps/server/src/modules/auth/models/). Cross-feature server types such as the router and request log belong in [server shared models](../../apps/server/src/shared/models/). Validate request bodies, WebSocket frames and exchange responses as unknown data before using their typed values.
 
 Map private database fields to explicit public response fields. The following examples show the proposed wire format. The account ID is abbreviated for readability.
 

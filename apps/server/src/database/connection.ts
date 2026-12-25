@@ -1,8 +1,10 @@
 import { Pool } from 'pg'
 
+import type { DatabaseUrlName } from './models/database.model.js'
+
 const connectionTimeoutMillis = 5000
 
-export function databaseUrl(value: string | undefined, name: 'DATABASE_URL' | 'TEST_DATABASE_URL') {
+export function databaseUrl(value: string | undefined, name: DatabaseUrlName) {
   const url = value && URL.parse(value)
   if (
     !url ||

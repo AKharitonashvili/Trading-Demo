@@ -1,4 +1,6 @@
-const messages = {
+import type { ApiMethod, ApiResult, ErrorCode } from './shared/models/api.model.js'
+
+const messages: Record<ErrorCode, string> = {
   NETWORK_ERROR: 'Could not reach the server. Check your connection and try again.',
   INVALID_RESPONSE: 'The server returned an unexpected response. Please try again.',
   REQUEST_FAILED: 'Could not complete the request. Please try again.',
@@ -14,11 +16,6 @@ const messages = {
   METHOD_NOT_ALLOWED: 'This action is unavailable.',
   INTERNAL_ERROR: 'The server encountered a problem. Please try again.',
 }
-
-type ErrorCode = keyof typeof messages
-type ApiResult =
-  | { ok: true; status: number; data: unknown }
-  | { ok: false; status: number; code: ErrorCode; message: string }
 
 function failure(status: number, code: ErrorCode): ApiResult {
   return { ok: false, status, code, message: messages[code] }
@@ -62,11 +59,7 @@ async function readResponse(response: Response): Promise<ApiResult> {
   return failure(status, 'INVALID_RESPONSE')
 }
 
-async function request(
-  path: string,
-  method: 'GET' | 'POST' | 'PATCH',
-  body?: object,
-): Promise<ApiResult> {
+async function request(path: string, method: ApiMethod, body?: object): Promise<ApiResult> {
   if (
     !path.startsWith('/api/') ||
     !new URL(path, 'https://local.invalid').pathname.startsWith('/api/')

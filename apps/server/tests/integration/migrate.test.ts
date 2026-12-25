@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os'
 import { migrate, migrationFiles } from '../../src/database/migrate.js'
 
 import { createTestSchema } from '../helpers/db.js'
+import type { MigrationItemRow } from './models/database-fixtures.model.js'
 
 await test('migration files must start at 001 and have consecutive, unique numbers', async (context) => {
   const root = await mkdtemp(join(tmpdir(), 'migration-order-'))
@@ -35,7 +36,7 @@ await test('migrations serialize, skip applied files and roll back a failed batc
   context.after(() => rm(root, { recursive: true, force: true }))
   const run = () => migrate(pool, directory, schema)
   const rows = async () =>
-    (await pool.query<{ id: number }>(`SELECT id FROM ${target}.items ORDER BY id`)).rows
+    (await pool.query<MigrationItemRow>(`SELECT id FROM ${target}.items ORDER BY id`)).rows
   assert.deepEqual(await run(), [])
   await pool.query(`COMMENT ON SCHEMA ${target} IS 'existing data'`)
   await assert.rejects(run(), /Refusing to overwrite/)

@@ -5,7 +5,8 @@ import { once } from 'node:events'
 import { test } from 'node:test'
 
 import { createAppServer } from '../../src/server.js'
-import { createRouter, type Handler } from '../../src/core/router.js'
+import { createRouter } from '../../src/core/router.js'
+import type { Handler } from '../../src/shared/models/router.model.js'
 
 import { createAuthRateLimiter } from '../../src/middleware/rate-limit.js'
 import { maxBodyBytes } from '../../src/middleware/body.js'
