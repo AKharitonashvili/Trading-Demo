@@ -16,14 +16,18 @@ const pagePolicy = [
 
 export function serveFile(
   file: string,
-  type: 'text/html' | 'text/css' | 'text/javascript',
+  type: 'text/html' | 'text/css' | 'text/javascript' | 'image/svg+xml',
   status = 200,
-): Handler {
+) {
   const location = new URL(file, clientRoot)
 
-  return (_request, response) => {
+  return ((_request, response) => {
     readFile(location, (error, content) => {
       if (error) {
+        if (error.code === 'ENOENT') {
+          response.writeHead(404, { 'Cache-Control': 'no-store' }).end()
+          return
+        }
         response.writeHead(500, { 'Cache-Control': 'no-store' }).end('Unable to load resource')
         return
       }
@@ -37,5 +41,5 @@ export function serveFile(
       })
       response.end(content)
     })
-  }
+  }) satisfies Handler
 }

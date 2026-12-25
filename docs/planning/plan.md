@@ -21,7 +21,7 @@ See the [backend diagrams and model specification](../architecture/backend-archi
 
 Login and registration share one in-memory limiter per server. Each client gets five attempts in a fixed 60-second window starting with its first attempt. Further requests return HTTP 429 with `{"error":{"code":"RATE_LIMITED"}}` and a `Retry-After` header in whole seconds rounded up. Rejected attempts leave the deadline unchanged. Restarting the process clears all counters.
 
-When mounting the real handlers, check the limit after write validation and before password work. Verify how Render identifies the client through its proxy before choosing the client key. A shared proxy address could group unrelated users, and arbitrary forwarded headers can be forged.
+Registration checks the limit after write validation and before password work. Direct connections use the socket address. Only on Render, use the last valid IP at the end of [the forwarded chain](https://render.com/articles/how-render-handles-ddos-attacks) and fall back to the socket if that entry is invalid. Verify the proxy appends the client IP in the hosted environment. An additional proxy hop could group users under one address.
 
 ## Proposed contracts
 

@@ -3,8 +3,10 @@ import { createServer, type ServerResponse } from 'node:http'
 
 import { connectDatabase } from './database/connection.js'
 import { createRouter } from './core/router.js'
+import { createUsersRepository } from './modules/auth/users.repository.js'
 import { loadConfig } from './config/env.js'
 import { readWriteBody } from './middleware/body.js'
+import { registerAuthRoutes } from './modules/auth/auth.routes.js'
 import { RateLimitError, RequestError } from './core/errors.js'
 
 import { missingPage, registerPageRoutes } from './modules/pages/pages.routes.js'
@@ -17,7 +19,7 @@ function sendJson(response: ServerResponse, status: number, body: object) {
   response.end(JSON.stringify(body))
 }
 
-function sendWriteError(response: ServerResponse, error: unknown) {
+function sendRequestError(response: ServerResponse, error: unknown) {
   if (response.headersSent) {
     response.destroy()
     return
@@ -43,14 +45,12 @@ export function createAppServer(appOrigin = loadConfig({}).appOrigin, router = c
     const url = request.url ?? ''
     const route = router.match(request.method ?? '', url)
     if ('handler' in route) {
-      if (request.method === 'GET') {
-        route.handler(request, response)
-        return
-      }
-      readWriteBody(request, appOrigin)
-        .then(route.handler.bind(undefined, request, response))
+      const body =
+        request.method === 'GET' ? Promise.resolve(undefined) : readWriteBody(request, appOrigin)
+      body
+        .then((value) => route.handler(request, response, value))
         .catch((error: unknown) => {
-          sendWriteError(response, error)
+          sendRequestError(response, error)
         })
       return
     }
@@ -69,7 +69,13 @@ export function createAppServer(appOrigin = loadConfig({}).appOrigin, router = c
 if (import.meta.main) {
   const { host, port, databaseUrl, appOrigin } = loadConfig(process.env)
   const pool = databaseUrl === undefined ? undefined : await connectDatabase(databaseUrl)
-  const server = createAppServer(appOrigin)
+  const router = createRouter()
+  registerAuthRoutes(
+    router,
+    pool && createUsersRepository(pool),
+    Boolean(process.env.RENDER_EXTERNAL_URL),
+  )
+  const server = createAppServer(appOrigin, router)
   server.once('close', () => {
     pool?.end().catch(() => {
       console.error('Unable to close the PostgreSQL pool.')
