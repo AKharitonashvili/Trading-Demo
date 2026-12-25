@@ -1,7 +1,7 @@
 import { api } from './api.js'
 
-const minPasswordLength = 15
-const maxPasswordLength = 128
+const minPasswordLength = 9
+const maxPasswordLength = 15
 
 function setupRegistration(form: HTMLFormElement) {
   const fields = form.querySelector('fieldset')
@@ -43,8 +43,12 @@ function setupRegistration(form: HTMLFormElement) {
       return
     }
     const length = Array.from(password.value).length
-    if (length < minPasswordLength || length > maxPasswordLength || !password.value.trim()) {
-      showError('Use 15–128 characters with at least one non-space character.', password)
+    if (
+      length < minPasswordLength ||
+      length > maxPasswordLength ||
+      /[\s\p{Surrogate}]/u.test(password.value)
+    ) {
+      showError('Use 9–15 characters without spaces.', password)
       return
     }
     fields.disabled = true

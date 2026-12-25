@@ -221,7 +221,7 @@ Define email normalization and password rules with asynchronous node:crypto scry
 
 - [x] Invalid email and out-of-policy passwords are rejected consistently.
 - [x] Equal passwords yield distinct salted hashes and only the right password verifies.
-- [x] **Verified locally** Tested 14, 15, 128 and 129 code points, distinct salts, exact password matching and malformed stored records.
+- [x] **Verified locally** Tested 8, 9, 15 and 16 code points, whitespace rejection, distinct salts, exact password matching, rejection of out-of-policy passwords and malformed stored records.
 
 ### Task 17 · BE · Register an account
 

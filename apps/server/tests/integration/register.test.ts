@@ -16,7 +16,7 @@ import { verifyPassword } from '../../src/modules/auth/password.service.js'
 
 const origin = 'https://demo.example'
 const email = 'alex@example.com'
-const password = 'a longer test passphrase'
+const password = 'TestAccount42'
 
 async function startRegistration(users?: UsersRepository, behindRender = false) {
   const router = createRouter()

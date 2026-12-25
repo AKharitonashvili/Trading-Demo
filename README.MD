@@ -56,9 +56,9 @@ Registered POST and PATCH routes require UTF-8 JSON with `Content-Type: applicat
 
 ### Account registration
 
-Set the development `DATABASE_URL`, run `npm run build`, then `npm run migrate` and `npm start`. Send `POST /api/auth/register` with the matching origin and a JSON object containing `email` and `password`. Use a 15–128 character passphrase with at least one non-space character.
+Set the development `DATABASE_URL`, run `npm run build`, then `npm run migrate` and `npm start`. Send `POST /api/auth/register` with the matching origin and a JSON object containing `email` and `password`. Use a password of 9–15 characters without whitespace.
 
-Open [Create account](http://127.0.0.1:3000/register) on the full server. Submit a new test address and passphrase. Expect an account confirmation on the login page. Retry with the same address to see the conflict message. The standalone preview serves the form without an API.
+Open [Create account](http://127.0.0.1:3000/register) on the full server. Submit a new test address and password. Expect an account confirmation on the login page. Retry with the same address to see the conflict message. The standalone preview serves the form without an API.
 
 Success returns an empty 201 without a session. Invalid credentials return 400 (`INVALID_INPUT`), duplicate addresses return 409 (`EMAIL_IN_USE`) and a missing database configuration returns 503 (`SERVICE_UNAVAILABLE`). Five attempts per client are allowed in 60 seconds. Further attempts return 429 (`RATE_LIMITED`) with `Retry-After`.
 
