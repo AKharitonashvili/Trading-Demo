@@ -1,7 +1,7 @@
 const maxEmailLength = 254
 const maxLocalLength = 64
-const minPasswordLength = 15
-const maxPasswordLength = 128
+const minPasswordLength = 9
+const maxPasswordLength = 15
 const localPart = /^[a-z0-9!#$%&'*+/=?^_`{|}~.-]+$/
 const domainLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/
 
@@ -34,8 +34,7 @@ export function validPassword(password: string) {
   return (
     length >= minPasswordLength &&
     length <= maxPasswordLength &&
-    /\S/u.test(password) &&
-    !/\p{Surrogate}/u.test(password)
+    !/[\s\p{Surrogate}]/u.test(password)
   )
 }
 

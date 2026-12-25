@@ -140,7 +140,7 @@ Map private database fields to explicit public response fields. The following ex
 
 Registration and login are separate operations. `POST /api/auth/register` validates credentials, derives a salted scrypt hash and inserts a user. Return 201 without a session, 400 for invalid fields or 409 for an existing email.
 
-The [credential validator](../../apps/server/src/modules/auth/account.validation.ts) trims and lowercases email addresses. V1 accepts an unquoted ASCII local part up to 64 characters and a dotted domain with labels up to 63 characters, with 254 characters total. Passwords must contain 15–128 Unicode code points and at least one non-whitespace character. Preserve spaces and case. Reject unpaired surrogates. The minimum follows [NIST guidance for single-factor passwords](https://pages.nist.gov/800-63-4/sp800-63b.html#passwordver).
+The [credential validator](../../apps/server/src/modules/auth/account.validation.ts) trims and lowercases email addresses. V1 accepts an unquoted ASCII local part up to 64 characters and a dotted domain with labels up to 63 characters, with 254 characters total. Registration and password verification both require 9–15 Unicode code points, preserve case and reject whitespace anywhere and unpaired surrogates.
 
 The [password service](../../apps/server/src/modules/auth/password.service.ts) uses asynchronous Node.js scrypt with the [OWASP 32 MiB profile](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#scrypt). Store `scrypt$32768$8$3$<salt>$<key>` with a fresh 16-byte salt and 32-byte derived key in hex. Verification accepts only this profile and compares keys with `timingSafeEqual`. Support existing records before changing the profile or tightening password rules.
 
