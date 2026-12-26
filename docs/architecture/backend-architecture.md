@@ -14,7 +14,7 @@ Arrows show who calls whom. The browser has one origin. Only the backend connect
 flowchart TB
     B[Browser]
     subgraph App["Render · one Node.js process"]
-        H["server.ts · node:http"]
+        H["app.ts · node:http"]
         R["core/http/http.router.ts · method and path"]
         W["WebSocket upgrade guard"]
         G["HTTP middleware"]
@@ -47,17 +47,40 @@ flowchart TB
 
 ### Module ownership
 
-The server starts in `apps/server/src/server.ts`, reads configuration from `config/environment.config.ts` and registers page, asset and health handlers on a new router per server. `core/http/http.router.ts` looks up the path without its query string, then checks the method. Duplicate registrations fail at setup.
+### Backend ownership
+
+[server.ts](../../apps/server/src/server.ts) loads configuration, opens the optional PostgreSQL pool, starts listening and closes resources on shutdown. [app.ts](../../apps/server/src/app.ts) is the composition root, the place that connects repositories, services and routes. Passing dependencies in makes it possible to test an app without starting the production process. New dependencies must also be wired here.
+
+```text
+apps/server/src/
+  server.ts
+  app.ts
+  config/
+  core/http/
+  infrastructure/
+    database/postgres/{migrations,models}/
+    logging/
+  middleware/models/
+  modules/
+    auth/{controllers,models,repositories,services,validators}/
+    pages/{handlers,models}/
+  shared/models/
+```
+
+Name files by responsibility and role, such as `body.middleware.ts`. Only the two entry files above omit a role. Put feature-specific types in that feature's `models/*.model.ts` and cross-feature server types in `shared/models/`. Tests live under `apps/server/tests/{unit,integration}/` with fixtures and setup helpers under tests. Future exchange adapters belong under `infrastructure/exchanges/` once implemented.
+
+The [router](../../apps/server/src/core/http/http.router.ts) looks up the path without its query string, then checks the method. Duplicate registrations fail at setup.
 
 `modules/pages/pages.routes.ts` maps each public route to a fixed file. `modules/pages/handlers/static-file.handler.ts` resolves the file relative to the compiled server module and reads it asynchronously. Request paths never supply filesystem paths. HTML restricts scripts to the same origin. Unknown GET paths outside `/api` return the 404 document, while API errors remain JSON.
 
 After a successful route match, GET handlers run directly. For POST and PATCH, [write middleware](../../apps/server/src/middleware/body.middleware.ts) checks the configured origin before reading any data. It validates the media type, counts bytes while streaming and parses UTF-8 JSON. Handlers receive the result as an `unknown` third argument and must validate their own fields. The server maps failures to [stable error codes](../../apps/server/src/core/http/http.errors.ts).
 
-Group files that change together. For example, a login request goes from `modules/auth/auth.routes.ts` to `login.controller.ts`. The controller validates input with `account.validator.ts`, then uses the password and session services. Only repositories issue SQL. Other features should use the authenticated user supplied by middleware and keep session storage private to auth.
+For a login request, [auth routes](../../apps/server/src/modules/auth/auth.routes.ts) check the attempt limit and call the [login controller](../../apps/server/src/modules/auth/controllers/login.controller.ts). The controller validates credentials, loads the account through the users repository and checks the password. The session service asks the sessions repository to store the digest. The route sets the cookie and sends the public user. Controllers stay independent of pg, services do not import controllers and feature SQL stays in repositories. The extra layer keeps storage details out of HTTP code.
 
 | Proposed path | Responsibility | Boundary |
 | --- | --- | --- |
-| `apps/server/src/server.ts`, `apps/server/src/config/` | Validate environment, create the pool, wire routes and upgrades, close resources on shutdown | Keep request-specific state out of configuration |
+| `apps/server/src/server.ts`, `apps/server/src/config/` | Validate environment, create the pool and manage process lifecycle | Keep request-specific state out of configuration |
+| `apps/server/src/infrastructure/logging/` | Write request log entries | Middleware observes HTTP events and excludes secrets |
 | `apps/server/src/core/` | Match HTTP methods and paths, handle errors and dispatch WebSocket upgrades | Unknown path → 404. Unsupported method → 405 |
 | `apps/server/src/middleware/` | Check origins, request size, JSON type, rate limits and session cookies | Resolve the current user before protected handlers run |
 | `apps/client/src/pages/`, `apps/client/src/styles/`, `apps/client/dist/js/`, `apps/client/public/` | Serve complete HTML by route and public assets by allowlist | Never expose the pages directory as static files |
