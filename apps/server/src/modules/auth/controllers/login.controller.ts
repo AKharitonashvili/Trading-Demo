@@ -1,7 +1,7 @@
-import type { AuthOptions } from './models/auth.model.js'
-import { RequestError } from '../../core/errors.js'
-import { validateCredentials } from './account.validation.js'
-import { verifyPassword } from './password.service.js'
+import type { AuthOptions } from '../models/auth.model.js'
+import { RequestError } from '../../../core/errors.js'
+import { validateCredentials } from '../validators/account.validator.js'
+import { verifyPassword } from '../services/password.service.js'
 
 export async function loginAccount({ users, sessions }: AuthOptions, body: unknown) {
   const credentials = validateCredentials(body)

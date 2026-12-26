@@ -53,7 +53,7 @@ The server starts in `apps/server/src/server.ts`, reads configuration from `conf
 
 After a successful route match, GET handlers run directly. For POST and PATCH, [write middleware](../../apps/server/src/middleware/body.ts) checks the configured origin before reading any data. It validates the media type, counts bytes while streaming and parses UTF-8 JSON. Handlers receive the result as an `unknown` third argument and must validate their own fields. The server maps failures to [stable error codes](../../apps/server/src/core/errors.ts).
 
-Group files that change together. For example, a login request goes from `modules/auth/auth.routes.ts` to `login.controller.ts`. The controller validates input with `account.validation.ts`, then uses the password and session services. Only repositories issue SQL. Other features should use the authenticated user supplied by middleware and keep session storage private to auth.
+Group files that change together. For example, a login request goes from `modules/auth/auth.routes.ts` to `login.controller.ts`. The controller validates input with `account.validator.ts`, then uses the password and session services. Only repositories issue SQL. Other features should use the authenticated user supplied by middleware and keep session storage private to auth.
 
 | Proposed path | Responsibility | Boundary |
 | --- | --- | --- |
@@ -103,7 +103,7 @@ All columns are required. Both foreign keys reference `users.id` with `ON DELETE
 | `002_sessions.sql` | Require `expires_at > created_at`. Index `user_id` and `expires_at` for account lookup and cleanup | Expired rows fail authorization even before cleanup runs |
 | `003_preferences.sql` | Check theme against `light, dark, system` and language against `en, ka, ru`. Default to `system` and `en` | Reject unsupported values and a second row for the same account |
 
-The [users repository](../../apps/server/src/modules/auth/users.repository.ts) trims and lowercases email addresses. Its `create` method accepts an already encoded password hash. PostgreSQL resolves concurrent inserts through the unique email constraint. The successful call returns a `PublicUser` and a duplicate returns `null`. Both `create` and `findById` select only the ID and email. Only `findCredentialsByEmail` reads the hash, keeping it separate from the public user object.
+The [users repository](../../apps/server/src/modules/auth/repositories/users.repository.ts) trims and lowercases email addresses. Its `create` method accepts an already encoded password hash. PostgreSQL resolves concurrent inserts through the unique email constraint. The successful call returns a `PublicUser` and a duplicate returns `null`. Both `create` and `findById` select only the ID and email. Only `findCredentialsByEmail` reads the hash, keeping it separate from the public user object.
 
 The [migration runner](../../apps/server/src/database/migrate.ts) uses one pooled connection and a transaction-scoped advisory lock. After taking the lock it reads the `public` schema comment. An absent or default comment means version zero. A marker such as `trading-demo:2` means files 001 and 002 have been applied. Unrecognized comments and versions ahead of the available files stop the run. Pending SQL and the updated comment commit together. No migration table is needed.
 
@@ -140,9 +140,9 @@ Map private database fields to explicit public response fields. The following ex
 
 Registration and login are separate operations. `POST /api/auth/register` validates credentials, derives a salted scrypt hash and inserts a user. Return 201 without a session, 400 for invalid fields or 409 for an existing email.
 
-The [credential validator](../../apps/server/src/modules/auth/account.validation.ts) trims and lowercases email addresses. V1 accepts an unquoted ASCII local part up to 64 characters and a dotted domain with labels up to 63 characters, with 254 characters total. Registration and password verification both require 9–15 Unicode code points, preserve case and reject whitespace anywhere and unpaired surrogates.
+The [credential validator](../../apps/server/src/modules/auth/validators/account.validator.ts) trims and lowercases email addresses. V1 accepts an unquoted ASCII local part up to 64 characters and a dotted domain with labels up to 63 characters, with 254 characters total. Registration and password verification both require 9–15 Unicode code points, preserve case and reject whitespace anywhere and unpaired surrogates.
 
-The [password service](../../apps/server/src/modules/auth/password.service.ts) uses asynchronous Node.js scrypt with the [OWASP 32 MiB profile](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#scrypt). Store `scrypt$32768$8$3$<salt>$<key>` with a fresh 16-byte salt and 32-byte derived key in hex. Verification accepts only this profile and compares keys with `timingSafeEqual`. Support existing records before changing the profile or tightening password rules.
+The [password service](../../apps/server/src/modules/auth/services/password.service.ts) uses asynchronous Node.js scrypt with the [OWASP 32 MiB profile](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#scrypt). Store `scrypt$32768$8$3$<salt>$<key>` with a fresh 16-byte salt and 32-byte derived key in hex. Verification accepts only this profile and compares keys with `timingSafeEqual`. Support existing records before changing the profile or tightening password rules.
 
 ```mermaid
 sequenceDiagram
@@ -174,7 +174,7 @@ sequenceDiagram
     end
 ```
 
-The [session service](../../apps/server/src/modules/auth/session.service.ts) issues 32 random bytes as a hexadecimal token. The [repository](../../apps/server/src/modules/auth/sessions.repository.ts) stores only its SHA-256 digest, user ID and timestamps. The initial idle deadline is one hour from creation. Every session ends at most 24 hours after creation. Revocation deletes only the session identified by the resolved digest.
+The [session service](../../apps/server/src/modules/auth/services/session.service.ts) issues 32 random bytes as a hexadecimal token. The [repository](../../apps/server/src/modules/auth/repositories/sessions.repository.ts) stores only its SHA-256 digest, user ID and timestamps. The initial idle deadline is one hour from creation. Every session ends at most 24 hours after creation. Revocation deletes only the session identified by the resolved digest.
 
 Use `resolve(token)` for passive checks, automatic reconnects and background traffic. Streaming prices never refresh the session. Server handlers may use `resolve(token, 'user')` for deliberate user actions. The server chooses the activity type. PostgreSQL updates a live session only when at least five minutes have elapsed since the previous refresh and caps the new deadline at creation plus 24 hours. Concurrent requests share the stored deadline. An action at 12:04 following a 12:00 login leaves expiry at 13:00. An action at 12:05 moves it to 13:05.
 

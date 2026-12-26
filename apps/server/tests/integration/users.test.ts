@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
 
 import { createTestSchema } from '../helpers/db.js'
-import { createUsersRepository } from '../../src/modules/auth/users.repository.js'
+import { createUsersRepository } from '../../src/modules/auth/repositories/users.repository.js'
 import { migrate } from '../../src/database/migrate.js'
 
 await test('user storage in a fresh schema', async (context) => {

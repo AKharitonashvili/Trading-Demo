@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto'
 
-import type { SessionsRepository } from './models/repositories.model.js'
-import type { IssuedSession, SessionActivity } from './models/session.model.js'
+import type { SessionsRepository } from '../models/repositories.model.js'
+import type { IssuedSession, SessionActivity } from '../models/session.model.js'
 
 const tokenBytes = 32
 const minuteMs = 60_000

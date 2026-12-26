@@ -1,6 +1,6 @@
 import { escapeIdentifier, type Pool } from 'pg'
 
-import type { SessionContext, SessionRefresh, SessionRow } from './models/session.model.js'
+import type { SessionContext, SessionRefresh, SessionRow } from '../models/session.model.js'
 
 const absoluteDeadline = "created_at + INTERVAL '24 hours'"
 
