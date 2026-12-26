@@ -195,6 +195,7 @@ Use Mentor mode by default for learning and open-ended questions. Follow an expl
 ## Git
 
 - Follow Conventional Commits.
+- When creating a GitHub pull request, add the pull request author as an assignee, preserve any existing assignees and verify the assignment.
 - Keep changes focused on the current task.
 - Never overwrite unrelated user changes.
 - Never force push without explicit approval.
