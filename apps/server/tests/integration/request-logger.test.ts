@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { test } from 'node:test'
 
-import { createAppServer } from '../../src/server.js'
+import { createAppServer } from '../../src/app.js'
 import { createRouter } from '../../src/core/http/http.router.js'
 
 await test('HTTP logs identify each response once and exclude private request data', async (context) => {
