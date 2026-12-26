@@ -1,4 +1,4 @@
-import type { createSessionService } from '../session.service.js'
+import type { createSessionService } from '../services/session.service.js'
 import type { UsersRepository } from './repositories.model.js'
 
 export type SessionService = ReturnType<typeof createSessionService>

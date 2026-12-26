@@ -153,7 +153,7 @@ Use ordered SQL files with transactional execution and PostgreSQL schema version
 
 Create users with unique normalized email and a salted password hash field.
 
-**Depends on** 11 · **Scope** M · `apps/server/src/database/migrations/001_users.sql`, `apps/server/src/modules/auth/users.repository.ts`, `apps/server/tests/integration/users.test.ts`
+**Depends on** 11 · **Scope** M · `apps/server/src/database/migrations/001_users.sql`, `apps/server/src/modules/auth/repositories/users.repository.ts`, `apps/server/tests/integration/users.test.ts`
 
 - [x] Concurrent inserts for one normalized email produce one user.
 - [x] Parameterized repository methods keep password data out of public records.
@@ -217,7 +217,7 @@ Bound repeated login and registration requests per client.
 
 Define email normalization and password rules with asynchronous node:crypto scrypt.
 
-**Depends on** 12 · **Scope** M · `apps/server/src/modules/auth/account.validation.ts`, `apps/server/src/modules/auth/password.service.ts`, `apps/server/tests/unit/password.test.ts`
+**Depends on** 12 · **Scope** M · `apps/server/src/modules/auth/validators/account.validator.ts`, `apps/server/src/modules/auth/services/password.service.ts`, `apps/server/tests/unit/password.test.ts`
 
 - [x] Invalid email and out-of-policy passwords are rejected consistently.
 - [x] Equal passwords yield distinct salted hashes and only the right password verifies.
@@ -227,7 +227,7 @@ Define email normalization and password rules with asynchronous node:crypto scry
 
 Mount /register and POST /api/auth/register with the shared write protections.
 
-**Depends on** 9, 12, 15, 16 · **Scope** M · `apps/server/src/modules/pages/pages.routes.ts`, `apps/server/src/modules/auth/auth.routes.ts`, `apps/server/src/modules/auth/register.controller.ts`, `apps/server/tests/integration/register.test.ts`
+**Depends on** 9, 12, 15, 16 · **Scope** M · `apps/server/src/modules/pages/pages.routes.ts`, `apps/server/src/modules/auth/auth.routes.ts`, `apps/server/src/modules/auth/controllers/register.controller.ts`, `apps/server/tests/integration/register.test.ts`
 
 - [x] Valid input creates one account, returns 201 and starts no session.
 - [x] Invalid input returns 400 and duplicate email returns 409 without leaking hashes.
@@ -260,7 +260,7 @@ Present labeled email and password inputs and the agreed validation rules.
 
 Store token digests with user IDs and expiry in sessions.
 
-**Depends on** 12 · **Scope** M · `apps/server/src/database/migrations/002_sessions.sql`, `apps/server/src/modules/auth/sessions.repository.ts`, `apps/server/src/modules/auth/session.service.ts`, `apps/server/tests/integration/sessions.test.ts`
+**Depends on** 12 · **Scope** M · `apps/server/src/database/migrations/002_sessions.sql`, `apps/server/src/modules/auth/repositories/sessions.repository.ts`, `apps/server/src/modules/auth/services/session.service.ts`, `apps/server/tests/integration/sessions.test.ts`
 
 - [x] Random tokens identify only their own account and raw tokens stay out of PostgreSQL.
 - [x] Expired or revoked records fail lookup.
@@ -275,7 +275,7 @@ Store token digests with user IDs and expiry in sessions.
 
 Implement POST /api/auth/login and protected GET /api/auth/me.
 
-**Depends on** 15, 16, 17, 19 · **Scope** M · `apps/server/src/modules/auth/auth.routes.ts`, `apps/server/src/modules/auth/login.controller.ts`, `apps/server/src/middleware/session.ts`, `apps/server/tests/integration/login.test.ts`
+**Depends on** 15, 16, 17, 19 · **Scope** M · `apps/server/src/modules/auth/auth.routes.ts`, `apps/server/src/modules/auth/controllers/login.controller.ts`, `apps/server/src/middleware/session.ts`, `apps/server/tests/integration/login.test.ts`
 
 - [x] Valid login sets an HttpOnly SameSite cookie with Secure in production. Reload preserves identity.
 - [x] Bad credentials return a generic 401. Missing or expired sessions fail /me.
@@ -470,7 +470,7 @@ Render the selected history with Lightweight Charts and retain an accessible pri
 
 Protect /ws/market independently of HTTP routes.
 
-**Depends on** 21, 23, 25 · **Scope** M · `apps/server/src/server.ts`, `apps/server/src/core/upgrade.ts`, `apps/server/src/modules/auth/session.service.ts`, `apps/server/tests/integration/upgrade.test.ts`
+**Depends on** 21, 23, 25 · **Scope** M · `apps/server/src/server.ts`, `apps/server/src/core/upgrade.ts`, `apps/server/src/modules/auth/services/session.service.ts`, `apps/server/tests/integration/upgrade.test.ts`
 
 - [ ] Only a matching origin and valid session allow an upgrade.
 - [ ] Expiry and logout close associated connections.

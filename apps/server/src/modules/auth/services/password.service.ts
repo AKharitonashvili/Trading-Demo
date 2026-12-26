@@ -1,6 +1,6 @@
 import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 
-import { validPassword } from './account.validation.js'
+import { validPassword } from '../validators/account.validator.js'
 
 const options = { N: 32_768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 }
 const saltBytes = 16

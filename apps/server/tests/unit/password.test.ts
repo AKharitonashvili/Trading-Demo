@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { hashPassword, verifyPassword } from '../../src/modules/auth/password.service.js'
+import { hashPassword, verifyPassword } from '../../src/modules/auth/services/password.service.js'
 
-import { validateCredentials } from '../../src/modules/auth/account.validation.js'
+import { validateCredentials } from '../../src/modules/auth/validators/account.validator.js'
 
 const email = 'demo@example.com'
 const password = 'TestAccount42'

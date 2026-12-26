@@ -2,10 +2,10 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { test } from 'node:test'
 
-import { createSessionService } from '../../src/modules/auth/session.service.js'
-import { createSessionsRepository } from '../../src/modules/auth/sessions.repository.js'
+import { createSessionService } from '../../src/modules/auth/services/session.service.js'
+import { createSessionsRepository } from '../../src/modules/auth/repositories/sessions.repository.js'
 import { createTestSchema } from '../helpers/db.js'
-import { createUsersRepository } from '../../src/modules/auth/users.repository.js'
+import { createUsersRepository } from '../../src/modules/auth/repositories/users.repository.js'
 import { migrate } from '../../src/database/migrate.js'
 import type { StoredDigestRow } from './models/database-fixtures.model.js'
 

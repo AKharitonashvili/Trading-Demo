@@ -1,4 +1,4 @@
-import type { AccountCredentials } from './models/user.model.js'
+import type { AccountCredentials } from '../models/user.model.js'
 
 const maxEmailLength = 254
 const maxLocalLength = 64

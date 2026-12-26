@@ -1,7 +1,7 @@
-import { hashPassword } from './password.service.js'
-import { RequestError } from '../../core/errors.js'
-import type { UsersRepository } from './models/repositories.model.js'
-import { validateCredentials } from './account.validation.js'
+import { hashPassword } from '../services/password.service.js'
+import { RequestError } from '../../../core/errors.js'
+import type { UsersRepository } from '../models/repositories.model.js'
+import { validateCredentials } from '../validators/account.validator.js'
 
 export async function registerAccount(users: UsersRepository | undefined, body: unknown) {
   const credentials = validateCredentials(body)
