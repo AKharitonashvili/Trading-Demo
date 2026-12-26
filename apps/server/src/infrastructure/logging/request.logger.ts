@@ -1,4 +1,4 @@
-import type { RequestLog } from '../shared/models/request-log.model.js'
+import type { RequestLog } from '../../shared/models/request-log.model.js'
 
 function requestLevel({ status, outcome }: RequestLog) {
   if (status !== null && status >= 500) {

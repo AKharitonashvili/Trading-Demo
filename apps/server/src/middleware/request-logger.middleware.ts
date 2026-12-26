@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { ServerResponse } from 'node:http'
 
-import { logRequest } from '../core/logger.js'
+import { logRequest } from '../infrastructure/logging/request.logger.js'
 
 export function observeRequest(response: ServerResponse, path: string | null) {
   const started = performance.now()
