@@ -287,13 +287,13 @@ Resolve / by session and protect /market plus all private API handlers.
 
 **Depends on** 9, 20 · **Scope** M · `apps/server/src/modules/pages/pages.routes.ts`, `apps/server/src/middleware/authorize.middleware.ts`, `apps/server/src/core/http/http.router.ts`, `apps/server/tests/integration/guards.test.ts`
 
-- [ ] Guests reach /login and signed-in users leave guest pages for /market.
-- [ ] Private APIs return 401 without redirects. Private HTML is never cached or served statically.
-- [ ] **Verify** Test each route with valid and expired cookies. Use a minimal inline server response until the market view lands.
+- [x] Guests reach /login and signed-in users leave guest pages for /market.
+- [x] Private APIs return 401 without redirects. Private HTML uses no-store and has no static route.
+- [x] **Verified locally** Tested each route with active, missing, malformed, duplicate, expired and revoked cookies. The server returns a temporary market heading.
 
 **Checkpoint after task 21**
 
-- [ ] Log in with a new account and reload /market. Check guest redirects and API responses in a separate browser context.
+- [x] **Verified locally** Chrome retained access on reload after API login. A separate guest context reached /login and received 401 from /api/auth/me.
 - [ ] Complete the checkpoint checks above and review results.
 
 ## Session controls

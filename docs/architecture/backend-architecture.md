@@ -203,6 +203,8 @@ Use `resolve(token)` for passive checks, automatic reconnects and background tra
 
 Login sends the token in a browser session cookie named `session` with Path=/, HttpOnly and SameSite=Lax. Render, production mode and HTTPS origins enable Secure. PostgreSQL determines expiry, so the cookie has no fixed deadline. The [session middleware](../../apps/server/src/middleware/session.middleware.ts) requires exactly one session cookie. GET /api/auth/me checks it passively and loads the public user by the session's user ID. Keep tokens out of JSON, logs and localStorage. Protected HTML uses `Cache-Control: no-store`. Validate the configured origin for writes and upgrades.
 
+The [page guard](../../apps/server/src/middleware/authorize.middleware.ts) wraps each session-dependent route with a choice between two handlers. It checks the cookie passively and only calls the selected handler. The [page routes](../../apps/server/src/modules/pages/pages.routes.ts) supply fixed redirect destinations. The temporary market heading is generated only for an active session and carries `no-store` and `noindex`. The API uses `requireSession` independently so a missing session produces JSON instead of an HTML redirect.
+
 | Access attempt | Missing or expired session | Valid session |
 | --- | --- | --- |
 | `GET /` | Redirect to login | Redirect to market |

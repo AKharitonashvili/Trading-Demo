@@ -9,7 +9,7 @@ export function sessionCookie(token: string, secure: boolean) {
   return prefix + token + '; Path=/; HttpOnly; SameSite=Lax' + (secure ? '; Secure' : '')
 }
 
-export async function requireSession(
+export async function resolveSession(
   request: IncomingMessage,
   sessions: SessionService | undefined,
 ) {
@@ -18,12 +18,19 @@ export async function requireSession(
     .map((part) => part.trim())
     .filter((part) => part.startsWith(prefix))
   if (cookies?.length !== 1 || !cookies[0]) {
-    throw new RequestError('UNAUTHORIZED')
+    return null
   }
   if (!sessions) {
     throw new RequestError('SERVICE_UNAVAILABLE')
   }
-  const session = await sessions.resolve(cookies[0].slice(prefix.length))
+  return sessions.resolve(cookies[0].slice(prefix.length))
+}
+
+export async function requireSession(
+  request: IncomingMessage,
+  sessions: SessionService | undefined,
+) {
+  const session = await resolveSession(request, sessions)
   if (!session) {
     throw new RequestError('UNAUTHORIZED')
   }
