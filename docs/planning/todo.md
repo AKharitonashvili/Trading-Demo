@@ -133,7 +133,7 @@ Map /login and error views explicitly and restrict static requests to approved a
 
 Create a shared pg pool with separate test configuration.
 
-**Depends on** 6 · **Scope** M · `apps/server/src/database/connection.ts`, `apps/server/tests/integration/database.test.ts`, `apps/server/tests/helpers/db.ts`
+**Depends on** 6 · **Scope** M · `apps/server/src/infrastructure/database/postgres/postgres.connection.ts`, `apps/server/tests/integration/database.test.ts`, `apps/server/tests/helpers/db.ts`
 
 - [x] The app can query the configured database and close the pool.
 - [x] Tests refuse a missing test URL or the development URL.
@@ -143,7 +143,7 @@ Create a shared pg pool with separate test configuration.
 
 Use ordered SQL files with transactional execution and PostgreSQL schema version tracking.
 
-**Depends on** 10 · **Scope** S · `apps/server/src/database/migrate.ts`, `apps/server/tests/integration/migrate.test.ts`
+**Depends on** 10 · **Scope** S · `apps/server/src/infrastructure/database/postgres/migration.runner.ts`, `apps/server/tests/integration/migrate.test.ts`
 
 - [x] Repeated runs skip applied changes without adding a fourth application table.
 - [x] A failed change rolls back without advancing the version.
@@ -153,7 +153,7 @@ Use ordered SQL files with transactional execution and PostgreSQL schema version
 
 Create users with unique normalized email and a salted password hash field.
 
-**Depends on** 11 · **Scope** M · `apps/server/src/database/migrations/001_users.sql`, `apps/server/src/modules/auth/repositories/users.repository.ts`, `apps/server/tests/integration/users.test.ts`
+**Depends on** 11 · **Scope** M · `apps/server/src/infrastructure/database/postgres/migrations/001_users.sql`, `apps/server/src/modules/auth/repositories/users.repository.ts`, `apps/server/tests/integration/users.test.ts`
 
 - [x] Concurrent inserts for one normalized email produce one user.
 - [x] Parameterized repository methods keep password data out of public records.
@@ -260,7 +260,7 @@ Present labeled email and password inputs and the agreed validation rules.
 
 Store token digests with user IDs and expiry in sessions.
 
-**Depends on** 12 · **Scope** M · `apps/server/src/database/migrations/002_sessions.sql`, `apps/server/src/modules/auth/repositories/sessions.repository.ts`, `apps/server/src/modules/auth/services/session.service.ts`, `apps/server/tests/integration/sessions.test.ts`
+**Depends on** 12 · **Scope** M · `apps/server/src/infrastructure/database/postgres/migrations/002_sessions.sql`, `apps/server/src/modules/auth/repositories/sessions.repository.ts`, `apps/server/src/modules/auth/services/session.service.ts`, `apps/server/tests/integration/sessions.test.ts`
 
 - [x] Random tokens identify only their own account and raw tokens stay out of PostgreSQL.
 - [x] Expired or revoked records fail lookup.
@@ -349,7 +349,7 @@ Replace the temporary response with the protected dashboard template.
 
 Create preferences keyed by user ID with database checks.
 
-**Depends on** 12, 19 · **Scope** M · `apps/server/src/database/migrations/003_preferences.sql`, `apps/server/src/modules/preferences/preferences.repository.ts`, `apps/server/tests/integration/preferences-db.test.ts`
+**Depends on** 12, 19 · **Scope** M · `apps/server/src/infrastructure/database/postgres/migrations/003_preferences.sql`, `apps/server/src/modules/preferences/preferences.repository.ts`, `apps/server/tests/integration/preferences-db.test.ts`
 
 - [ ] Only light, dark, system and en, ka, ru are accepted in their respective columns.
 - [ ] An account without a row reads system and en. Updates are scoped to its ID.

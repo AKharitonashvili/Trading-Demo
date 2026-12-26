@@ -9,7 +9,7 @@ import { createSessionsRepository } from '../../src/modules/auth/repositories/se
 import { createTestSchema } from '../helpers/db.js'
 import { createUsersRepository } from '../../src/modules/auth/repositories/users.repository.js'
 import { hashPassword } from '../../src/modules/auth/services/password.service.js'
-import { migrate } from '../../src/database/migrate.js'
+import { migrate } from '../../src/infrastructure/database/postgres/migration.runner.js'
 import { registerAuthRoutes } from '../../src/modules/auth/auth.routes.js'
 
 const email = 'alex@example.com'

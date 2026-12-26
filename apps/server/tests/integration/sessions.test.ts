@@ -6,7 +6,7 @@ import { createSessionService } from '../../src/modules/auth/services/session.se
 import { createSessionsRepository } from '../../src/modules/auth/repositories/sessions.repository.js'
 import { createTestSchema } from '../helpers/db.js'
 import { createUsersRepository } from '../../src/modules/auth/repositories/users.repository.js'
-import { migrate } from '../../src/database/migrate.js'
+import { migrate } from '../../src/infrastructure/database/postgres/migration.runner.js'
 import type { StoredDigestRow } from './models/database-fixtures.model.js'
 
 await test('persist independent sessions and enforce expiration and revocation', async (context) => {

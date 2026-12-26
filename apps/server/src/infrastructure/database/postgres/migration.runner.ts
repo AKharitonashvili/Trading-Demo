@@ -1,11 +1,14 @@
 import { escapeIdentifier, escapeLiteral, type Pool, type PoolClient } from 'pg'
 import { readdir, readFile } from 'node:fs/promises'
 
-import { createPool, databaseUrl } from './connection.js'
+import { createPool, databaseUrl } from './postgres.connection.js'
 
 import type { SchemaVersionRow } from './models/database.model.js'
 
-const migrations = new URL('../../../src/database/migrations/', import.meta.url)
+const migrations = new URL(
+  '../../../../../src/infrastructure/database/postgres/migrations/',
+  import.meta.url,
+)
 const versionPrefix = 'trading-demo:'
 
 export async function migrationFiles(directory: URL) {

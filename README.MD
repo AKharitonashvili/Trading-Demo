@@ -214,7 +214,7 @@ npm run build
 npm run migrate
 ~~~
 
-The command reads [numbered SQL files](apps/server/src/database/migrations/) in order. A fresh database gets `001_users.sql` and `002_sessions.sql`. An existing version 1 database applies only `002_sessions.sql` and keeps its accounts. Run the command again and expect `No pending migrations.`
+The command reads [numbered SQL files](apps/server/src/infrastructure/database/postgres/migrations/) in order. A fresh database gets `001_users.sql` and `002_sessions.sql`. An existing version 1 database applies only `002_sessions.sql` and keeps its accounts. Run the command again and expect `No pending migrations.`
 
 Each device has an independent session. The server expires it one hour after the last recorded activity or 24 hours after login, whichever comes first. It records activity at most once every five minutes, so the idle timeout can occur up to five minutes early relative to the last action. Passive checks never extend a session.
 

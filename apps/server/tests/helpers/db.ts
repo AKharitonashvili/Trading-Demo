@@ -2,7 +2,10 @@ import { escapeIdentifier } from 'pg'
 import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
 
-import { createPool, databaseUrl } from '../../src/database/connection.js'
+import {
+  createPool,
+  databaseUrl,
+} from '../../src/infrastructure/database/postgres/postgres.connection.js'
 
 export function createTestPool(env: NodeJS.ProcessEnv) {
   const test = databaseUrl(env.TEST_DATABASE_URL, 'TEST_DATABASE_URL')

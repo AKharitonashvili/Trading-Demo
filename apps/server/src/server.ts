@@ -1,7 +1,7 @@
 import type { HealthResponse } from '@trading-demo/shared'
 import { createServer, type ServerResponse } from 'node:http'
 
-import { connectDatabase } from './database/connection.js'
+import { connectDatabase } from './infrastructure/database/postgres/postgres.connection.js'
 import { createRouter } from './core/http/http.router.js'
 import { createSessionService } from './modules/auth/services/session.service.js'
 import { createSessionsRepository } from './modules/auth/repositories/sessions.repository.js'
