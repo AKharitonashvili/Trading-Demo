@@ -285,7 +285,7 @@ Implement POST /api/auth/login and protected GET /api/auth/me.
 
 Resolve / by session and protect /market plus all private API handlers.
 
-**Depends on** 9, 20 · **Scope** M · `apps/server/src/modules/pages/pages.routes.ts`, `apps/server/src/middleware/authorize.ts`, `apps/server/src/core/http/http.router.ts`, `apps/server/tests/integration/guards.test.ts`
+**Depends on** 9, 20 · **Scope** M · `apps/server/src/modules/pages/pages.routes.ts`, `apps/server/src/middleware/authorize.middleware.ts`, `apps/server/src/core/http/http.router.ts`, `apps/server/tests/integration/guards.test.ts`
 
 - [ ] Guests reach /login and signed-in users leave guest pages for /market.
 - [ ] Private APIs return 401 without redirects. Private HTML is never cached or served statically.
@@ -312,7 +312,7 @@ Submit credentials and link visitors to registration.
 
 Handle protected POST /api/auth/logout with origin checks.
 
-**Depends on** 20, 21 · **Scope** M · `apps/server/src/modules/auth/auth.routes.ts`, `apps/server/src/modules/auth/logout.controller.ts`, `apps/server/tests/integration/logout.test.ts`
+**Depends on** 20, 21 · **Scope** M · `apps/server/src/modules/auth/auth.routes.ts`, `apps/server/src/modules/auth/controllers/logout.controller.ts`, `apps/server/tests/integration/logout.test.ts`
 
 - [ ] Success revokes the current session, expires the cookie and returns 204.
 - [ ] Reusing the cookie fails while a separate session remains valid.
@@ -349,7 +349,7 @@ Replace the temporary response with the protected dashboard template.
 
 Create preferences keyed by user ID with database checks.
 
-**Depends on** 12, 19 · **Scope** M · `apps/server/src/infrastructure/database/postgres/migrations/003_preferences.sql`, `apps/server/src/modules/preferences/preferences.repository.ts`, `apps/server/tests/integration/preferences-db.test.ts`
+**Depends on** 12, 19 · **Scope** M · `apps/server/src/infrastructure/database/postgres/migrations/003_preferences.sql`, `apps/server/src/modules/preferences/repositories/preferences.repository.ts`, `apps/server/tests/integration/preferences-db.test.ts`
 
 - [ ] Only light, dark, system and en, ka, ru are accepted in their respective columns.
 - [ ] An account without a row reads system and en. Updates are scoped to its ID.
@@ -359,7 +359,7 @@ Create preferences keyed by user ID with database checks.
 
 Implement protected GET and PATCH /api/preferences.
 
-**Depends on** 13, 21, 26 · **Scope** M · `apps/server/src/modules/preferences/preferences.routes.ts`, `apps/server/src/modules/preferences/preferences.controller.ts`, `apps/server/tests/integration/preferences.test.ts`
+**Depends on** 13, 21, 26 · **Scope** M · `apps/server/src/modules/preferences/preferences.routes.ts`, `apps/server/src/modules/preferences/controllers/preferences.controller.ts`, `apps/server/tests/integration/preferences.test.ts`
 
 - [ ] Partial updates preserve the omitted setting and return the resulting pair.
 - [ ] Unknown fields and invalid values fail with 400. Guests receive 401.
@@ -413,7 +413,7 @@ Wire shared controls into each page and synchronize account choices via the API.
 
 Normalize provider symbols for GET /api/market/symbols.
 
-**Depends on** 2, 21 · **Scope** M · `apps/server/src/modules/market/exchange.adapter.ts`, `apps/server/src/modules/market/market.routes.ts`, `apps/server/tests/integration/symbols.test.ts`
+**Depends on** 2, 21 · **Scope** M · `apps/server/src/infrastructure/exchanges/exchange.adapter.ts`, `apps/server/src/modules/market/market.routes.ts`, `apps/server/tests/integration/symbols.test.ts`
 
 - [ ] Authenticated users receive supported IDs and display labels.
 - [ ] Guests receive 401 and upstream failure returns a controlled error.
@@ -423,7 +423,7 @@ Normalize provider symbols for GET /api/market/symbols.
 
 Serve GET /api/market/candles for an allowed symbol and interval.
 
-**Depends on** 31 · **Scope** M · `apps/server/src/modules/market/candles.service.ts`, `apps/server/src/modules/market/market.routes.ts`, `apps/server/tests/integration/candles.test.ts`
+**Depends on** 31 · **Scope** M · `apps/server/src/modules/market/services/candles.service.ts`, `apps/server/src/modules/market/market.routes.ts`, `apps/server/tests/integration/candles.test.ts`
 
 - [ ] Bars are sorted, unique and expressed in UTC seconds with numeric OHLC.
 - [ ] Invalid parameters return 400 before provider access and guests receive 401.
@@ -470,7 +470,7 @@ Render the selected history with Lightweight Charts and retain an accessible pri
 
 Protect /ws/market independently of HTTP routes.
 
-**Depends on** 21, 23, 25 · **Scope** M · `apps/server/src/server.ts`, `apps/server/src/core/upgrade.ts`, `apps/server/src/modules/auth/services/session.service.ts`, `apps/server/tests/integration/upgrade.test.ts`
+**Depends on** 21, 23, 25 · **Scope** M · `apps/server/src/server.ts`, `apps/server/src/core/http/websocket.upgrade.ts`, `apps/server/src/modules/auth/services/session.service.ts`, `apps/server/tests/integration/upgrade.test.ts`
 
 - [ ] Only a matching origin and valid session allow an upgrade.
 - [ ] Expiry and logout close associated connections.
@@ -487,7 +487,7 @@ Protect /ws/market independently of HTTP routes.
 
 Translate provider messages into scoped candle subscriptions.
 
-**Depends on** 31, 32, 36 · **Scope** M · `apps/server/src/modules/market/market.socket.ts`, `apps/server/src/modules/market/feed.service.ts`, `apps/server/src/core/upgrade.ts`, `apps/server/tests/integration/feed.test.ts`
+**Depends on** 31, 32, 36 · **Scope** M · `apps/server/src/modules/market/market.socket.ts`, `apps/server/src/modules/market/services/feed.service.ts`, `apps/server/src/core/http/websocket.upgrade.ts`, `apps/server/tests/integration/feed.test.ts`
 
 - [ ] Only supported pairs stream to their subscribers. Last unsubscribe releases resources.
 - [ ] Feed interruption signals stale data and retries with bounded backoff.

@@ -81,7 +81,7 @@ Run `npm run build` and `npm test --workspace apps/client` to check the client w
 | Workspace | Source | Generated output |
 | --- | --- | --- |
 | `apps/client/` | `src/pages/` for HTML, `src/styles/` for CSS, `src/main.ts` for browser code. Preview tools and tests live in `scripts/` and `tests/`. | `apps/client/dist/js/` for browser modules, `apps/client/dist/scripts/` and `apps/client/dist/tests/` for Node |
-| `apps/server/` | `src/server.ts` for HTTP, `src/core/http/http.router.ts` for route matching, `tests/unit/` and `tests/integration/` for server tests | `apps/server/dist/` |
+| `apps/server/` | [server.ts](apps/server/src/server.ts) starts the process. [app.ts](apps/server/src/app.ts) connects the router, middleware and features. See [backend ownership](docs/architecture/backend-architecture.md#backend-ownership). | `apps/server/dist/` |
 | `packages/contracts/` | [Public API types](packages/contracts/types/contracts.d.ts) imported with `import type` from `@trading-demo/shared` | Declarations only |
 
 ### Where types belong

@@ -155,7 +155,9 @@ Use Mentor mode by default for learning and open-ended questions. Follow an expl
 
 ## Backend
 
-- Group feature code under `apps/server/src/modules/<feature>/`. Keep reusable HTTP infrastructure in `core/`, request checks in `middleware/` and database setup in `database/`. Create folders when their first implementation lands.
+- Group code under `apps/server/src/modules/<feature>/`. Keep `<feature>.routes.ts` at the feature root. Create controllers, services, repositories, validators, handlers and models folders only when needed. Use the singular role as a suffix, for example `controllers/login.controller.ts`.
+- Use `<name>.<role>.ts` under server src except for `app.ts` (dependency assembly) and `server.ts` (process lifecycle). Group HTTP helpers in `core/http/`, request checks in `middleware/*.middleware.ts` and configuration in `config/*.config.ts`.
+- Put PostgreSQL setup and migrations in `infrastructure/database/postgres/`, logging in `infrastructure/logging/` and future exchange adapters under `infrastructure/exchanges/`. Feature repositories own SQL. Controllers must not import pg. Services must not import controllers. Avoid runtime import cycles. Keep server test fixtures in `apps/server/tests/`.
 - Keep route handlers focused and small.
 - Separate business logic from HTTP handling.
 - Validate request payloads.
