@@ -1,0 +1,31 @@
+import type { IncomingMessage } from 'node:http'
+
+import { RequestError } from '../core/errors.js'
+import type { SessionService } from '../modules/auth/models/auth.model.js'
+
+const prefix = 'session='
+
+export function sessionCookie(token: string, secure: boolean) {
+  return prefix + token + '; Path=/; HttpOnly; SameSite=Lax' + (secure ? '; Secure' : '')
+}
+
+export async function requireSession(
+  request: IncomingMessage,
+  sessions: SessionService | undefined,
+) {
+  const cookies = request.headers.cookie
+    ?.split(';')
+    .map((part) => part.trim())
+    .filter((part) => part.startsWith(prefix))
+  if (cookies?.length !== 1 || !cookies[0]) {
+    throw new RequestError('UNAUTHORIZED')
+  }
+  if (!sessions) {
+    throw new RequestError('SERVICE_UNAVAILABLE')
+  }
+  const session = await sessions.resolve(cookies[0].slice(prefix.length))
+  if (!session) {
+    throw new RequestError('UNAUTHORIZED')
+  }
+  return session
+}

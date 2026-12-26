@@ -3,22 +3,17 @@ import { createServer, type ServerResponse } from 'node:http'
 
 import { connectDatabase } from './database/connection.js'
 import { createRouter } from './core/router.js'
+import { createSessionService } from './modules/auth/session.service.js'
+import { createSessionsRepository } from './modules/auth/sessions.repository.js'
 import { createUsersRepository } from './modules/auth/users.repository.js'
 import { loadConfig } from './config/env.js'
 import { observeRequest } from './middleware/request-logger.js'
 import { readWriteBody } from './middleware/body.js'
 import { registerAuthRoutes } from './modules/auth/auth.routes.js'
+import { sendJson } from './core/response.js'
 import { RateLimitError, RequestError } from './core/errors.js'
 
 import { missingPage, registerPageRoutes } from './modules/pages/pages.routes.js'
-
-function sendJson(response: ServerResponse, status: number, body: object) {
-  response.writeHead(status, {
-    'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'no-store',
-  })
-  response.end(JSON.stringify(body))
-}
 
 function sendRequestError(response: ServerResponse, error: unknown) {
   if (response.headersSent) {
@@ -72,11 +67,14 @@ if (import.meta.main) {
   const { host, port, databaseUrl, appOrigin } = loadConfig(process.env)
   const pool = databaseUrl === undefined ? undefined : await connectDatabase(databaseUrl)
   const router = createRouter()
-  registerAuthRoutes(
-    router,
-    pool && createUsersRepository(pool),
-    Boolean(process.env.RENDER_EXTERNAL_URL),
-  )
+  const behindRender = Boolean(process.env.RENDER_EXTERNAL_URL)
+  registerAuthRoutes(router, {
+    users: pool && createUsersRepository(pool),
+    sessions: pool && createSessionService(createSessionsRepository(pool)),
+    behindRender,
+    secureCookie:
+      behindRender || process.env.NODE_ENV === 'production' || appOrigin.startsWith('https:'),
+  })
   const server = createAppServer(appOrigin, router)
   server.once('close', () => {
     pool?.end().catch(() => {

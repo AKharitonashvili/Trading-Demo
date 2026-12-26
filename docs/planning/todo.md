@@ -277,9 +277,9 @@ Implement POST /api/auth/login and protected GET /api/auth/me.
 
 **Depends on** 15, 16, 17, 19 · **Scope** M · `apps/server/src/modules/auth/auth.routes.ts`, `apps/server/src/modules/auth/login.controller.ts`, `apps/server/src/middleware/session.ts`, `apps/server/tests/integration/login.test.ts`
 
-- [ ] Valid login sets an HttpOnly SameSite cookie with Secure in production. Reload preserves identity.
-- [ ] Bad credentials return a generic 401. Missing or expired sessions fail /me.
-- [ ] **Verify** Replay a login cookie against /me and repeat after expiry.
+- [x] Valid login sets an HttpOnly SameSite cookie with Secure in production. Reload preserves identity.
+- [x] Bad credentials return a generic 401. Missing or expired sessions fail /me.
+- [x] **Verified locally** Chrome preserved identity across reload. PostgreSQL 17 integration tests covered cookie replay before and at idle expiry, revocation and the production cookie header.
 
 ### Task 21 · BE · Enforce page access
 

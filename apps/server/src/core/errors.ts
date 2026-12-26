@@ -3,6 +3,8 @@ import type { RequestErrorCode } from '@trading-demo/shared'
 const statusByCode: Record<RequestErrorCode, number> = {
   INVALID_JSON: 400,
   INVALID_INPUT: 400,
+  INVALID_CREDENTIALS: 401,
+  UNAUTHORIZED: 401,
   INVALID_ORIGIN: 403,
   EMAIL_IN_USE: 409,
   PAYLOAD_TOO_LARGE: 413,

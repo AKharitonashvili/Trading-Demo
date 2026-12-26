@@ -1,21 +1,47 @@
+import type { IncomingMessage } from 'node:http'
 import { isIP } from 'node:net'
 
+import type { AuthOptions } from './models/auth.model.js'
 import { createAuthRateLimiter } from '../../middleware/rate-limit.js'
+import { loginAccount } from './login.controller.js'
 import { registerAccount } from './register.controller.js'
+import { RequestError } from '../../core/errors.js'
 import type { Router } from '../../shared/models/router.model.js'
-import type { UsersRepository } from './models/repositories.model.js'
+import { sendJson } from '../../core/response.js'
+import { requireSession, sessionCookie } from '../../middleware/session.js'
 
-export function registerAuthRoutes(
-  router: Router,
-  users: UsersRepository | undefined,
-  behindRender = false,
-) {
+export function registerAuthRoutes(router: Router, options: AuthOptions) {
+  const { users, sessions, behindRender, secureCookie } = options
   const checkAttempt = createAuthRateLimiter()
-  router.post('/api/auth/register', async (request, response, body) => {
+
+  function limitAttempt(request: IncomingMessage) {
     const forwarded = behindRender ? request.headers['x-forwarded-for'] : undefined
     const address = typeof forwarded === 'string' ? forwarded.split(',').at(-1)?.trim() : undefined
     checkAttempt(address && isIP(address) ? address : (request.socket.remoteAddress ?? 'unknown'))
+  }
+
+  router.post('/api/auth/register', async (request, response, body) => {
+    limitAttempt(request)
     await registerAccount(users, body)
     response.writeHead(201, { 'Cache-Control': 'no-store' }).end()
+  })
+
+  router.post('/api/auth/login', async (request, response, body) => {
+    limitAttempt(request)
+    const { user, token } = await loginAccount(options, body)
+    response.setHeader('Set-Cookie', sessionCookie(token, secureCookie))
+    sendJson(response, 200, user)
+  })
+
+  router.get('/api/auth/me', async (request, response) => {
+    const session = await requireSession(request, sessions)
+    if (!users) {
+      throw new RequestError('SERVICE_UNAVAILABLE')
+    }
+    const user = await users.findById(session.userId)
+    if (!user) {
+      throw new RequestError('UNAUTHORIZED')
+    }
+    sendJson(response, 200, user)
   })
 }

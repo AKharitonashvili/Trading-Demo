@@ -178,7 +178,7 @@ The [session service](../../apps/server/src/modules/auth/session.service.ts) iss
 
 Use `resolve(token)` for passive checks, automatic reconnects and background traffic. Streaming prices never refresh the session. Server handlers may use `resolve(token, 'user')` for deliberate user actions. The server chooses the activity type. PostgreSQL updates a live session only when at least five minutes have elapsed since the previous refresh and caps the new deadline at creation plus 24 hours. Concurrent requests share the stored deadline. An action at 12:04 following a 12:00 login leaves expiry at 13:00. An action at 12:05 moves it to 13:05.
 
-Task 20 will send the raw session token in an HttpOnly, SameSite=Lax cookie with Secure enabled in production. Use a browser session cookie or update its expiry on refresh so the initial idle deadline does not cut an active session short. PostgreSQL remains authoritative. Keep tokens out of JSON, logs and localStorage. Protected HTML uses `Cache-Control: no-store`. Validate the configured origin for writes and upgrades.
+Login sends the token in a browser session cookie named `session` with Path=/, HttpOnly and SameSite=Lax. Render, production mode and HTTPS origins enable Secure. PostgreSQL determines expiry, so the cookie has no fixed deadline. The [session middleware](../../apps/server/src/middleware/session.ts) requires exactly one session cookie. GET /api/auth/me checks it passively and loads the public user by the session's user ID. Keep tokens out of JSON, logs and localStorage. Protected HTML uses `Cache-Control: no-store`. Validate the configured origin for writes and upgrades.
 
 | Access attempt | Missing or expired session | Valid session |
 | --- | --- | --- |
