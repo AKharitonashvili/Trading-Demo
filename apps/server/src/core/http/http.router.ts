@@ -1,4 +1,4 @@
-import type { Handler, RouteMatch, Router } from '../shared/models/router.model.js'
+import type { Handler, RouteMatch, Router } from '../../shared/models/router.model.js'
 
 export function createRouter(): Router {
   const routes = new Map<string, Map<string, Handler>>()

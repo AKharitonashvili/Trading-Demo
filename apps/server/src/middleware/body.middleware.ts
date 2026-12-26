@@ -1,6 +1,6 @@
 import type { IncomingMessage } from 'node:http'
 
-import { RequestError } from '../core/errors.js'
+import { RequestError } from '../core/http/http.errors.js'
 import { requireOrigin } from './origin.middleware.js'
 
 export const maxBodyBytes = 16 * 1024

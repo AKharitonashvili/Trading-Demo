@@ -5,9 +5,9 @@ import type { AuthOptions } from './models/auth.model.js'
 import { createAuthRateLimiter } from '../../middleware/rate-limit.middleware.js'
 import { loginAccount } from './controllers/login.controller.js'
 import { registerAccount } from './controllers/register.controller.js'
-import { RequestError } from '../../core/errors.js'
+import { RequestError } from '../../core/http/http.errors.js'
 import type { Router } from '../../shared/models/router.model.js'
-import { sendJson } from '../../core/response.js'
+import { sendJson } from '../../core/http/http.response.js'
 import { requireSession, sessionCookie } from '../../middleware/session.middleware.js'
 
 export function registerAuthRoutes(router: Router, options: AuthOptions) {

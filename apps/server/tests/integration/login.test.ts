@@ -3,7 +3,7 @@ import { once } from 'node:events'
 import { test, type TestContext } from 'node:test'
 
 import { createAppServer } from '../../src/server.js'
-import { createRouter } from '../../src/core/router.js'
+import { createRouter } from '../../src/core/http/http.router.js'
 import { createSessionService } from '../../src/modules/auth/services/session.service.js'
 import { createSessionsRepository } from '../../src/modules/auth/repositories/sessions.repository.js'
 import { createTestSchema } from '../helpers/db.js'

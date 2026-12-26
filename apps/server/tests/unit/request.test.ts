@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { loadConfig } from '../../src/config/env.js'
+import { loadConfig } from '../../src/config/environment.config.js'
 import { requireOrigin } from '../../src/middleware/origin.middleware.js'
 
 await test('the allowed origin follows the port or an explicit HTTP origin', () => {

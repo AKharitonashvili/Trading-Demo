@@ -1,6 +1,6 @@
 import type { IncomingMessage } from 'node:http'
 
-import { RequestError } from '../core/errors.js'
+import { RequestError } from '../core/http/http.errors.js'
 import type { SessionService } from '../modules/auth/models/auth.model.js'
 
 const prefix = 'session='

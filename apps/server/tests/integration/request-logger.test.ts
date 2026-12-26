@@ -3,7 +3,7 @@ import { once } from 'node:events'
 import { test } from 'node:test'
 
 import { createAppServer } from '../../src/server.js'
-import { createRouter } from '../../src/core/router.js'
+import { createRouter } from '../../src/core/http/http.router.js'
 
 await test('HTTP logs identify each response once and exclude private request data', async (context) => {
   const lines: string[] = []
