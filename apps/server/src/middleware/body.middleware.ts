@@ -1,7 +1,7 @@
 import type { IncomingMessage } from 'node:http'
 
 import { RequestError } from '../core/errors.js'
-import { requireOrigin } from './origin.js'
+import { requireOrigin } from './origin.middleware.js'
 
 export const maxBodyBytes = 16 * 1024
 const jsonType = /^application\/json(?:\s*;\s*charset\s*=\s*(?:utf-8|"utf-8"))?$/i

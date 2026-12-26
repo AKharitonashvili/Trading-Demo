@@ -1,5 +1,5 @@
 import type { Router } from '../../shared/models/router.model.js'
-import { serveFile } from '../../middleware/static.js'
+import { serveFile } from './handlers/static-file.handler.js'
 
 export const missingPage = serveFile('src/pages/404.html', 'text/html', 404)
 

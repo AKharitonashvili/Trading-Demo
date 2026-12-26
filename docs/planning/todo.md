@@ -115,7 +115,7 @@ Give visitors a way back to the application.
 
 Map /login and error views explicitly and restrict static requests to approved assets.
 
-**Depends on** 5, 7, 8 · **Scope** M · `apps/server/src/server.ts`, `apps/server/src/modules/pages/pages.routes.ts`, `apps/server/src/middleware/static.ts`, `apps/server/tests/integration/pages.test.ts`
+**Depends on** 5, 7, 8 · **Scope** M · `apps/server/src/server.ts`, `apps/server/src/modules/pages/pages.routes.ts`, `apps/server/src/modules/pages/handlers/static-file.handler.ts`, `apps/server/tests/integration/pages.test.ts`
 
 - [x] /login returns complete HTML. /404 and missing pages return HTTP 404.
 - [x] Chrome at 320px and 1180px verified Tab and Enter on the return link through the backend.
@@ -170,7 +170,7 @@ Create users with unique normalized email and a salted password hash field.
 
 Apply shared JSON parsing, input limits and CSRF checks to writes.
 
-**Depends on** 7 · **Scope** M · `apps/server/src/middleware/body.ts`, `apps/server/src/middleware/origin.ts`, `apps/server/src/core/errors.ts`, `apps/server/tests/unit/request.test.ts`
+**Depends on** 7 · **Scope** M · `apps/server/src/middleware/body.middleware.ts`, `apps/server/src/middleware/origin.middleware.ts`, `apps/server/src/core/errors.ts`, `apps/server/tests/unit/request.test.ts`
 
 - [x] Malformed, oversized and unsupported payloads yield 400, 413 and 415.
 - [x] Missing or foreign origins fail with 403. Errors use stable codes.
@@ -200,7 +200,7 @@ Keep manual PR review and let Render deploy passing revisions of `main` after th
 
 Bound repeated login and registration requests per client.
 
-**Depends on** 13 · **Scope** S · `apps/server/src/middleware/rate-limit.ts`, `apps/server/tests/unit/rate-limit.test.ts`
+**Depends on** 13 · **Scope** S · `apps/server/src/middleware/rate-limit.middleware.ts`, `apps/server/tests/unit/rate-limit.test.ts`
 
 - [x] Temporary login and registration handlers shared five attempts per minute and returned 429 with `Retry-After`.
 - [x] Counters expire and unrelated clients retain access.
@@ -275,7 +275,7 @@ Store token digests with user IDs and expiry in sessions.
 
 Implement POST /api/auth/login and protected GET /api/auth/me.
 
-**Depends on** 15, 16, 17, 19 · **Scope** M · `apps/server/src/modules/auth/auth.routes.ts`, `apps/server/src/modules/auth/controllers/login.controller.ts`, `apps/server/src/middleware/session.ts`, `apps/server/tests/integration/login.test.ts`
+**Depends on** 15, 16, 17, 19 · **Scope** M · `apps/server/src/modules/auth/auth.routes.ts`, `apps/server/src/modules/auth/controllers/login.controller.ts`, `apps/server/src/middleware/session.middleware.ts`, `apps/server/tests/integration/login.test.ts`
 
 - [x] Valid login sets an HttpOnly SameSite cookie with Secure in production. Reload preserves identity.
 - [x] Bad credentials return a generic 401. Missing or expired sessions fail /me.
@@ -450,7 +450,7 @@ Populate a selector and display the latest close from history.
 
 Map the pinned browser distribution to a single same-origin asset URL.
 
-**Depends on** 4, 9 · **Scope** S · `apps/server/src/middleware/static.ts`, `apps/server/tests/integration/assets.test.ts`
+**Depends on** 4, 9 · **Scope** S · `apps/server/src/modules/pages/handlers/static-file.handler.ts`, `apps/server/tests/integration/assets.test.ts`
 
 - [ ] The chart library loads under the existing CSP.
 - [ ] Arbitrary dependency files remain inaccessible.
