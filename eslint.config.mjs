@@ -5,6 +5,7 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 
 import cssBlockSpacing from './tooling/eslint/css-block-spacing.mjs'
 import designTokens from './tooling/eslint/design-tokens.mjs'
+import serverArchitecture from './tooling/eslint/server-architecture.mjs'
 
 export default defineConfig(
   {
@@ -31,6 +32,11 @@ export default defineConfig(
     rules: {
       'css/no-invalid-properties': ['error', { allowUnknownVariables: true }],
     },
+  },
+  {
+    files: ['apps/server/src/**/*.ts'],
+    plugins: { backend: { rules: { architecture: serverArchitecture } } },
+    rules: { 'backend/architecture': 'error' },
   },
   globalIgnores(['**/dist/**', '**/coverage/**', '**/.local/**', '.husky/_/**']),
 
