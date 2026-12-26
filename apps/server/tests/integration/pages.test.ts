@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { test } from 'node:test'
 
-import { createAppServer } from '../../src/server.js'
+import { createAppServer } from '../../src/app.js'
 
 await test('public pages and assets share the API origin', async (context) => {
   const server = createAppServer()

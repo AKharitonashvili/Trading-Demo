@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { test } from 'node:test'
 
-import { createAppServer } from '../../src/server.js'
+import { createAppServer } from '../../src/app.js'
 import { createRouter } from '../../src/core/http/http.router.js'
 import { createTestSchema } from '../helpers/db.js'
 import { createUsersRepository } from '../../src/modules/auth/repositories/users.repository.js'

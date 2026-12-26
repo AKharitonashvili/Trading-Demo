@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { test } from 'node:test'
 
-import { createAppServer } from '../../src/server.js'
+import { createAppServer } from '../../src/app.js'
 import { createRouter } from '../../src/core/http/http.router.js'
 import type { Handler } from '../../src/shared/models/router.model.js'
 

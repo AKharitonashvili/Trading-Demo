@@ -4,7 +4,7 @@ import { once } from 'node:events'
 import { spawnSync } from 'node:child_process'
 import { test } from 'node:test'
 
-import { createAppServer } from '../../src/server.js'
+import { createAppServer } from '../../src/app.js'
 import { loadConfig } from '../../src/config/environment.config.js'
 
 await test('health is public and returns only the server status', async (context) => {
