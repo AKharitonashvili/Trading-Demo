@@ -1,9 +1,9 @@
 import { readFile } from 'node:fs'
 
-import type { AssetContentType } from './models/static.model.js'
-import type { Handler } from '../shared/models/router.model.js'
+import type { AssetContentType } from '../models/static.model.js'
+import type { Handler } from '../../../shared/models/router.model.js'
 
-const clientRoot = new URL('../../../../client/', import.meta.url)
+const clientRoot = new URL('../../../../../../client/', import.meta.url)
 const pagePolicy = [
   "default-src 'self'",
   "script-src 'self'",

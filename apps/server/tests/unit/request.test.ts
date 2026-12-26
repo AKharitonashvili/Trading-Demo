@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { loadConfig } from '../../src/config/env.js'
-import { requireOrigin } from '../../src/middleware/origin.js'
+import { requireOrigin } from '../../src/middleware/origin.middleware.js'
 
 await test('the allowed origin follows the port or an explicit HTTP origin', () => {
   assert.equal(loadConfig({ PORT: '8080' }).appOrigin, 'http://127.0.0.1:8080')

@@ -8,8 +8,8 @@ import { createAppServer } from '../../src/server.js'
 import { createRouter } from '../../src/core/router.js'
 import type { Handler } from '../../src/shared/models/router.model.js'
 
-import { createAuthRateLimiter } from '../../src/middleware/rate-limit.js'
-import { maxBodyBytes } from '../../src/middleware/body.js'
+import { createAuthRateLimiter } from '../../src/middleware/rate-limit.middleware.js'
+import { maxBodyBytes } from '../../src/middleware/body.middleware.js'
 
 await test('write routes validate requests before invoking handlers', async (context) => {
   const origin = 'https://demo.example'
