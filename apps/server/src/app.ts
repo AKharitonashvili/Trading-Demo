@@ -11,6 +11,7 @@ import { observeRequest } from './middleware/request-logger.middleware.js'
 import { readWriteBody } from './middleware/body.middleware.js'
 import { registerAuthRoutes } from './modules/auth/auth.routes.js'
 import { sendJson } from './core/http/http.response.js'
+import type { SessionService } from './modules/auth/models/auth.model.js'
 import { RateLimitError, RequestError } from './core/http/http.errors.js'
 
 import { missingPage, registerPageRoutes } from './modules/pages/pages.routes.js'
@@ -30,8 +31,12 @@ function sendRequestError(response: ServerResponse, error: unknown) {
   sendJson(response, failure.status, { error: { code: failure.code } })
 }
 
-export function createAppServer(appOrigin = loadConfig({}).appOrigin, router = createRouter()) {
-  registerPageRoutes(router)
+export function createAppServer(
+  appOrigin = loadConfig({}).appOrigin,
+  router = createRouter(),
+  sessions?: SessionService,
+) {
+  registerPageRoutes(router, sessions)
   router.get('/api/health', (_request, response) => {
     const health: HealthResponse = { status: 'ok' }
     sendJson(response, 200, health)
@@ -66,11 +71,12 @@ export function createAppServer(appOrigin = loadConfig({}).appOrigin, router = c
 export function createApp(appOrigin: string, pool: Pool | undefined, env: NodeJS.ProcessEnv) {
   const router = createRouter()
   const behindRender = Boolean(env.RENDER_EXTERNAL_URL)
+  const sessions = pool && createSessionService(createSessionsRepository(pool))
   registerAuthRoutes(router, {
     users: pool && createUsersRepository(pool),
-    sessions: pool && createSessionService(createSessionsRepository(pool)),
+    sessions,
     behindRender,
     secureCookie: behindRender || env.NODE_ENV === 'production' || appOrigin.startsWith('https:'),
   })
-  return createAppServer(appOrigin, router)
+  return createAppServer(appOrigin, router, sessions)
 }

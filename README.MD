@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-- Open [the application](http://127.0.0.1:3000/). It redirects to `/login`. Try the theme button and expand **What is Trading Demo?** with Tab and Enter.
+- Open [the application](http://127.0.0.1:3000/). Guests go to `/login`. Signed-in users go to `/market`, which currently shows a placeholder heading.
 - Open [a missing page](http://127.0.0.1:3000/unknown). Tab to **Back to home** and press Enter to return to login. Missing pages and `/404` return HTTP 404.
 - Open [GET /api/health](http://127.0.0.1:3000/api/health) to check the API. Unknown API paths return JSON errors.
 - Stop the server with Ctrl+C. For a standalone frontend preview on port 4174, run `npm run preview` separately.
@@ -234,6 +234,13 @@ Invoke-RestMethod "$origin/api/auth/me" -WebSession $login
 
 Both calls should return the same ID and email. Without `-WebSession $login`, the second call returns 401. Login and registration share the five-attempt limit.
 
+Use the same PowerShell session to verify page access. The first request follows the redirect to the market heading. The second follows the guest redirect to the sign-in form. PowerShell and your browser keep separate cookies.
+
+```powershell
+(Invoke-WebRequest "$origin/login" -UseBasicParsing -WebSession $login).Content
+(Invoke-WebRequest "$origin/market" -UseBasicParsing).Content
+```
+
 The database role must be able to create objects in the `public` schema and update its comment. The runner refuses to replace an unrelated schema comment. If a file fails, PostgreSQL rolls back the pending batch. Correct the failure and run the command again.
 
 To test migrations and account storage, use `npm run test:integration` with both URLs configured. Each suite creates and removes its own temporary schema in the test database. The test role needs permission to create schemas there.
@@ -253,7 +260,7 @@ npm run dev
 
 `npm run typecheck` checks all workspaces without emitting files. `npm run build` compiles server and test sources into `apps/server/dist/` and browser modules into `apps/client/dist/js/`. `npm run dev` starts the application and watches loaded Node modules. Refresh the browser after frontend changes.
 
-Open [the local app](http://127.0.0.1:3000/) and expect a redirect to login. Choose **Create account** to [verify registration](#account-registration), then [verify login](#verify-login). Page redirects based on session state come in Task 21.
+Open [the local app](http://127.0.0.1:3000/) as a guest and expect a redirect to login. Choose **Create account** to [verify registration](#account-registration), then [verify login and page access](#verify-login).
 
 To check the server independently, run this in another PowerShell window.
 

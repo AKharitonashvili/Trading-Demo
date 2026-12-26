@@ -1,14 +1,38 @@
-import type { Router } from '../../shared/models/router.model.js'
+import { authorizePage } from '../../middleware/authorize.middleware.js'
 import { serveFile } from './handlers/static-file.handler.js'
+import type { SessionService } from '../auth/models/auth.model.js'
+import type { Handler, Router } from '../../shared/models/router.model.js'
 
 export const missingPage = serveFile('src/pages/404.html', 'text/html', 404)
 
-export function registerPageRoutes(router: Router) {
-  router.get('/', (_request, response) => {
-    response.writeHead(302, { Location: '/login', 'Cache-Control': 'no-store' }).end()
+function redirect(location: string): Handler {
+  return (_request, response) => {
+    response.writeHead(302, { Location: location, 'Cache-Control': 'no-store' }).end()
+  }
+}
+
+const marketPage: Handler = (_request, response) => {
+  response.writeHead(200, {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Robots-Tag': 'noindex, nofollow',
+    'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
+    'X-Content-Type-Options': 'nosniff',
   })
-  router.get('/login', serveFile('src/pages/login.html', 'text/html'))
-  router.get('/register', serveFile('src/pages/register.html', 'text/html'))
+  response.end(
+    '<!doctype html><html lang="en"><meta charset="utf-8"><title>Market</title><main><h1>Market</h1></main></html>',
+  )
+}
+
+export function registerPageRoutes(router: Router, sessions: SessionService | undefined) {
+  const toLogin = redirect('/login')
+  const toMarket = redirect('/market')
+  const login = serveFile('src/pages/login.html', 'text/html')
+  const register = serveFile('src/pages/register.html', 'text/html')
+  router.get('/', authorizePage(sessions, toLogin, toMarket))
+  router.get('/login', authorizePage(sessions, login, toMarket))
+  router.get('/register', authorizePage(sessions, register, toMarket))
+  router.get('/market', authorizePage(sessions, toLogin, marketPage))
   router.get('/404', missingPage)
   router.get('/css/global.css', serveFile('src/styles/global.css', 'text/css'))
   router.get('/css/components.css', serveFile('src/styles/components.css', 'text/css'))
