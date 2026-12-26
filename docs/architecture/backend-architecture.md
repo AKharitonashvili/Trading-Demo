@@ -65,7 +65,7 @@ Group files that change together. For example, a login request goes from `module
 | `apps/server/src/modules/auth/` | Register users, verify credentials and manage sessions | Keep password hashes and session digests private |
 | `apps/server/src/modules/preferences/` | Read and update language and theme settings | Scope queries to the authenticated user |
 | `apps/server/src/modules/market/` | Serve history, manage live subscriptions and release connections | Isolate provider formats in the exchange adapter |
-| `apps/server/src/database/` | Create the shared pg pool and run ordered migrations | Feature repositories own their parameterized queries |
+| `apps/server/src/infrastructure/database/postgres/` | Create the shared pg pool and run ordered migrations | Feature repositories own their parameterized queries |
 
 ## Database
 
@@ -105,7 +105,7 @@ All columns are required. Both foreign keys reference `users.id` with `ON DELETE
 
 The [users repository](../../apps/server/src/modules/auth/repositories/users.repository.ts) trims and lowercases email addresses. Its `create` method accepts an already encoded password hash. PostgreSQL resolves concurrent inserts through the unique email constraint. The successful call returns a `PublicUser` and a duplicate returns `null`. Both `create` and `findById` select only the ID and email. Only `findCredentialsByEmail` reads the hash, keeping it separate from the public user object.
 
-The [migration runner](../../apps/server/src/database/migrate.ts) uses one pooled connection and a transaction-scoped advisory lock. After taking the lock it reads the `public` schema comment. An absent or default comment means version zero. A marker such as `trading-demo:2` means files 001 and 002 have been applied. Unrecognized comments and versions ahead of the available files stop the run. Pending SQL and the updated comment commit together. No migration table is needed.
+The [migration runner](../../apps/server/src/infrastructure/database/postgres/migration.runner.ts) uses one pooled connection and a transaction-scoped advisory lock. After taking the lock it reads the `public` schema comment. An absent or default comment means version zero. A marker such as `trading-demo:2` means files 001 and 002 have been applied. Unrecognized comments and versions ahead of the available files stop the run. Pending SQL and the updated comment commit together. No migration table is needed.
 
 ## TypeScript build
 

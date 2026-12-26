@@ -8,7 +8,7 @@
     "typecheck": "tsc --noEmit",
     "start": "node --env-file-if-exists=.env dist/src/server.js",
     "dev": "npm run build && node --watch --env-file-if-exists=.env dist/src/server.js",
-    "migrate": "node --env-file-if-exists=.env dist/src/database/migrate.js",
+    "migrate": "node --env-file-if-exists=.env dist/src/infrastructure/database/postgres/migration.runner.js",
     "test:unit": "node --test \"dist/tests/unit/**/*.test.js\"",
     "test:integration": "node --env-file-if-exists=.env --test \"dist/tests/integration/**/*.test.js\"",
     "test": "npm run test:unit && npm run test:integration"

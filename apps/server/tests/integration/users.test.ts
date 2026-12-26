@@ -4,7 +4,7 @@ import { test } from 'node:test'
 
 import { createTestSchema } from '../helpers/db.js'
 import { createUsersRepository } from '../../src/modules/auth/repositories/users.repository.js'
-import { migrate } from '../../src/database/migrate.js'
+import { migrate } from '../../src/infrastructure/database/postgres/migration.runner.js'
 
 await test('user storage in a fresh schema', async (context) => {
   if (process.env.DATABASE_URL === undefined && process.env.TEST_DATABASE_URL === undefined) {

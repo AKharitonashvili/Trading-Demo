@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { connectDatabase } from '../../src/database/connection.js'
+import { connectDatabase } from '../../src/infrastructure/database/postgres/postgres.connection.js'
 import { createTestPool } from '../helpers/db.js'
 
 const development = 'postgresql://localhost/trading_demo'

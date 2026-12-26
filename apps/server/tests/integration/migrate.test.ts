@@ -6,7 +6,10 @@ import { pathToFileURL } from 'node:url'
 import { test } from 'node:test'
 import { tmpdir } from 'node:os'
 
-import { migrate, migrationFiles } from '../../src/database/migrate.js'
+import {
+  migrate,
+  migrationFiles,
+} from '../../src/infrastructure/database/postgres/migration.runner.js'
 
 import { createTestSchema } from '../helpers/db.js'
 import type { MigrationItemRow } from './models/database-fixtures.model.js'
