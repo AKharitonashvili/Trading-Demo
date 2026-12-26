@@ -1,0 +1,117 @@
+# Development guide
+
+[Project home](../README.MD) · [Commands](#development-commands) · [API checks](#check-the-backend) · [Request logs](#request-logs) · [Database](database.md) · [CSS](#writing-styles)
+
+Run commands in PowerShell at the repository root after [installing dependencies](../README.MD#run-locally).
+
+## Development commands
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Build both apps and start the server at http://127.0.0.1:3000 |
+| `npm run dev --workspace apps/client` or `npm run preview` | Build and preview the login, registration and 404 pages on port 4174 without an API |
+| `npm run dev --workspace apps/server` | Rebuild and start the server using the existing client build |
+| `npm run build` | Compile the frontend, preview tools, backend and tests |
+| `npm run migrate` | Apply pending SQL files to the database in `DATABASE_URL` after building |
+| `npm start` | Start the application after `npm run build` |
+| `npm run check` | Check workspace types, ESLint and Prettier |
+| `npm run lint:css` | Check CSS with ESLint, including component rules in the client |
+| `npm test` | Run all compiled workspace tests after building |
+| `npm run test:unit` | Run compiled server unit tests |
+| `npm test --workspace apps/client` | Check preview assets and access restrictions after building |
+| `npm run test:integration` | Run compiled server integration tests |
+| `npm run lint:fix` and `npm run format` | Apply lint fixes and formatting |
+
+Refresh after HTML or CSS edits. For browser TypeScript, run `npm run build:client -- --watch` in a second terminal and refresh after compilation. For backend TypeScript use `npm run build:watch`. Node restarts when loaded server modules change.
+
+The root install activates Husky. Before committing, lint-staged checks staged scripts with ESLint and staged scripts, JSON, HTML, CSS and YAML with Prettier. Commit messages must follow Conventional Commits. GitHub Actions runs one root install, checks, builds and runs both workspace suites.
+
+### Continuous integration
+
+[Code quality](../.github/workflows/quality.yml) runs on pull requests and pushes to `main`. The `check` job starts a disposable PostgreSQL 17 service on the GitHub runner's loopback interface. It builds the app, applies migrations to `trading_demo_test` and runs all workspace tests. The two database URLs belong to the runner. This workflow needs no Neon credentials.
+
+## Local ports and origins
+
+The server listens on `127.0.0.1` and defaults to port `3000`. To change it, copy the example once from the repository root.
+
+```powershell
+if (!(Test-Path apps/server/.env)) { Copy-Item apps/server/.env.example apps/server/.env }
+```
+
+Edit `PORT` in `apps/server/.env`, restart the server and use the new port in the URL. Choose a decimal integer from 1 to 65535. A blank or invalid value stops startup. An existing shell variable takes precedence over the file.
+
+On a Render web service, Render supplies `PORT` and `RENDER_EXTERNAL_URL`. The server then listens on `0.0.0.0` and accepts the public Render URL as its browser origin. Set `APP_ORIGIN` to override it for a custom domain. Leave `RENDER_EXTERNAL_URL` unset locally to keep the listener on loopback.
+
+## Check the backend
+
+With the server running, open a second PowerShell terminal and run the following.
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:3000/api/health
+```
+
+Expect HTTP 200 with `{"status":"ok"}`. This public endpoint confirms that Node can respond to requests. It makes no database or exchange calls.
+
+The [router](../apps/server/src/core/http/http.router.ts) matches the exact path and HTTP method. Try these requests in PowerShell while the server is running.
+
+```powershell
+curl.exe -i "http://127.0.0.1:3000/api/health?check=1"
+curl.exe -i -X POST http://127.0.0.1:3000/api/health
+curl.exe -i http://127.0.0.1:3000/api/unknown
+```
+
+The query still returns 200. The POST returns 405 with `Allow: GET`. The unknown path returns 404.
+
+### Request logs
+
+Run the commands above and match the `X-Request-Id` response header to `requestId` in the server terminal. Each HTTP request reaching the router produces one JSON line on standard output with a UTC timestamp, level, method, registered path, status, duration in milliseconds and outcome. The health request logs `/api/health` without the query. Unknown paths appear as `unmatched`. Headers, bodies and exception details are excluded.
+
+Successful responses and redirects use `INFO`, client errors and interrupted connections use `WARN`, and server errors use `ERROR`. An interrupted response keeps its sent status or reports `null` if headers never went out. Completion means Node finished writing the response. It cannot confirm delivery to the browser.
+
+### Write requests
+
+The server expects the browser's `Origin` header to match `APP_ORIGIN`. By default it uses `http://127.0.0.1` with the configured port. If you open the app at `http://localhost:3000`, set `APP_ORIGIN=http://localhost:3000` and restart. For deployment, use the public HTTPS origin without a path.
+
+Registered POST and PATCH routes require UTF-8 JSON with `Content-Type: application/json` and a maximum body of 16 KiB. Run `npm run build` followed by `npm run test:integration` to check request validation and registration with the [test database](database.md).
+
+### Browser API client
+
+The [API client](../apps/client/src/api.ts) provides `api.get(path)`, `api.post(path, body)` and `api.patch(path, body)` for same-origin `/api/` paths. The browser manages cookies. A POST without a body sends `{}`.
+
+Check `result.ok` before using a response. On success, validate `result.data` against the endpoint's expected fields. Empty 201 and 204 responses return `null`. On failure, use `result.code` for translation or display `result.message` as text. Status zero means no HTTP response was available.
+
+Run `npm run build` and `npm test --workspace apps/client` to check the client without a database. The [registration form](../apps/client/src/register.ts) uses the API client and renders local messages as text.
+
+## Where files belong
+
+| Workspace | Source | Generated output |
+| --- | --- | --- |
+| `apps/client/` | `src/pages/` for HTML, `src/styles/` for CSS, `src/main.ts` for browser code. Preview tools and tests live in `scripts/` and `tests/`. | `apps/client/dist/js/` for browser modules, `apps/client/dist/scripts/` and `apps/client/dist/tests/` for Node |
+| `apps/server/` | [server.ts](../apps/server/src/server.ts) starts the process. [app.ts](../apps/server/src/app.ts) connects the router, middleware and features. See [backend ownership](architecture/backend-architecture.md#backend-ownership). | `apps/server/dist/` |
+| `packages/contracts/` | [Public API types](../packages/contracts/types/contracts.d.ts) imported with `import type` from `@trading-demo/shared` | Declarations only |
+
+### Where types belong
+
+| Used by | Location | Example |
+| --- | --- | --- |
+| One feature or module | Its own `models/` folder | [Auth sessions](../apps/server/src/modules/auth/models/session.model.ts) |
+| Multiple features in one app | That app's `src/shared/models/` | [Server router](../apps/server/src/shared/models/router.model.ts), [browser API results](../apps/client/src/shared/models/api.model.ts) |
+| Browser and server | [Public contracts](../packages/contracts/types/) grouped by feature and exported through `@trading-demo/shared` | [Public user](../packages/contracts/types/auth.model.d.ts) |
+
+Group related declarations in a named model file. Keep credentials, database rows and session internals inside the server. Import types with `import type`.
+
+Custom ESLint rules live in [tooling/eslint](../tooling/eslint/). The root ESLint configuration checks client styles and server architecture.
+
+One root lockfile pins all three npm workspaces. Run commands from the root. Keep credentials in the server workspace. Register public files individually in [the page routes](../apps/server/src/modules/pages/pages.routes.ts).
+
+## Writing styles
+
+Leave one blank line between neighboring CSS blocks, including inside media queries. Run `npm run lint:css -- --fix` to insert missing lines. VS Code also runs ESLint fixes on explicit save with the ESLint extension enabled.
+
+Start with [existing components](../apps/client/src/styles/components.css) such as `.button`, `.text-field` and `.field-label`. Use shallow class selectors and reserve IDs for scripting and accessibility. Reuse [shared CSS variables](../apps/client/src/styles/global.css) for colors, spacing, radii and motion. For example, use `padding: var(--space-3) var(--space-4)`. Zero and `auto` can stay literal.
+
+Use relative font sizes and put optional transitions inside `@media (prefers-reduced-motion: no-preference)`. ESLint checks CSS in the editor, staged files and CI. Prettier handles formatting. After building, `npm test --workspace apps/client` also checks the login styles together so unresolved variables across files are caught.
+
+## Planned browser tests
+
+Playwright is installed for future browser journeys. Once the specs are available, install Chromium with `npx playwright install chromium` and run `npm run test:e2e`. Track the remaining work in the [release checklist](planning/todo.md#release-validation).
