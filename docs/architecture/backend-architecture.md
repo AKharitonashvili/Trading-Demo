@@ -15,7 +15,7 @@ flowchart TB
     B[Browser]
     subgraph App["Render · one Node.js process"]
         H["server.ts · node:http"]
-        R["core/router.ts · method and path"]
+        R["core/http/http.router.ts · method and path"]
         W["WebSocket upgrade guard"]
         G["HTTP middleware"]
         V["Page handlers and approved assets"]
@@ -47,11 +47,11 @@ flowchart TB
 
 ### Module ownership
 
-The server starts in `apps/server/src/server.ts`, reads configuration from `config/env.ts` and registers page, asset and health handlers on a new router per server. `core/router.ts` looks up the path without its query string, then checks the method. Duplicate registrations fail at setup.
+The server starts in `apps/server/src/server.ts`, reads configuration from `config/environment.config.ts` and registers page, asset and health handlers on a new router per server. `core/http/http.router.ts` looks up the path without its query string, then checks the method. Duplicate registrations fail at setup.
 
 `modules/pages/pages.routes.ts` maps each public route to a fixed file. `modules/pages/handlers/static-file.handler.ts` resolves the file relative to the compiled server module and reads it asynchronously. Request paths never supply filesystem paths. HTML restricts scripts to the same origin. Unknown GET paths outside `/api` return the 404 document, while API errors remain JSON.
 
-After a successful route match, GET handlers run directly. For POST and PATCH, [write middleware](../../apps/server/src/middleware/body.middleware.ts) checks the configured origin before reading any data. It validates the media type, counts bytes while streaming and parses UTF-8 JSON. Handlers receive the result as an `unknown` third argument and must validate their own fields. The server maps failures to [stable error codes](../../apps/server/src/core/errors.ts).
+After a successful route match, GET handlers run directly. For POST and PATCH, [write middleware](../../apps/server/src/middleware/body.middleware.ts) checks the configured origin before reading any data. It validates the media type, counts bytes while streaming and parses UTF-8 JSON. Handlers receive the result as an `unknown` third argument and must validate their own fields. The server maps failures to [stable error codes](../../apps/server/src/core/http/http.errors.ts).
 
 Group files that change together. For example, a login request goes from `modules/auth/auth.routes.ts` to `login.controller.ts`. The controller validates input with `account.validator.ts`, then uses the password and session services. Only repositories issue SQL. Other features should use the authenticated user supplied by middleware and keep session storage private to auth.
 

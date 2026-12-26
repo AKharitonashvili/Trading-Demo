@@ -1,4 +1,4 @@
-import { RateLimitError } from '../core/errors.js'
+import { RateLimitError } from '../core/http/http.errors.js'
 import type { RateLimitWindow } from './models/rate-limit.model.js'
 
 const maxAttempts = 5

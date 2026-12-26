@@ -78,7 +78,7 @@ Configure strict browser ES modules with DOM types and create the first responsi
 
 Load validated settings and expose public GET /api/health.
 
-**Depends on** 4 · **Scope** M · `apps/server/src/server.ts`, `apps/server/src/config/env.ts`, `apps/server/.env.example`, `apps/server/tests/integration/health.test.ts`, `packages/contracts/types/contracts.d.ts`
+**Depends on** 4 · **Scope** M · `apps/server/src/server.ts`, `apps/server/src/config/environment.config.ts`, `apps/server/.env.example`, `apps/server/tests/integration/health.test.ts`, `packages/contracts/types/contracts.d.ts`
 
 - [x] Compiled `apps/server/dist/src/server.js` starts with valid settings and health returns a typed 200 JSON response. Extend shared contracts as endpoints land.
 - [x] Invalid settings fail with a named field and no secret values.
@@ -95,7 +95,7 @@ Load validated settings and expose public GET /api/health.
 
 Dispatch by method and pathname using a custom router.
 
-**Depends on** 6 · **Scope** M · `apps/server/src/core/router.ts`, `apps/server/src/server.ts`, `apps/server/tests/unit/router.test.ts`
+**Depends on** 6 · **Scope** M · `apps/server/src/core/http/http.router.ts`, `apps/server/src/server.ts`, `apps/server/tests/unit/router.test.ts`
 
 - [x] Query strings do not change route matching.
 - [x] Unknown API routes return JSON 404 and unsupported methods return 405.
@@ -170,7 +170,7 @@ Create users with unique normalized email and a salted password hash field.
 
 Apply shared JSON parsing, input limits and CSRF checks to writes.
 
-**Depends on** 7 · **Scope** M · `apps/server/src/middleware/body.middleware.ts`, `apps/server/src/middleware/origin.middleware.ts`, `apps/server/src/core/errors.ts`, `apps/server/tests/unit/request.test.ts`
+**Depends on** 7 · **Scope** M · `apps/server/src/middleware/body.middleware.ts`, `apps/server/src/middleware/origin.middleware.ts`, `apps/server/src/core/http/http.errors.ts`, `apps/server/tests/unit/request.test.ts`
 
 - [x] Malformed, oversized and unsupported payloads yield 400, 413 and 415.
 - [x] Missing or foreign origins fail with 403. Errors use stable codes.
@@ -285,7 +285,7 @@ Implement POST /api/auth/login and protected GET /api/auth/me.
 
 Resolve / by session and protect /market plus all private API handlers.
 
-**Depends on** 9, 20 · **Scope** M · `apps/server/src/modules/pages/pages.routes.ts`, `apps/server/src/middleware/authorize.ts`, `apps/server/src/core/router.ts`, `apps/server/tests/integration/guards.test.ts`
+**Depends on** 9, 20 · **Scope** M · `apps/server/src/modules/pages/pages.routes.ts`, `apps/server/src/middleware/authorize.ts`, `apps/server/src/core/http/http.router.ts`, `apps/server/tests/integration/guards.test.ts`
 
 - [ ] Guests reach /login and signed-in users leave guest pages for /market.
 - [ ] Private APIs return 401 without redirects. Private HTML is never cached or served statically.

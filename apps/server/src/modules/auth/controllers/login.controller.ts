@@ -1,5 +1,5 @@
 import type { AuthOptions } from '../models/auth.model.js'
-import { RequestError } from '../../../core/errors.js'
+import { RequestError } from '../../../core/http/http.errors.js'
 import { validateCredentials } from '../validators/account.validator.js'
 import { verifyPassword } from '../services/password.service.js'
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { createRouter } from '../../src/core/router.js'
+import { createRouter } from '../../src/core/http/http.router.js'
 
 await test('matches the exact path and method independently of query parameters', () => {
   const router = createRouter()

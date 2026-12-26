@@ -1,5 +1,5 @@
 import { hashPassword } from '../services/password.service.js'
-import { RequestError } from '../../../core/errors.js'
+import { RequestError } from '../../../core/http/http.errors.js'
 import type { UsersRepository } from '../models/repositories.model.js'
 import { validateCredentials } from '../validators/account.validator.js'
 

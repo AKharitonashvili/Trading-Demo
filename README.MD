@@ -28,7 +28,7 @@ Invoke-RestMethod http://127.0.0.1:3000/api/health
 
 Expect HTTP 200 with `{"status":"ok"}`. This public endpoint confirms that Node can respond to requests. It makes no database or exchange calls.
 
-The [router](apps/server/src/core/router.ts) matches the exact path and HTTP method. Try these requests in PowerShell while the server is running.
+The [router](apps/server/src/core/http/http.router.ts) matches the exact path and HTTP method. Try these requests in PowerShell while the server is running.
 
 ```powershell
 curl.exe -i "http://127.0.0.1:3000/api/health?check=1"
@@ -81,7 +81,7 @@ Run `npm run build` and `npm test --workspace apps/client` to check the client w
 | Workspace | Source | Generated output |
 | --- | --- | --- |
 | `apps/client/` | `src/pages/` for HTML, `src/styles/` for CSS, `src/main.ts` for browser code. Preview tools and tests live in `scripts/` and `tests/`. | `apps/client/dist/js/` for browser modules, `apps/client/dist/scripts/` and `apps/client/dist/tests/` for Node |
-| `apps/server/` | `src/server.ts` for HTTP, `src/core/router.ts` for route matching, `tests/unit/` and `tests/integration/` for server tests | `apps/server/dist/` |
+| `apps/server/` | `src/server.ts` for HTTP, `src/core/http/http.router.ts` for route matching, `tests/unit/` and `tests/integration/` for server tests | `apps/server/dist/` |
 | `packages/contracts/` | [Public API types](packages/contracts/types/contracts.d.ts) imported with `import type` from `@trading-demo/shared` | Declarations only |
 
 ### Where types belong

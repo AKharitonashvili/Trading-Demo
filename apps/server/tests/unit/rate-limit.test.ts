@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { createAuthRateLimiter } from '../../src/middleware/rate-limit.middleware.js'
-import { RateLimitError } from '../../src/core/errors.js'
+import { RateLimitError } from '../../src/core/http/http.errors.js'
 
 await test('attempts expire independently and blocked retries never extend a window', () => {
   let time = 0
