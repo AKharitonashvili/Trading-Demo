@@ -353,9 +353,9 @@ Create preferences keyed by user ID with database checks.
 
 **Depends on** 12, 19 · **Scope** M · `apps/server/src/infrastructure/database/postgres/migrations/003_preferences.sql`, `apps/server/src/modules/preferences/repositories/preferences.repository.ts`, `apps/server/tests/integration/preferences-db.test.ts`
 
-- [ ] Only light, dark, system and en, ka, ru are accepted in their respective columns.
-- [ ] An account without a row reads system and en. Updates are scoped to its ID.
-- [ ] **Verify** Try unsupported values directly in SQL and compare two users.
+- [x] Only light, dark, system and en, ka, ru are accepted in their respective columns.
+- [x] An account without a row reads system and en. Updates are scoped to its ID.
+- [x] **Verified locally** PostgreSQL rejected unsupported values in direct SQL. Two accounts kept independent settings, concurrent theme and language changes both persisted, and deleting one account removed only its preferences.
 
 ### Task 27 · BE · Expose preference settings
 

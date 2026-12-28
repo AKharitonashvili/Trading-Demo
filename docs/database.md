@@ -71,7 +71,9 @@ npm run build
 npm run migrate
 ```
 
-The command reads [numbered SQL files](../apps/server/src/infrastructure/database/postgres/migrations/) in order. A fresh database gets `001_users.sql` and `002_sessions.sql`. An existing version 1 database applies only `002_sessions.sql` and keeps its accounts. Run the command again and expect `No pending migrations.`
+The command reads [numbered SQL files](../apps/server/src/infrastructure/database/postgres/migrations/) in order. A fresh database gets `001_users.sql`, `002_sessions.sql` and `003_preferences.sql`. Existing databases apply only pending files. Run the command again and expect `No pending migrations.`
+
+The preferences repository returns the system theme and English for accounts without saved settings. The first update creates a row. Later updates preserve omitted fields. Deleting an account removes its preferences.
 
 The database role must be able to create objects in the `public` schema and update its comment. The runner refuses to replace an unrelated schema comment. If a file fails, PostgreSQL rolls back the pending batch. Correct the failure and run the command again.
 
