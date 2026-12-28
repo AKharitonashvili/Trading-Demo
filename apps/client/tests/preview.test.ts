@@ -18,6 +18,8 @@ await test('the preview serves the login and missing pages and their approved as
     '/': 'text/html',
     '/login': 'text/html',
     '/register': 'text/html',
+    '/market': 'text/html',
+    '/js/account.js': 'text/javascript',
     '/images/market.svg': 'image/svg+xml',
     '/js/login.js': 'text/javascript',
     '/js/register.js': 'text/javascript',
@@ -31,6 +33,10 @@ await test('the preview serves the login and missing pages and their approved as
     assert.equal(response.headers.get('content-type'), type + '; charset=utf-8')
     assert.ok((await response.text()).length > 0)
   }
+  const account = await fetch(origin + '/api/auth/me')
+  assert.deepEqual(await account.json(), { id: 'preview', email: 'preview@example.com' })
+  const logout = await fetch(origin + '/api/auth/logout', { method: 'POST' })
+  assert.equal(logout.status, 204)
   const missing = await fetch(origin + '/404')
   assert.equal(missing.status, 404)
   assert.equal(missing.headers.get('content-type'), 'text/html; charset=utf-8')
@@ -43,6 +49,8 @@ await test('the preview serves the login and missing pages and their approved as
     '/server/.env',
     '/apps/server/.env',
     '/src/pages/login.html',
+    '/src/pages/market.html',
+    '/api/auth/logout',
     '/src/pages/404.html',
     '/package.json',
   ]) {

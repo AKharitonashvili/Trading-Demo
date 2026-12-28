@@ -193,7 +193,88 @@
   text-decoration: underline;
 }
 
+.market-home {
+  color: inherit;
+  text-decoration: none;
+}
+
+.market-bar,
+.account-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.market-bar {
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-8);
+}
+
+.account-controls {
+  color: var(--secondary);
+  overflow-wrap: anywhere;
+}
+
+.account-action {
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  padding: var(--space-2) var(--space-4);
+  min-height: 44px;
+  font-weight: var(--weight-semibold);
+}
+
+.account-action:hover {
+  border-color: currentColor;
+}
+
+.market-empty {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  margin-top: var(--space-6);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+}
+
+.market-empty div {
+  padding: var(--space-columns);
+}
+
+.market-empty h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  letter-spacing: -0.03em;
+}
+
+.market-empty img {
+  width: 100%;
+  height: clamp(300px, 45vh, 480px);
+  object-fit: cover;
+}
+
 @media (max-width: 740px) {
+  .market-empty {
+    grid-template-columns: 1fr;
+  }
+
+  .market-empty div {
+    padding: var(--space-6);
+  }
+
+  .market-empty img {
+    height: 12rem;
+  }
+
+  .account-controls {
+    width: 100%;
+    gap: var(--space-2);
+  }
+
   .site-header {
     padding: var(--space-3) 0;
   }

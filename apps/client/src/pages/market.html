@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Market · Trading Demo</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/css/global.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <script type="module" src="/js/main.js"></script>
+    <script type="module" src="/js/account.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand market-home" href="/market" aria-current="page">
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+          <path d="M6 14v16M16 4v21M26 0v16" stroke="currentColor" stroke-width="2" />
+          <path d="M6 17v9M16 9v12M26 4v8" stroke="currentColor" stroke-width="7" />
+        </svg>
+        Trading Demo
+      </a>
+      <button id="theme" class="theme-switch" type="button" aria-pressed="false" hidden>
+        Dark mode
+      </button>
+    </header>
+    <main>
+      <div class="market-bar">
+        <h1>Market</h1>
+        <div class="account-controls">
+          <span id="account" role="status"></span>
+          <button id="retry" class="account-action" type="button" hidden>Retry account</button>
+          <button id="logout" class="account-action" type="button" disabled>Sign out</button>
+        </div>
+      </div>
+      <p class="form-message" role="alert"></p>
+      <noscript>Enable JavaScript to see your account and sign out.</noscript>
+      <section class="market-empty">
+        <div>
+          <h2>No market data yet</h2>
+          <p>Once the price feed is connected, you’ll see cryptocurrency prices and charts here.</p>
+        </div>
+        <img src="/images/market.svg" alt="" />
+      </section>
+    </main>
+  </body>
+</html>
