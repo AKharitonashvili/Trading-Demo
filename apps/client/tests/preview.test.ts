@@ -2,9 +2,19 @@ import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { test } from 'node:test'
 
+import { apiRoutes } from '../src/config/api-routes.config.js'
 import { createPreviewServer } from '../scripts/preview.js'
 
-await test('the preview serves the login and missing pages and their approved assets', async (context) => {
+await test('the client uses the public authentication endpoints', () => {
+  assert.deepEqual(apiRoutes.auth, {
+    register: '/api/auth/register',
+    login: '/api/auth/login',
+    logout: '/api/auth/logout',
+    me: '/api/auth/me',
+  })
+})
+
+await test('the preview serves the pages, form actions and approved assets', async (context) => {
   const server = createPreviewServer()
   context.after(() => {
     server.close()
@@ -24,6 +34,7 @@ await test('the preview serves the login and missing pages and their approved as
     '/js/login.js': 'text/javascript',
     '/js/register.js': 'text/javascript',
     '/js/api.js': 'text/javascript',
+    '/js/config/api-routes.config.js': 'text/javascript',
     '/css/global.css': 'text/css',
     '/css/components.css': 'text/css',
     '/js/main.js': 'text/javascript',
@@ -32,6 +43,13 @@ await test('the preview serves the login and missing pages and their approved as
     assert.equal(response.status, 200, path)
     assert.equal(response.headers.get('content-type'), type + '; charset=utf-8')
     assert.ok((await response.text()).length > 0)
+  }
+  for (const page of ['login', 'register'] as const) {
+    const html = await (await fetch(origin + '/' + page)).text()
+    const form = html.match(/<form\b[^>]*>/)?.[0]
+    assert.ok(form)
+    assert.match(form, /method="post"/)
+    assert.equal(form.match(/action="([^"]+)"/)?.[1], apiRoutes.auth[page])
   }
   const account = await fetch(origin + '/api/auth/me')
   assert.deepEqual(await account.json(), { id: 'preview', email: 'preview@example.com' })

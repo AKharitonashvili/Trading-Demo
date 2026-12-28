@@ -1,4 +1,5 @@
 import { api } from './api.js'
+import { apiRoutes } from './config/api-routes.config.js'
 
 const minPasswordLength = 9
 const maxPasswordLength = 15
@@ -54,7 +55,7 @@ function setupRegistration(form: HTMLFormElement) {
     fields.disabled = true
     button.textContent = 'Creating account…'
     progress.textContent = button.textContent
-    const result = await api.post('/api/auth/register', {
+    const result = await api.post(apiRoutes.auth.register, {
       email: email.value,
       password: password.value,
     })

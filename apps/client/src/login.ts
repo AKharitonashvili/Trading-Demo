@@ -1,4 +1,5 @@
 import { api } from './api.js'
+import { apiRoutes } from './config/api-routes.config.js'
 
 function setupLogin(form: HTMLFormElement) {
   const fields = form.querySelector('fieldset')
@@ -27,7 +28,7 @@ function setupLogin(form: HTMLFormElement) {
     feedback.textContent = ''
     button.textContent = 'Signing in…'
     progress.textContent = button.textContent
-    const result = await api.post('/api/auth/login', {
+    const result = await api.post(apiRoutes.auth.login, {
       email: email.value,
       password: password.value,
     })
