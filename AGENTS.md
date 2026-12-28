@@ -90,6 +90,7 @@ Use Mentor mode by default for learning and open-ended questions. Follow an expl
 - Keep external integrations isolated.
 - Maintain clear boundaries between frontend and backend.
 - Avoid global mutable state.
+- Keep configuration tables and reusable constants in the owning feature's `config/*.config.ts` or `constants/*.constants.ts` files. Keep request-specific values local to the handler.
 
 ## Code Quality
 

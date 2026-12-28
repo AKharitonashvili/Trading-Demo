@@ -1,5 +1,6 @@
 import { createPreviewServer } from './preview.js'
+import { previewHost, previewPort } from './config/preview.config.js'
 
-createPreviewServer().listen(4174, '127.0.0.1', () => {
-  console.log('Login preview at http://127.0.0.1:4174/')
+createPreviewServer().listen(previewPort, previewHost, () => {
+  console.log(`Login preview at http://${previewHost}:${String(previewPort)}/`)
 })

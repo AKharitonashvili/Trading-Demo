@@ -66,6 +66,8 @@ await test('the preview serves the pages, form actions and approved assets', asy
     '/.env',
     '/server/.env',
     '/apps/server/.env',
+    '/dist/scripts/config/preview.config.js',
+    '/dist/scripts/config/preview-assets.config.js',
     '/src/pages/login.html',
     '/src/pages/market.html',
     '/api/auth/logout',
