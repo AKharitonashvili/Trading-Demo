@@ -24,6 +24,7 @@ export function createSessionsRepository(pool: Pool, schema = 'public') {
        RETURNING user_id, expires_at`,
       [tokenDigest, now, refresh.expiresAt, refresh.refreshBefore],
     )
+
     return result.rows[0]
   }
 
@@ -33,18 +34,22 @@ export function createSessionsRepository(pool: Pool, schema = 'public') {
     refresh?: SessionRefresh,
   ): Promise<SessionContext | null> {
     const updated = refresh && (await refreshActive(tokenDigest, now, refresh))
+
     if (updated) {
       return { userId: updated.user_id, tokenDigest, expiresAt: updated.expires_at }
     }
+
     const result = await pool.query<SessionRow>(
       `SELECT user_id, LEAST(expires_at, ${absoluteDeadline}) AS expires_at FROM ${sessions}
        WHERE token_digest = $1 AND expires_at > $2 AND ${absoluteDeadline} > $2`,
       [tokenDigest, now],
     )
     const row = result.rows[0]
+
     if (!row) {
       return null
     }
+
     return { userId: row.user_id, tokenDigest, expiresAt: row.expires_at }
   }
 

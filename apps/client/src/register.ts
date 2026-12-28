@@ -11,14 +11,17 @@ function setupRegistration(form: HTMLFormElement) {
   const button = form.querySelector('button')
   const feedback = form.querySelector<HTMLElement>('[role="alert"]')
   const progress = form.querySelector<HTMLElement>('[role="status"]')
+
   if (!fields || !email || !password || !button || !feedback || !progress) {
     throw new Error('Missing registration controls')
   }
+
   const label = button.textContent
   fields.disabled = false
 
   const showError = (message: string, field?: HTMLInputElement) => {
     feedback.textContent = message
+
     if (field) {
       field.setAttribute('aria-invalid', 'true')
       field.focus()
@@ -38,20 +41,27 @@ function setupRegistration(form: HTMLFormElement) {
     if (fields.disabled) {
       return
     }
+
     reset()
+
     if (!email.validity.valid || !email.value.split('@')[1]?.includes('.')) {
       showError('Enter a valid email address.', email)
+
       return
     }
+
     const length = Array.from(password.value).length
+
     if (
       length < minPasswordLength ||
       length > maxPasswordLength ||
       /[\s\p{Surrogate}]/u.test(password.value)
     ) {
       showError('Use 9–15 characters without spaces.', password)
+
       return
     }
+
     fields.disabled = true
     button.textContent = 'Creating account…'
     progress.textContent = button.textContent
@@ -59,16 +69,22 @@ function setupRegistration(form: HTMLFormElement) {
       email: email.value,
       password: password.value,
     })
+
     if (result.ok && result.status === 201) {
       password.value = ''
       window.location.assign('/login#registered')
+
       return
     }
+
     reset()
+
     if (result.ok) {
       showError('Unexpected response. Please try again.')
+
       return
     }
+
     showError(result.message, result.code === 'EMAIL_IN_USE' ? email : undefined)
   }
 
@@ -87,6 +103,7 @@ function setupRegistration(form: HTMLFormElement) {
 }
 
 const form = document.querySelector<HTMLFormElement>('#register')
+
 if (form) {
   setupRegistration(form)
 }

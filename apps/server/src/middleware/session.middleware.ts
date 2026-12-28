@@ -21,12 +21,15 @@ export async function resolveSession(
     ?.split(';')
     .map((part) => part.trim())
     .filter((part) => part.startsWith(prefix))
+
   if (cookies?.length !== 1 || !cookies[0]) {
     return null
   }
+
   if (!sessions) {
     throw new RequestError(requestErrorCodes.SERVICE_UNAVAILABLE)
   }
+
   return sessions.resolve(cookies[0].slice(prefix.length))
 }
 
@@ -35,8 +38,10 @@ export async function requireSession(
   sessions: SessionService | undefined,
 ) {
   const session = await resolveSession(request, sessions)
+
   if (!session) {
     throw new RequestError(requestErrorCodes.UNAUTHORIZED)
   }
+
   return session
 }

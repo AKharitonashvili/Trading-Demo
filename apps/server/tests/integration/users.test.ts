@@ -9,8 +9,10 @@ import { migrate } from '../../src/infrastructure/database/postgres/migration.ru
 await test('user storage in a fresh schema', async (context) => {
   if (process.env.DATABASE_URL === undefined && process.env.TEST_DATABASE_URL === undefined) {
     context.skip('Set both database URLs to test user storage.')
+
     return
   }
+
   const { pool, schema, target } = await createTestSchema(context)
   const applied = await migrate(pool, undefined, schema)
   assert.equal(applied[0], '001_users.sql')
@@ -63,9 +65,11 @@ await test('user storage in a fresh schema', async (context) => {
           email,
           hash,
         ])
+
       for (const email of ['', 'UPPER@example.com', ' padded@example.com', 'tab@example.com\t']) {
         await assert.rejects(insert(email, 'fixture-hash'), { code: '23514' })
       }
+
       await assert.rejects(insert('empty@example.com', ' '), { code: '23514' })
       await insert('unique@example.com', 'fixture-hash')
       await assert.rejects(insert('unique@example.com', 'fixture-hash'), { code: '23505' })

@@ -29,35 +29,45 @@ function isServerCode(code: unknown): code is ErrorCode {
 
 async function readResponse(response: Response): Promise<ApiResult> {
   const { status } = response
+
   if (status === 204) {
     return { ok: true, status, data: null }
   }
 
   const text = await response.text()
+
   if (status === 201 && text === '') {
     return { ok: true, status, data: null }
   }
+
   const type = response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase()
+
   if (type !== 'application/json') {
     return failure(status, 'INVALID_RESPONSE')
   }
 
   const data: unknown = JSON.parse(text)
+
   if (!data || typeof data !== 'object') {
     return failure(status, 'INVALID_RESPONSE')
   }
+
   if (response.ok) {
     return { ok: true, status, data }
   }
+
   if ('error' in data && data.error && typeof data.error === 'object' && 'code' in data.error) {
     const code = data.error.code
+
     if (isServerCode(code)) {
       return failure(status, code)
     }
+
     if (typeof code === 'string') {
       return failure(status, 'REQUEST_FAILED')
     }
   }
+
   return failure(status, 'INVALID_RESPONSE')
 }
 
@@ -68,6 +78,7 @@ async function request(path: string, method: ApiMethod, body?: object): Promise<
   ) {
     return failure(0, 'REQUEST_FAILED')
   }
+
   const headers: Record<string, string> = { Accept: 'application/json' }
   const options: RequestInit = {
     method,
@@ -76,8 +87,10 @@ async function request(path: string, method: ApiMethod, body?: object): Promise<
     redirect: 'error',
     headers,
   }
+
   if (method !== 'GET') {
     headers['Content-Type'] = 'application/json'
+
     try {
       options.body = JSON.stringify(body)
     } catch {
@@ -86,11 +99,13 @@ async function request(path: string, method: ApiMethod, body?: object): Promise<
   }
 
   let response: Response
+
   try {
     response = await fetch(path, options)
   } catch {
     return failure(0, 'NETWORK_ERROR')
   }
+
   try {
     return await readResponse(response)
   } catch {

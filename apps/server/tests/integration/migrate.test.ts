@@ -17,13 +17,16 @@ import type { MigrationItemRow } from './models/database-fixtures.model.js'
 await test('migration files must start at 001 and have consecutive, unique numbers', async (context) => {
   const root = await mkdtemp(join(tmpdir(), 'migration-order-'))
   context.after(() => rm(root, { recursive: true, force: true }))
+
   for (const file of ['002_first.sql', '003_gap.sql', '001_duplicate.sql', 'invalid.sql']) {
     const directory = join(root, file)
     await mkdir(directory)
     await writeFile(join(directory, file), 'SELECT 1')
+
     if (file !== '002_first.sql') {
       await writeFile(join(directory, '001_first.sql'), 'SELECT 1')
     }
+
     await assert.rejects(migrationFiles(pathToFileURL(directory)), /consecutive SQL migrations/)
   }
 })
@@ -31,8 +34,10 @@ await test('migration files must start at 001 and have consecutive, unique numbe
 await test('migrations serialize, skip applied files and roll back a failed batch', async (context) => {
   if (process.env.DATABASE_URL === undefined && process.env.TEST_DATABASE_URL === undefined) {
     context.skip('Set both database URLs to test migrations.')
+
     return
   }
+
   const { pool, schema, target } = await createTestSchema(context)
   const root = await mkdtemp(join(tmpdir(), 'migration-test-'))
   const directory = pathToFileURL(root + '/')

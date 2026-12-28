@@ -35,23 +35,28 @@ await test('page redirects and API access follow the same session', { skip }, as
 
   async function checkAccess(cookie: string, signedIn: boolean) {
     const options = { headers: cookie ? { cookie } : {}, redirect: 'manual' } as const
+
     for (const path of ['/', '/login', '/register', '/market']) {
       const response = await fetch(origin + path + '?next=https://other.example', options)
       assert.equal(response.headers.get('cache-control'), 'no-store', path)
       const visible = signedIn ? path === '/market' : path === '/login' || path === '/register'
+
       if (!visible) {
         assert.equal(response.status, 302, path)
         assert.equal(response.headers.get('location'), signedIn ? '/market' : '/login')
         assert.equal(await response.text(), '')
         continue
       }
+
       assert.equal(response.status, 200, path)
       assert.equal(response.headers.get('content-type'), 'text/html; charset=utf-8')
+
       if (signedIn) {
         assert.match(response.headers.get('x-robots-tag') ?? '', /noindex/)
         assert.match(await response.text(), /<h1>Market<\/h1>/)
       }
     }
+
     const me = await fetch(origin + '/api/auth/me', options)
     assert.equal(me.headers.get('location'), null)
     assert.equal(me.status, signedIn ? 200 : 401)

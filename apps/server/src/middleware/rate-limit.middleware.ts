@@ -10,22 +10,27 @@ export function createAuthRateLimiter(now = () => performance.now()) {
 
   return function checkAttempt(client: string) {
     const time = now()
+
     for (const [key, window] of windows) {
       if (window.expiresAt > time) {
         break
       }
+
       windows.delete(key)
     }
 
     const current = windows.get(client)
+
     if (!current) {
       windows.set(client, { attempts: 1, expiresAt: time + windowMs })
+
       return
     }
 
     if (current.attempts >= maxAttempts) {
       throw new RateLimitError(Math.ceil((current.expiresAt - time) / msPerSecond))
     }
+
     current.attempts += 1
   }
 }

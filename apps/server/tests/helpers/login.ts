@@ -51,5 +51,6 @@ export async function startLogin(context: TestContext, secureCookie = false) {
   function advance(ms: number) {
     now += ms
   }
+
   return { base, origin, post, me, advance, user, pool, target, sessions }
 }

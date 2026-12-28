@@ -52,13 +52,17 @@ export function registerAuthRoutes(router: Router, options: AuthOptions) {
 
   router.get(apiRoutes.auth.me, async (request, response) => {
     const session = await requireSession(request, sessions)
+
     if (!users) {
       throw new RequestError(requestErrorCodes.SERVICE_UNAVAILABLE)
     }
+
     const user = await users.findById(session.userId)
+
     if (!user) {
       throw new RequestError(requestErrorCodes.UNAUTHORIZED)
     }
+
     sendJson(response, 200, user)
   })
 }

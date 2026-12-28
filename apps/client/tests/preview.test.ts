@@ -24,6 +24,7 @@ await test('the preview serves the pages, form actions and approved assets', asy
   const address = server.address()
   assert.ok(address && typeof address === 'object')
   const origin = `http://127.0.0.1:${String(address.port)}`
+
   for (const [path, type] of Object.entries({
     '/': 'text/html',
     '/login': 'text/html',
@@ -44,6 +45,7 @@ await test('the preview serves the pages, form actions and approved assets', asy
     assert.equal(response.headers.get('content-type'), type + '; charset=utf-8')
     assert.ok((await response.text()).length > 0)
   }
+
   for (const page of ['login', 'register'] as const) {
     const html = await (await fetch(origin + '/' + page)).text()
     const form = html.match(/<form\b[^>]*>/)?.[0]
@@ -51,6 +53,7 @@ await test('the preview serves the pages, form actions and approved assets', asy
     assert.match(form, /method="post"/)
     assert.equal(form.match(/action="([^"]+)"/)?.[1], apiRoutes.auth[page])
   }
+
   const account = await fetch(origin + '/api/auth/me')
   assert.deepEqual(await account.json(), { id: 'preview', email: 'preview@example.com' })
   const logout = await fetch(origin + '/api/auth/logout', { method: 'POST' })
@@ -62,6 +65,7 @@ await test('the preview serves the pages, form actions and approved assets', asy
   assert.match(html, /<title>[^<]*Page not found[^<]*<\/title>/)
   assert.match(html, /<h1>Page not found<\/h1>/)
   assert.match(html, /<a [^>]*href="\/">Back to home<\/a>/)
+
   for (const path of [
     '/.env',
     '/server/.env',
@@ -76,5 +80,6 @@ await test('the preview serves the pages, form actions and approved assets', asy
   ]) {
     assert.equal((await fetch(origin + path)).status, 404, path)
   }
+
   assert.equal((await fetch(origin, { method: 'POST' })).status, 404)
 })

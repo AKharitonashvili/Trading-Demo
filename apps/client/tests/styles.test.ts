@@ -10,6 +10,7 @@ const eslint = new ESLint()
 async function lint(source: string, name = 'components.css') {
   const [result] = await eslint.lintText(source, { filePath: fileURLToPath(new URL(name, styles)) })
   assert.ok(result)
+
   return result.messages
 }
 
@@ -59,6 +60,7 @@ await test('component styles require shared colors, spacing, radii and motion', 
       declaration,
     )
   }
+
   assert.deepEqual(
     await lint('.card { margin: 0 auto; padding: var(--space-2); color: currentColor; }'),
     [],

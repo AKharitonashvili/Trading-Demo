@@ -28,11 +28,13 @@ await test('server architecture rules enforce roles and ignore type-only cycles'
       "import { type First } from './first.model.js'\nexport interface Second { next: First }",
     'tests/example.test.ts': 'type Fixture = string',
   }
+
   for (const [file, source] of Object.entries(fixtures)) {
     const target = join(root, file)
     await mkdir(dirname(target), { recursive: true })
     await writeFile(target, source)
   }
+
   await writeFile(
     join(root, 'tsconfig.json'),
     JSON.stringify({ compilerOptions: { module: 'NodeNext', strict: true } }),
@@ -45,8 +47,10 @@ await test('server architecture rules enforce roles and ignore type-only cycles'
   const results = await eslint.lintFiles(['apps/server/**/*.ts'])
   assert.equal(results.length, Object.keys(fixtures).length)
   const errors: string[] = []
+
   for (const result of results) {
     assert.equal(result.fatalErrorCount, 0, JSON.stringify(result.messages))
+
     for (const message of result.messages) {
       if (message.ruleId === 'backend/architecture') {
         errors.push(
@@ -57,6 +61,7 @@ await test('server architecture rules enforce roles and ignore type-only cycles'
       }
     }
   }
+
   assert.deepEqual(errors.sort(), [
     'src/middleware/body.middleware.ts model',
     'src/middleware/body.ts name',

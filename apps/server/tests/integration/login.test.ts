@@ -17,9 +17,11 @@ await test(
     assert.match(header, /^session=[a-f0-9]{64}; Path=\/; HttpOnly; SameSite=Lax$/)
     const cookie = header.split(';')[0]
     assert.ok(cookie)
+
     for (const invalid of [undefined, 'session=bad', 'other_' + cookie, cookie + '; ' + cookie]) {
       assert.equal((await me(invalid)).status, 401)
     }
+
     advance(hour - 1)
     const current = await me('theme=dark; ' + cookie)
     assert.equal(current.status, 200)
@@ -56,6 +58,7 @@ await test(
   async (context) => {
     const { post, me, pool, target } = await startLogin(context)
     assert.equal((await post({ email, password }, 'login', 'https://other.example')).status, 403)
+
     for (const body of [
       { email, password: 'WrongPassword' },
       { email: 'unknown@example.com', password },
@@ -67,6 +70,7 @@ await test(
       assert.equal(failed.headers.get('set-cookie'), null)
       assert.deepEqual(await failed.json(), { error: { code: 'INVALID_CREDENTIALS' } })
     }
+
     assert.equal((await me()).status, 401)
     assert.equal((await post({}, 'register')).status, 400)
     const limited = await post({ email, password })

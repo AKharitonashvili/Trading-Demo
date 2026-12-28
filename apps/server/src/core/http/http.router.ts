@@ -5,9 +5,11 @@ export function createRouter(): Router {
 
   function register(method: string, path: string, handler: Handler) {
     const methods = routes.get(path) ?? new Map<string, Handler>()
+
     if (methods.has(method)) {
       throw new Error(`Duplicate route: ${method} ${path}`)
     }
+
     methods.set(method, handler)
     routes.set(path, methods)
   }
@@ -15,11 +17,13 @@ export function createRouter(): Router {
   function match(method: string, url: string): RouteMatch {
     const [path = ''] = url.split('?', 1)
     const methods = routes.get(path)
+
     if (!methods) {
       return { path: null, status: 404, code: 'NOT_FOUND' }
     }
 
     const handler = methods.get(method)
+
     if (!handler) {
       return {
         path,
@@ -28,6 +32,7 @@ export function createRouter(): Router {
         allow: [...methods.keys()].join(', '),
       }
     }
+
     return { path, handler }
   }
 

@@ -20,16 +20,21 @@ import { missingPage, registerPageRoutes } from './modules/pages/pages.routes.js
 function sendRequestError(response: ServerResponse, error: unknown) {
   if (response.headersSent) {
     response.destroy()
+
     return
   }
+
   const failure =
     error instanceof RequestError ? error : new RequestError(requestErrorCodes.INTERNAL_ERROR)
+
   if (failure instanceof RateLimitError) {
     response.setHeader('Retry-After', failure.retryAfterSeconds)
   }
+
   if (!response.req.complete) {
     response.setHeader('Connection', 'close')
   }
+
   sendJson(response, failure.status, { error: { code: failure.code } })
 }
 
@@ -48,6 +53,7 @@ export function createAppServer(
     const url = request.url ?? ''
     const route = router.match(request.method ?? '', url)
     observeRequest(response, route.path)
+
     if ('handler' in route) {
       const body =
         request.method === 'GET' ? Promise.resolve(undefined) : readWriteBody(request, appOrigin)
@@ -56,16 +62,20 @@ export function createAppServer(
         .catch((error: unknown) => {
           sendRequestError(response, error)
         })
+
       return
     }
 
     if (route.status === 404 && request.method === 'GET' && !/^\/api(?:[/?]|$)/.test(url)) {
       missingPage(request, response)
+
       return
     }
+
     if (route.status === 405) {
       response.setHeader('Allow', route.allow)
     }
+
     sendJson(response, route.status, { error: { code: route.code } })
   })
 }
@@ -80,5 +90,6 @@ export function createApp(appOrigin: string, pool: Pool | undefined, env: NodeJS
     behindRender,
     secureCookie: behindRender || env.NODE_ENV === 'production' || appOrigin.startsWith('https:'),
   })
+
   return createAppServer(appOrigin, router, sessions)
 }

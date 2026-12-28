@@ -50,6 +50,7 @@ await test('POST and PATCH send JSON and leave cookies to the browser', async (c
       Accept: 'application/json',
       'Content-Type': 'application/json',
     })
+
     return [options.method, options.body]
   })
   assert.deepEqual(requests, [
@@ -61,6 +62,7 @@ await test('POST and PATCH send JSON and leave cookies to the browser', async (c
 
 await test('external and non-API targets are rejected before sending data', async (context) => {
   const stub = context.mock.method(globalThis, 'fetch', () => Promise.resolve(Response.json({})))
+
   for (const path of [
     'https://other.example/api/auth',
     '//other.example/api',
@@ -71,6 +73,7 @@ await test('external and non-API targets are rejected before sending data', asyn
     assert.equal(result.ok, false)
     assert.equal(result.code, 'REQUEST_FAILED')
   }
+
   assert.equal(stub.mock.callCount(), 0)
 })
 
@@ -103,6 +106,7 @@ await test('HTTP errors preserve status and use only local messages', async (con
   assert.equal(result.status, 403)
   assert.equal(result.code, 'INVALID_ORIGIN')
   assert.doesNotMatch(result.message, /script/)
+
   for (const code of ['<script>', 'constructor', '__proto__']) {
     stub.mock.mockImplementation(() =>
       Promise.resolve(Response.json({ error: { code } }, { status: 401 })),
@@ -117,6 +121,7 @@ await test('HTTP errors preserve status and use only local messages', async (con
 
 await test('login failures explain how to retry without revealing account details', async (context) => {
   const stub = context.mock.method(globalThis, 'fetch')
+
   for (const [status, code, message] of [
     [401, 'INVALID_CREDENTIALS', /email or password/],
     [429, 'RATE_LIMITED', /Wait a minute/],
@@ -134,6 +139,7 @@ await test('login failures explain how to retry without revealing account detail
 
 await test('registration errors use local messages for conflicts, limits and unavailable storage', async (context) => {
   const stub = context.mock.method(globalThis, 'fetch')
+
   for (const [status, code, message] of [
     [409, 'EMAIL_IN_USE', /already uses/],
     [429, 'RATE_LIMITED', /Wait a minute/],
@@ -152,6 +158,7 @@ await test('registration errors use local messages for conflicts, limits and una
 
 await test('malformed responses cannot become display text or successful data', async (context) => {
   const stub = context.mock.method(globalThis, 'fetch')
+
   for (const response of [
     new Response('<script>private</script>', { status: 502 }),
     new Response('{', { headers: { 'Content-Type': 'application/json' } }),

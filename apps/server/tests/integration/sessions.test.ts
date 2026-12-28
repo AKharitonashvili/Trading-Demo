@@ -12,8 +12,10 @@ import type { StoredDigestRow } from './models/database-fixtures.model.js'
 await test('persist independent sessions and enforce expiration and revocation', async (context) => {
   if (process.env.DATABASE_URL === undefined && process.env.TEST_DATABASE_URL === undefined) {
     context.skip('Set both database URLs to test sessions.')
+
     return
   }
+
   const { pool, schema, target } = await createTestSchema(context)
   const applied = await migrate(pool, undefined, schema)
   assert.ok(applied.includes('002_sessions.sql'))
@@ -38,6 +40,7 @@ await test('persist independent sessions and enforce expiration and revocation',
       const stored = await pool.query<StoredDigestRow>(`SELECT * FROM ${target}.sessions`)
       assert.equal(stored.rowCount, 3)
       const restarted = createSessionService(createSessionsRepository(pool, schema), () => time)
+
       for (const [issued, user] of [
         [first, alex],
         [second, alex],
@@ -52,6 +55,7 @@ await test('persist independent sessions and enforce expiration and revocation',
           expiresAt: issued.expiresAt,
         })
       }
+
       for (const invalid of [
         undefined,
         null,
@@ -109,9 +113,11 @@ await test('persist independent sessions and enforce expiration and revocation',
       assert.deepEqual((await active())?.expiresAt, device.expiresAt)
       time += 1
       const concurrent = await Promise.all([active(), active()])
+
       for (const session of concurrent) {
         assert.equal(session?.expiresAt.getTime(), start + 65 * minute)
       }
+
       time = start + 9 * minute
       assert.equal((await active())?.expiresAt.getTime(), start + 65 * minute)
       time = start + 60 * minute
@@ -129,9 +135,11 @@ await test('persist independent sessions and enforce expiration and revocation',
     const deadline = start + 24 * hour
     const device = await sessions.issue(alex.id)
     const active = () => sessions.resolve(device.token, 'user')
+
     for (time = start + hour / 2; time < deadline; time += hour / 2) {
       assert.equal((await active())?.expiresAt.getTime(), Math.min(time + hour, deadline))
     }
+
     time = deadline - 1
     assert.equal((await active())?.expiresAt.getTime(), deadline)
     time = deadline

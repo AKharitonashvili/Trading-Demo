@@ -4,9 +4,11 @@ function requestLevel({ status, outcome }: RequestLog) {
   if (status !== null && status >= 500) {
     return 'ERROR'
   }
+
   if (outcome === 'interrupted' || (status !== null && status >= 400)) {
     return 'WARN'
   }
+
   return 'INFO'
 }
 

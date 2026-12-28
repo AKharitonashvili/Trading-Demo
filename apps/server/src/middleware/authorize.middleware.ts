@@ -10,6 +10,7 @@ export function authorizePage(
   return async (request, response) => {
     const session = await resolveSession(request, sessions)
     const handler = session ? signedIn : guest
+
     return handler(request, response)
   }
 }
