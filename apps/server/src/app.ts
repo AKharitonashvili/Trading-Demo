@@ -3,6 +3,7 @@ import type { Pool } from 'pg'
 import { createServer, type ServerResponse } from 'node:http'
 
 import { apiRoutes } from './config/api-routes.config.js'
+import { createPreferencesRepository } from './modules/preferences/repositories/preferences.repository.js'
 import { createRouter } from './core/http/http.router.js'
 import { createSessionService } from './modules/auth/services/session.service.js'
 import { createSessionsRepository } from './modules/auth/repositories/sessions.repository.js'
@@ -11,6 +12,7 @@ import { loadConfig } from './config/environment.config.js'
 import { observeRequest } from './middleware/request-logger.middleware.js'
 import { readWriteBody } from './middleware/body.middleware.js'
 import { registerAuthRoutes } from './modules/auth/auth.routes.js'
+import { registerPreferencesRoutes } from './modules/preferences/preferences.routes.js'
 import { sendJson } from './core/http/http.response.js'
 import type { SessionService } from './modules/auth/models/auth.model.js'
 import { RateLimitError, RequestError, requestErrorCodes } from './core/http/http.errors.js'
@@ -89,6 +91,11 @@ export function createApp(appOrigin: string, pool: Pool | undefined, env: NodeJS
     sessions,
     behindRender,
     secureCookie: behindRender || env.NODE_ENV === 'production' || appOrigin.startsWith('https:'),
+  })
+
+  registerPreferencesRoutes(router, {
+    sessions,
+    preferences: pool && createPreferencesRepository(pool),
   })
 
   return createAppServer(appOrigin, router, sessions)

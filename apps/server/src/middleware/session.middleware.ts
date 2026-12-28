@@ -1,5 +1,6 @@
 import type { IncomingMessage } from 'node:http'
 
+import type { SessionActivity } from '../modules/auth/models/session.model.js'
 import type { SessionService } from '../modules/auth/models/auth.model.js'
 import { RequestError, requestErrorCodes } from '../core/http/http.errors.js'
 
@@ -16,6 +17,7 @@ export function expiredSessionCookie(secure: boolean) {
 export async function resolveSession(
   request: IncomingMessage,
   sessions: SessionService | undefined,
+  activity?: SessionActivity,
 ) {
   const cookies = request.headers.cookie
     ?.split(';')
@@ -30,14 +32,15 @@ export async function resolveSession(
     throw new RequestError(requestErrorCodes.SERVICE_UNAVAILABLE)
   }
 
-  return sessions.resolve(cookies[0].slice(prefix.length))
+  return sessions.resolve(cookies[0].slice(prefix.length), activity)
 }
 
 export async function requireSession(
   request: IncomingMessage,
   sessions: SessionService | undefined,
+  activity?: SessionActivity,
 ) {
-  const session = await resolveSession(request, sessions)
+  const session = await resolveSession(request, sessions, activity)
 
   if (!session) {
     throw new RequestError(requestErrorCodes.UNAUTHORIZED)

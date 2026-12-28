@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto'
 
+import { sessionActivity } from '../constants/session.constants.js'
 import type { SessionsRepository } from '../models/repositories.model.js'
 import type { IssuedSession, SessionActivity } from '../models/session.model.js'
 
@@ -22,7 +23,7 @@ export function createSessionService(sessions: SessionsRepository, now = Date.no
     return { token, expiresAt }
   }
 
-  async function resolve(token: unknown, activity: SessionActivity = 'passive') {
+  async function resolve(token: unknown, activity: SessionActivity = sessionActivity.passive) {
     if (
       typeof token !== 'string' ||
       token.length !== tokenBytes * 2 ||
@@ -33,7 +34,7 @@ export function createSessionService(sessions: SessionsRepository, now = Date.no
 
     const timestamp = now()
     const refresh =
-      activity === 'user'
+      activity === sessionActivity.user
         ? {
             expiresAt: new Date(timestamp + idleTimeoutMs),
             refreshBefore: new Date(timestamp + idleTimeoutMs - refreshIntervalMs),

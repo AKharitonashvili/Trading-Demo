@@ -363,14 +363,14 @@ Implement protected GET and PATCH /api/preferences.
 
 **Depends on** 13, 21, 26 · **Scope** M · `apps/server/src/modules/preferences/preferences.routes.ts`, `apps/server/src/modules/preferences/controllers/preferences.controller.ts`, `apps/server/tests/integration/preferences.test.ts`
 
-- [ ] Partial updates preserve the omitted setting and return the resulting pair.
-- [ ] Unknown fields and invalid values fail with 400. Guests receive 401.
-- [ ] **Verify** Patch theme alone and verify persisted language and account isolation.
+- [x] Partial updates preserve the omitted setting and return the resulting pair.
+- [x] Unknown fields and invalid values fail with 400. Guests receive 401.
+- [x] **Verified locally** Updating the theme preserved the saved language and left a second account unchanged.
 
 **Checkpoint after task 27**
 
-- [ ] Check the private dashboard, update one setting and confirm a second account keeps its defaults.
-- [ ] Complete the checkpoint checks above and review results.
+- [x] Check the private dashboard, update one setting and confirm a second account keeps its defaults.
+- [x] Verified in two Chrome sessions using local PostgreSQL. The API returned the saved preferences after reload and rejected reads after logout.
 
 ## Display settings
 

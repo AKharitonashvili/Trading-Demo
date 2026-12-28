@@ -219,6 +219,8 @@ The [page guard](../../apps/server/src/middleware/authorize.middleware.ts) check
 
 ## Preferences
 
+The [preferences routes](../../apps/server/src/modules/preferences/preferences.routes.ts) use the session cookie for both requests. Reads and invalid updates leave the idle deadline unchanged. A valid PATCH counts as user activity under the existing five-minute refresh rule. The [controller](../../apps/server/src/modules/preferences/controllers/preferences.controller.ts) passes the session user ID to the repository. Both successful responses return HTTP 200 with the full settings and `Cache-Control: no-store`.
+
 ```mermaid
 flowchart LR
     G["Guest settings"] -->|Login| R["GET /api/preferences"]
