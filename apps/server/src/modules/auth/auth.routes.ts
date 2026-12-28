@@ -6,7 +6,6 @@ import { createAuthRateLimiter } from '../../middleware/rate-limit.middleware.js
 import { loginAccount } from './controllers/login.controller.js'
 import { logout } from './controllers/logout.controller.js'
 import { registerAccount } from './controllers/register.controller.js'
-import { RequestError } from '../../core/http/http.errors.js'
 import type { Router } from '../../shared/models/router.model.js'
 import { sendJson } from '../../core/http/http.response.js'
 import {
@@ -15,6 +14,7 @@ import {
   sessionCookie,
 } from '../../middleware/session.middleware.js'
 
+import { RequestError, requestErrorCodes } from '../../core/http/http.errors.js'
 export function registerAuthRoutes(router: Router, options: AuthOptions) {
   const { users, sessions, behindRender, secureCookie } = options
   const checkAttempt = createAuthRateLimiter()
@@ -52,11 +52,11 @@ export function registerAuthRoutes(router: Router, options: AuthOptions) {
   router.get('/api/auth/me', async (request, response) => {
     const session = await requireSession(request, sessions)
     if (!users) {
-      throw new RequestError('SERVICE_UNAVAILABLE')
+      throw new RequestError(requestErrorCodes.SERVICE_UNAVAILABLE)
     }
     const user = await users.findById(session.userId)
     if (!user) {
-      throw new RequestError('UNAUTHORIZED')
+      throw new RequestError(requestErrorCodes.UNAUTHORIZED)
     }
     sendJson(response, 200, user)
   })

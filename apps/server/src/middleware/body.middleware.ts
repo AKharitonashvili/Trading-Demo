@@ -1,7 +1,7 @@
 import type { IncomingMessage } from 'node:http'
 
-import { RequestError } from '../core/http/http.errors.js'
 import { requireOrigin } from './origin.middleware.js'
+import { RequestError, requestErrorCodes } from '../core/http/http.errors.js'
 
 export const maxBodyBytes = 16 * 1024
 const jsonType = /^application\/json(?:\s*;\s*charset\s*=\s*(?:utf-8|"utf-8"))?$/i
@@ -15,21 +15,21 @@ export async function readWriteBody(request: IncomingMessage, appOrigin: string)
     !jsonType.test(type.trim()) ||
     encoding.toLowerCase() !== 'identity'
   ) {
-    throw new RequestError('UNSUPPORTED_MEDIA_TYPE')
+    throw new RequestError(requestErrorCodes.UNSUPPORTED_MEDIA_TYPE)
   }
   if (Number(request.headers['content-length']) > maxBodyBytes) {
-    throw new RequestError('PAYLOAD_TOO_LARGE')
+    throw new RequestError(requestErrorCodes.PAYLOAD_TOO_LARGE)
   }
 
   const chunks: Buffer[] = []
   let size = 0
   for await (const chunk of request.iterator({ destroyOnReturn: false })) {
     if (!Buffer.isBuffer(chunk)) {
-      throw new RequestError('INVALID_JSON')
+      throw new RequestError(requestErrorCodes.INVALID_JSON)
     }
     size += chunk.length
     if (size > maxBodyBytes) {
-      throw new RequestError('PAYLOAD_TOO_LARGE')
+      throw new RequestError(requestErrorCodes.PAYLOAD_TOO_LARGE)
     }
     chunks.push(chunk)
   }
@@ -38,6 +38,6 @@ export async function readWriteBody(request: IncomingMessage, appOrigin: string)
     const text = new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks, size))
     return JSON.parse(text) as unknown
   } catch {
-    throw new RequestError('INVALID_JSON')
+    throw new RequestError(requestErrorCodes.INVALID_JSON)
   }
 }

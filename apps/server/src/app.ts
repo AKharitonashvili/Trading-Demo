@@ -12,7 +12,7 @@ import { readWriteBody } from './middleware/body.middleware.js'
 import { registerAuthRoutes } from './modules/auth/auth.routes.js'
 import { sendJson } from './core/http/http.response.js'
 import type { SessionService } from './modules/auth/models/auth.model.js'
-import { RateLimitError, RequestError } from './core/http/http.errors.js'
+import { RateLimitError, RequestError, requestErrorCodes } from './core/http/http.errors.js'
 
 import { missingPage, registerPageRoutes } from './modules/pages/pages.routes.js'
 
@@ -21,7 +21,8 @@ function sendRequestError(response: ServerResponse, error: unknown) {
     response.destroy()
     return
   }
-  const failure = error instanceof RequestError ? error : new RequestError('INTERNAL_ERROR')
+  const failure =
+    error instanceof RequestError ? error : new RequestError(requestErrorCodes.INTERNAL_ERROR)
   if (failure instanceof RateLimitError) {
     response.setHeader('Retry-After', failure.retryAfterSeconds)
   }

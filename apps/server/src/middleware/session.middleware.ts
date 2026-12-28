@@ -1,7 +1,7 @@
 import type { IncomingMessage } from 'node:http'
 
-import { RequestError } from '../core/http/http.errors.js'
 import type { SessionService } from '../modules/auth/models/auth.model.js'
+import { RequestError, requestErrorCodes } from '../core/http/http.errors.js'
 
 const prefix = 'session='
 
@@ -25,7 +25,7 @@ export async function resolveSession(
     return null
   }
   if (!sessions) {
-    throw new RequestError('SERVICE_UNAVAILABLE')
+    throw new RequestError(requestErrorCodes.SERVICE_UNAVAILABLE)
   }
   return sessions.resolve(cookies[0].slice(prefix.length))
 }
@@ -36,7 +36,7 @@ export async function requireSession(
 ) {
   const session = await resolveSession(request, sessions)
   if (!session) {
-    throw new RequestError('UNAUTHORIZED')
+    throw new RequestError(requestErrorCodes.UNAUTHORIZED)
   }
   return session
 }
