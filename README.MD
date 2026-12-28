@@ -31,6 +31,8 @@ npm run dev
 
 Open **[127.0.0.1:3000](http://127.0.0.1:3000/)**. You should see the sign-in page. Try the theme switch or open the [health check](http://127.0.0.1:3000/api/health). Press **Ctrl+C** to stop the server.
 
+To change the local address, set `HOST` and `PORT` in `apps/server/.env` and restart. Both are optional. See the [development guide](docs/development.md).
+
 ### Enable accounts
 
 Registration and sessions need PostgreSQL. Follow the [database setup guide](docs/database.md) to configure local PostgreSQL or Neon in `apps/server/.env`. Check that `DATABASE_URL` points to your development database before running migrations.
