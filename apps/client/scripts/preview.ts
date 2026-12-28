@@ -6,6 +6,7 @@ const assets = new Map<string, [string, string]>([
   ['/login', ['src/pages/login.html', 'text/html']],
   ['/register', ['src/pages/register.html', 'text/html']],
   ['/images/market.svg', ['src/images/market.svg', 'image/svg+xml']],
+  ['/js/login.js', ['dist/js/login.js', 'text/javascript']],
   ['/js/register.js', ['dist/js/register.js', 'text/javascript']],
   ['/js/api.js', ['dist/js/api.js', 'text/javascript']],
   ['/404', ['src/pages/404.html', 'text/html']],

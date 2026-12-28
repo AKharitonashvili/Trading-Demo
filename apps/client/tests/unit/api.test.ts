@@ -115,6 +115,23 @@ await test('HTTP errors preserve status and use only local messages', async (con
   }
 })
 
+await test('login failures explain how to retry without revealing account details', async (context) => {
+  const stub = context.mock.method(globalThis, 'fetch')
+  for (const [status, code, message] of [
+    [401, 'INVALID_CREDENTIALS', /email or password/],
+    [429, 'RATE_LIMITED', /Wait a minute/],
+  ] as const) {
+    stub.mock.mockImplementation(() =>
+      Promise.resolve(Response.json({ error: { code, message: 'private' } }, { status })),
+    )
+    const result = await api.post('/api/auth/login')
+    assert.equal(result.ok, false)
+    assert.equal(result.code, code)
+    assert.match(result.message, message)
+    assert.doesNotMatch(result.message, /private/)
+  }
+})
+
 await test('registration errors use local messages for conflicts, limits and unavailable storage', async (context) => {
   const stub = context.mock.method(globalThis, 'fetch')
   for (const [status, code, message] of [

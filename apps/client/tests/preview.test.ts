@@ -19,6 +19,7 @@ await test('the preview serves the login and missing pages and their approved as
     '/login': 'text/html',
     '/register': 'text/html',
     '/images/market.svg': 'image/svg+xml',
+    '/js/login.js': 'text/javascript',
     '/js/register.js': 'text/javascript',
     '/js/api.js': 'text/javascript',
     '/css/global.css': 'text/css',

@@ -1,0 +1,68 @@
+import { api } from './api.js'
+
+function setupLogin(form: HTMLFormElement) {
+  const fields = form.querySelector('fieldset')
+  const email = form.querySelector<HTMLInputElement>('#email')
+  const password = form.querySelector<HTMLInputElement>('#password')
+  const button = form.querySelector('button')
+  const feedback = form.querySelector<HTMLElement>('[role="alert"]')
+  const progress = form.querySelector<HTMLElement>('[role="status"]')
+  if (!fields || !email || !password || !button || !feedback || !progress) {
+    throw new Error('Missing login controls')
+  }
+  const label = button.textContent
+
+  const reset = () => {
+    fields.disabled = false
+    button.textContent = label
+    feedback.textContent = ''
+    progress.textContent = ''
+  }
+
+  const submit = async () => {
+    if (fields.disabled) {
+      return
+    }
+    fields.disabled = true
+    feedback.textContent = ''
+    button.textContent = 'Signing in…'
+    progress.textContent = button.textContent
+    const result = await api.post('/api/auth/login', {
+      email: email.value,
+      password: password.value,
+    })
+    if (result.ok && result.status === 200) {
+      password.value = ''
+      window.location.replace('/market')
+      return
+    }
+    reset()
+    feedback.textContent = result.ok ? 'Unexpected response. Please try again.' : result.message
+    if (!result.ok && result.code === 'INVALID_CREDENTIALS') {
+      password.value = ''
+      password.focus()
+    } else {
+      button.focus()
+    }
+  }
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault()
+    submit().catch(() => {
+      reset()
+      feedback.textContent = 'Could not sign in. Please try again.'
+      button.focus()
+    })
+  })
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+      reset()
+    }
+  })
+  reset()
+}
+
+const form = document.querySelector<HTMLFormElement>('#login')
+if (form) {
+  setupLogin(form)
+}
