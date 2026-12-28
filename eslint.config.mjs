@@ -6,6 +6,7 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 import cssBlockSpacing from './tooling/eslint/css-block-spacing.mjs'
 import designTokens from './tooling/eslint/design-tokens.mjs'
 import serverArchitecture from './tooling/eslint/server-architecture.mjs'
+import statementSpacing from './tooling/eslint/statement-spacing.mjs'
 
 export default defineConfig(
   {
@@ -72,6 +73,7 @@ export default defineConfig(
   },
   {
     files: ['**/*.{ts,mts,cts}'],
+    plugins: { project: { rules: { 'statement-spacing': statementSpacing } } },
     extends: [tseslint.configs.strictTypeChecked],
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
@@ -82,6 +84,7 @@ export default defineConfig(
       '@typescript-eslint/no-unused-vars': ['error', { args: 'all', argsIgnorePattern: '^_' }],
       '@typescript-eslint/switch-exhaustiveness-check': 'error',
       '@typescript-eslint/use-unknown-in-catch-callback-variable': 'error',
+      'project/statement-spacing': 'error',
     },
   },
 )
