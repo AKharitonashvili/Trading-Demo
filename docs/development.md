@@ -100,7 +100,9 @@ Run `npm run build` and `npm test --workspace apps/client` to check the client w
 
 Group related declarations in a named model file. Keep credentials, database rows and session internals inside the server. Import types with `import type`.
 
-Custom ESLint rules live in [tooling/eslint](../tooling/eslint/). The root ESLint configuration checks client styles and server architecture.
+Custom ESLint rules live in [tooling/eslint](../tooling/eslint/). The root ESLint configuration checks TypeScript spacing, client styles and server architecture.
+
+Run `npm run lint:fix` to add blank lines around type declarations, interfaces, and control-flow blocks, and before returns that follow another statement. Consecutive variables and fields stay together. Run `npm run format` afterward. Prettier preserves these blank lines.
 
 One root lockfile pins all three npm workspaces. Run commands from the root. Keep credentials in the server workspace. Register public files individually in [the page routes](../apps/server/src/modules/pages/pages.routes.ts).
 

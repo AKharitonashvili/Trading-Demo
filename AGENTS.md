@@ -95,6 +95,7 @@ Use Mentor mode by default for learning and open-ended questions. Follow an expl
 ## Code Quality
 
 - Keep local ESLint rules in `tooling/eslint/`. Always follow the root [ESLint configuration](eslint.config.mjs) and [Prettier configuration](.prettierrc.json) when generating, editing or reviewing code. Use the installed project versions. Prettier owns formatting and ESLint enforces code quality and TypeScript safety.
+- In TypeScript, separate type declarations and control-flow blocks from neighboring statements, and leave a blank line before a return that follows another statement. Run `npm run lint:fix` to insert missing lines before formatting with Prettier.
 - Format edited files with `npx prettier --write <paths>` and run `npm run check` from the repository root before handing off code. Run the applicable build and tests separately. Fix violations introduced by your work and report pre-existing failures without rewriting unrelated files.
 - Never bypass Git hooks, suppress lint errors, relax rules or exclude files just to pass checks. Preserve partial staging. Do not stage files or create a commit unless asked.
 
