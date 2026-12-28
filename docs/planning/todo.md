@@ -304,9 +304,9 @@ Submit credentials and link visitors to registration.
 
 **Depends on** 14, 18, 21 · **Scope** S · `apps/client/src/pages/login.html`, `apps/client/src/login.ts`
 
-- [ ] Valid login navigates to /market.
-- [ ] Invalid credentials and throttling show accessible feedback and permit retry.
-- [ ] **Verify** Try a wrong password then sign in without reloading the form.
+- [x] Valid login navigates to /market.
+- [x] Invalid credentials and throttling show accessible feedback and permit retry.
+- [x] **Verified locally** Chrome showed the wrong-password alert and a simulated 429, then signed in without a form reload. The session survived a market page refresh.
 
 ### Task 23 · BE · Invalidate logout sessions
 

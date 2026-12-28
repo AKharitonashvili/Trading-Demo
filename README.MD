@@ -8,9 +8,9 @@ This is a learning project. You can trace a request from a browser form through 
 
 ## What works today
 
-- **In the browser** you can switch themes and create an account. The sign-in form is still disabled.
-- **Through the API** you can sign in and check your session. Signed-in visitors can open `/market`, which currently shows a placeholder.
-- **Coming next** are browser sign-in, logout, saved preferences and live market charts.
+- **In the browser** you can switch themes, create an account and sign in. The protected `/market` page currently shows a placeholder.
+- **Through the API** you can check your session with `GET /api/auth/me`.
+- **Coming next** are logout, saved preferences and live market charts.
 
 ## Run locally
 
@@ -39,7 +39,7 @@ npm run migrate
 npm start
 ```
 
-[Create an account](http://127.0.0.1:3000/register), then [verify login with PowerShell](docs/database.md#verify-login).
+[Create an account](http://127.0.0.1:3000/register), then sign in with the same email and password. Refresh the Market page to check that you stay signed in. See [login checks](docs/database.md#verify-login) for more detail.
 
 ## Stack
 

@@ -25,6 +25,7 @@ await test('public pages and assets share the API origin', async (context) => {
     assert.match(login.headers.get('content-security-policy') ?? '', /script-src 'self';/)
     const html = await login.text()
     assert.match(html, /<h1[^>]*>Sign in<\/h1>/)
+    assert.match(html, /src="\/js\/login\.js"/)
     assert.match(html, /<\/html>\s*$/)
   })
 
@@ -33,6 +34,7 @@ await test('public pages and assets share the API origin', async (context) => {
       '/css/global.css': 'text/css',
       '/css/components.css': 'text/css',
       '/js/main.js?v=1': 'text/javascript',
+      '/js/login.js': 'text/javascript',
     })) {
       const response = await fetch(origin + path)
       assert.equal(response.status, 200, path)

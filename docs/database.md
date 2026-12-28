@@ -89,6 +89,8 @@ Success returns an empty 201 without a session. Invalid credentials return 400 (
 
 ### Verify login
 
+On the full server, open [Sign in](http://127.0.0.1:3000/login) with a registered test account. Try a wrong password. The email should stay filled and focus should return to the password field. Enter the correct password and press Enter without reloading. Expect the Market heading to remain visible after a refresh. Open `/market` in a separate private browser session to check the guest redirect.
+
 Run `npm run test:integration` after building with both database URLs configured. The login tests register a fixture account in an isolated schema, replay its cookie and check expiry and revocation.
 
 For a manual check, start the full server and [register a test account](#account-registration). Run this in PowerShell with the same test credentials. The web session keeps the cookie for the second request.
