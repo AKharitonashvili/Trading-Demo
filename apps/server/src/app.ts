@@ -2,6 +2,7 @@ import type { HealthResponse } from '@trading-demo/shared'
 import type { Pool } from 'pg'
 import { createServer, type ServerResponse } from 'node:http'
 
+import { apiRoutes } from './config/api-routes.config.js'
 import { createRouter } from './core/http/http.router.js'
 import { createSessionService } from './modules/auth/services/session.service.js'
 import { createSessionsRepository } from './modules/auth/repositories/sessions.repository.js'
@@ -38,7 +39,7 @@ export function createAppServer(
   sessions?: SessionService,
 ) {
   registerPageRoutes(router, sessions)
-  router.get('/api/health', (_request, response) => {
+  router.get(apiRoutes.health, (_request, response) => {
     const health: HealthResponse = { status: 'ok' }
     sendJson(response, 200, health)
   })
