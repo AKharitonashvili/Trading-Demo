@@ -70,6 +70,36 @@ await test('page redirects and API access follow the same session', { skip }, as
   const other = await sessions.issue(user.id)
   const session = await sessions.resolve(other.token)
   assert.ok(session)
+  const lookup = context.mock.method(users, 'findById', () => Promise.resolve(null))
+  const missing = await fetch(origin + '/api/auth/me', {
+    headers: { cookie: 'session=' + other.token },
+  })
+  assert.equal(missing.status, 401)
+  assert.deepEqual(await missing.json(), { error: { code: 'UNAUTHORIZED' } })
+  lookup.mock.restore()
   await sessions.revoke(session.tokenDigest)
   await checkAccess('session=' + other.token, false)
+})
+
+await test('account lookup reports unavailable session storage', async (context) => {
+  const router = createRouter()
+  registerAuthRoutes(router, {
+    users: undefined,
+    sessions: undefined,
+    behindRender: false,
+    secureCookie: false,
+  })
+  const server = createAppServer('http://localhost', router)
+  context.after(() => {
+    server.close()
+  })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const address = server.address()
+  assert.ok(address && typeof address === 'object')
+  const result = await fetch(`http://127.0.0.1:${String(address.port)}/api/auth/me`, {
+    headers: { cookie: 'session=example' },
+  })
+  assert.equal(result.status, 503)
+  assert.deepEqual(await result.json(), { error: { code: 'SERVICE_UNAVAILABLE' } })
 })

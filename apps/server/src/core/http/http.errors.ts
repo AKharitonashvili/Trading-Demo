@@ -1,5 +1,19 @@
 import type { RequestErrorCode } from '@trading-demo/shared'
 
+export const requestErrorCodes = {
+  INVALID_JSON: 'INVALID_JSON',
+  INVALID_INPUT: 'INVALID_INPUT',
+  INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
+  UNAUTHORIZED: 'UNAUTHORIZED',
+  INVALID_ORIGIN: 'INVALID_ORIGIN',
+  EMAIL_IN_USE: 'EMAIL_IN_USE',
+  PAYLOAD_TOO_LARGE: 'PAYLOAD_TOO_LARGE',
+  UNSUPPORTED_MEDIA_TYPE: 'UNSUPPORTED_MEDIA_TYPE',
+  RATE_LIMITED: 'RATE_LIMITED',
+  INTERNAL_ERROR: 'INTERNAL_ERROR',
+  SERVICE_UNAVAILABLE: 'SERVICE_UNAVAILABLE',
+} as const satisfies { [Code in RequestErrorCode]: Code }
+
 const statusByCode: Record<RequestErrorCode, number> = {
   INVALID_JSON: 400,
   INVALID_INPUT: 400,
@@ -25,6 +39,6 @@ export class RequestError extends Error {
 
 export class RateLimitError extends RequestError {
   constructor(readonly retryAfterSeconds: number) {
-    super('RATE_LIMITED')
+    super(requestErrorCodes.RATE_LIMITED)
   }
 }
