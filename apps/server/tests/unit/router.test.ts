@@ -29,6 +29,7 @@ await test('matches the exact path and method independently of query parameters'
 await test('similar paths and query values cannot select a registered route', () => {
   const router = createRouter()
   router.get('/api/health', () => undefined)
+
   for (const path of ['/api/health/', '/api/healthcheck', '/api/Health', '/?next=/api/health']) {
     assert.deepEqual(router.match('GET', path), { path: null, status: 404, code: 'NOT_FOUND' })
   }

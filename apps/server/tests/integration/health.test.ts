@@ -25,6 +25,7 @@ await test('health is public and returns only the server status', async (context
     assert.equal(response.headers.get('cache-control'), 'no-store')
     assert.deepEqual(await response.json(), { status: 'ok' })
   }
+
   const unsupported = await fetch(url, { method: 'POST' })
   assert.equal(unsupported.status, 405)
   assert.equal(unsupported.headers.get('allow'), 'GET')
@@ -33,9 +34,11 @@ await test('health is public and returns only the server status', async (context
 
 await test('PORT defaults only when missing and accepts decimal ports in range', () => {
   assert.equal(loadConfig({}).port, 3000)
+
   for (const port of [1, 8080, 65535]) {
     assert.equal(loadConfig({ PORT: String(port) }).port, port)
   }
+
   for (const value of ['', ' ', '-1', '0', '65536', '3.5', '3e3', '0xff', '3000abc']) {
     assert.throws(() => loadConfig({ PORT: value }), /Invalid PORT/)
   }

@@ -23,14 +23,19 @@ export function serveFile(file: string, type: AssetContentType, status = 200) {
       if (error) {
         if (error.code === 'ENOENT') {
           response.writeHead(404, { 'Cache-Control': 'no-store' }).end()
+
           return
         }
+
         response.writeHead(500, { 'Cache-Control': 'no-store' }).end('Unable to load resource')
+
         return
       }
+
       if (type === 'text/html') {
         response.setHeader('Content-Security-Policy', pagePolicy)
       }
+
       response.writeHead(status, {
         'Content-Type': type + '; charset=utf-8',
         'X-Content-Type-Options': 'nosniff',

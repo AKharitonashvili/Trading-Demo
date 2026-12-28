@@ -13,6 +13,7 @@ for (const secure of [false, true]) {
       assert.equal(result.status, 200)
       const cookie = result.headers.get('set-cookie')?.split(';')[0]
       assert.ok(cookie)
+
       return cookie
     }
 

@@ -10,6 +10,7 @@ await test('the allowed origin follows the port or an explicit HTTP origin', () 
     loadConfig({ APP_ORIGIN: 'https://Demo.example:443/' }).appOrigin,
     'https://demo.example',
   )
+
   for (const value of [
     '',
     'null',
@@ -39,6 +40,7 @@ await test('Render uses its assigned port and public origin while local servers 
 await test('origin checks require an exact scheme, hostname and port', () => {
   const allowed = 'https://demo.example'
   requireOrigin(allowed, allowed)
+
   for (const value of [
     undefined,
     '',

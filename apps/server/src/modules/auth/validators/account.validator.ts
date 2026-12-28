@@ -15,10 +15,13 @@ function validEmail(email: string) {
   if (email.length > maxEmailLength) {
     return false
   }
+
   const [local, domain, extra] = email.split('@')
+
   if (!local || !domain || extra !== undefined || local.length > maxLocalLength) {
     return false
   }
+
   if (
     !localPart.test(local) ||
     local.startsWith('.') ||
@@ -27,12 +30,15 @@ function validEmail(email: string) {
   ) {
     return false
   }
+
   const labels = domain.split('.')
+
   return labels.length > 1 && labels.every((label) => domainLabel.test(label))
 }
 
 export function validPassword(password: string) {
   const length = Array.from(password).length
+
   return (
     length >= minPasswordLength &&
     length <= maxPasswordLength &&
@@ -44,12 +50,16 @@ export function validateCredentials(input: unknown): AccountCredentials | null {
   if (!input || typeof input !== 'object' || !('email' in input) || !('password' in input)) {
     return null
   }
+
   if (typeof input.email !== 'string' || typeof input.password !== 'string') {
     return null
   }
+
   const email = normalizeEmail(input.email)
+
   if (!validEmail(email) || !validPassword(input.password)) {
     return null
   }
+
   return { email, password: input.password }
 }

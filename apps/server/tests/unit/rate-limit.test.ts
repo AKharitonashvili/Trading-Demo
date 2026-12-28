@@ -16,15 +16,19 @@ await test('attempts expire independently and blocked retries never extend a win
         error instanceof RateLimitError && error.retryAfterSeconds === retryAfterSeconds,
     )
   }
+
   for (let attempt = 0; attempt < 5; attempt += 1) {
     checkAttempt('first')
   }
+
   expectBlocked('first', 60)
 
   time = 10_500
+
   for (let attempt = 0; attempt < 5; attempt += 1) {
     checkAttempt('second')
   }
+
   expectBlocked('first', 50)
   time = 59_999
   expectBlocked('first', 1)

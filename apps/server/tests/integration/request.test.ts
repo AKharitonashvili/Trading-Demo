@@ -66,6 +66,7 @@ await test('write routes validate requests before invoking handlers', async (con
       for (const body of ['', '{', new Uint8Array([34, 255, 34])]) {
         await reject(await fetch(url, { method: 'PATCH', headers, body }), 400, 'INVALID_JSON')
       }
+
       for (const type of ['text/plain', 'application/jsonp', 'application/json; charset=ascii']) {
         await reject(
           await fetch(url, {
@@ -77,6 +78,7 @@ await test('write routes validate requests before invoking handlers', async (con
           'UNSUPPORTED_MEDIA_TYPE',
         )
       }
+
       await reject(
         await fetch(url, { method: 'POST', headers: { origin } }),
         415,
@@ -109,9 +111,11 @@ await test('write routes validate requests before invoking handlers', async (con
     assert.equal(response.statusCode, 413)
     response.setEncoding('utf8')
     let body = ''
+
     for await (const chunk of response) {
       body += String(chunk)
     }
+
     assert.deepEqual(JSON.parse(body), { error: { code: 'PAYLOAD_TOO_LARGE' } })
     assert.deepEqual(received, [])
   })
@@ -133,14 +137,17 @@ await test('write routes validate requests before invoking handlers', async (con
 
   await context.test('login and registration share a limit and return retry timing', async () => {
     const post = (path: string) => fetch(base + path, { method: 'POST', headers, body: '{}' })
+
     for (let attempt = 0; attempt < 5; attempt += 1) {
       assert.equal((await post('/api/auth/login')).status, 204)
     }
+
     for (const path of ['/api/auth/register', '/api/auth/login']) {
       const response = await post(path)
       await reject(response, 429, 'RATE_LIMITED')
       assert.equal(response.headers.get('retry-after'), '60')
     }
+
     assert.equal((await post('/write')).status, 204)
   })
 

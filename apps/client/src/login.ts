@@ -8,9 +8,11 @@ function setupLogin(form: HTMLFormElement) {
   const button = form.querySelector('button')
   const feedback = form.querySelector<HTMLElement>('[role="alert"]')
   const progress = form.querySelector<HTMLElement>('[role="status"]')
+
   if (!fields || !email || !password || !button || !feedback || !progress) {
     throw new Error('Missing login controls')
   }
+
   const label = button.textContent
 
   const reset = () => {
@@ -24,6 +26,7 @@ function setupLogin(form: HTMLFormElement) {
     if (fields.disabled) {
       return
     }
+
     fields.disabled = true
     feedback.textContent = ''
     button.textContent = 'Signing in…'
@@ -32,13 +35,17 @@ function setupLogin(form: HTMLFormElement) {
       email: email.value,
       password: password.value,
     })
+
     if (result.ok && result.status === 200) {
       password.value = ''
       window.location.replace('/market')
+
       return
     }
+
     reset()
     feedback.textContent = result.ok ? 'Unexpected response. Please try again.' : result.message
+
     if (!result.ok && result.code === 'INVALID_CREDENTIALS') {
       password.value = ''
       password.focus()
@@ -64,6 +71,7 @@ function setupLogin(form: HTMLFormElement) {
 }
 
 const form = document.querySelector<HTMLFormElement>('#login')
+
 if (form) {
   setupLogin(form)
 }

@@ -27,6 +27,7 @@ await test('reject malformed credentials and invalid email addresses', () => {
   ]) {
     assert.equal(validateCredentials(input), null)
   }
+
   for (const invalid of [
     '',
     'demo',
@@ -53,6 +54,7 @@ await test('password boundaries count Unicode code points and reject invalid tex
   for (const value of ['🔑'.repeat(9), 'a'.repeat(15)]) {
     assert.deepEqual(validateCredentials({ email, password: value }), { email, password: value })
   }
+
   for (const value of [
     '',
     '🔑'.repeat(8),
@@ -90,6 +92,7 @@ await test('verification rejects an out-of-policy password even when its hash ma
 
 await test('reject malformed records and unsupported parameters', async () => {
   const record = await hashPassword(password)
+
   for (const invalid of [
     '',
     record.slice(0, -1),

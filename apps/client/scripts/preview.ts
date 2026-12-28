@@ -10,17 +10,24 @@ export function createPreviewServer() {
     if (request.url === apiRoutes.auth.me && request.method === 'GET') {
       response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
       response.end(JSON.stringify(previewAccount))
+
       return
     }
+
     if (request.url === apiRoutes.auth.logout && request.method === 'POST') {
       response.writeHead(204, { 'Cache-Control': 'no-store' }).end()
+
       return
     }
+
     const asset = previewAssets.get(request.url ?? '')
+
     if (!asset || request.method !== 'GET') {
       response.writeHead(404).end()
+
       return
     }
+
     const [file, type, status = 200] = asset
     readFile(new URL('../../' + file, import.meta.url)).then(
       (content) => {

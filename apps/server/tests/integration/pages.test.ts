@@ -52,6 +52,7 @@ await test('public pages and assets share the API origin', async (context) => {
     assert.match(missing.headers.get('content-security-policy') ?? '', /script-src 'self';/)
     const html = await missing.text()
     assert.match(html, /<h1>Page not found<\/h1>/)
+
     for (const path of [
       '/unknown',
       '/.env',
@@ -74,6 +75,7 @@ await test('public pages and assets share the API origin', async (context) => {
       assert.equal(response.status, 404)
       assert.deepEqual(await response.json(), { error: { code: 'NOT_FOUND' } })
     }
+
     const response = await fetch(origin + '/login', { method: 'POST' })
     assert.equal(response.status, 405)
     assert.equal(response.headers.get('allow'), 'GET')

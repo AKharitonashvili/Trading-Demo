@@ -10,6 +10,7 @@ export async function readWriteBody(request: IncomingMessage, appOrigin: string)
   requireOrigin(request.headers.origin, appOrigin)
   const type = request.headers['content-type'] ?? ''
   const encoding = request.headers['content-encoding'] ?? 'identity'
+
   if (
     request.headersDistinct['content-type']?.length !== 1 ||
     !jsonType.test(type.trim()) ||
@@ -17,25 +18,31 @@ export async function readWriteBody(request: IncomingMessage, appOrigin: string)
   ) {
     throw new RequestError(requestErrorCodes.UNSUPPORTED_MEDIA_TYPE)
   }
+
   if (Number(request.headers['content-length']) > maxBodyBytes) {
     throw new RequestError(requestErrorCodes.PAYLOAD_TOO_LARGE)
   }
 
   const chunks: Buffer[] = []
   let size = 0
+
   for await (const chunk of request.iterator({ destroyOnReturn: false })) {
     if (!Buffer.isBuffer(chunk)) {
       throw new RequestError(requestErrorCodes.INVALID_JSON)
     }
+
     size += chunk.length
+
     if (size > maxBodyBytes) {
       throw new RequestError(requestErrorCodes.PAYLOAD_TOO_LARGE)
     }
+
     chunks.push(chunk)
   }
 
   try {
     const text = new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks, size))
+
     return JSON.parse(text) as unknown
   } catch {
     throw new RequestError(requestErrorCodes.INVALID_JSON)

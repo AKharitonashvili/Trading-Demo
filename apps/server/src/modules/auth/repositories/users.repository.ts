@@ -14,6 +14,7 @@ export function createUsersRepository(pool: Pool, schema = 'public') {
        RETURNING id, email`,
       [normalizeEmail(email), passwordHash],
     )
+
     return result.rows[0] ?? null
   }
 
@@ -21,6 +22,7 @@ export function createUsersRepository(pool: Pool, schema = 'public') {
     const result = await pool.query<PublicUser>(`SELECT id, email FROM ${users} WHERE id = $1`, [
       id,
     ])
+
     return result.rows[0] ?? null
   }
 
@@ -30,9 +32,11 @@ export function createUsersRepository(pool: Pool, schema = 'public') {
       [normalizeEmail(email)],
     )
     const row = result.rows[0]
+
     if (!row) {
       return null
     }
+
     return { user: { id: row.id, email: row.email }, passwordHash: row.password_hash }
   }
 

@@ -36,6 +36,7 @@ async function startRegistration(users?: UsersRepository, behindRender = false) 
       body: JSON.stringify(body),
     })
   }
+
   return { server, post }
 }
 
@@ -45,11 +46,13 @@ await test('registration validates origin and credentials and ignores direct for
     server.close()
   })
   assert.equal((await post({}, { origin: 'https://other.example' })).status, 403)
+
   for (const body of [null, {}, { email: 'bad', password }, { email, password: 'short' }]) {
     const result = await post(body)
     assert.equal(result.status, 400)
     assert.deepEqual(await result.json(), { error: { code: 'INVALID_INPUT' } })
   }
+
   assert.equal((await post({ email, password })).status, 503)
   const blocked = await post({ email, password }, { 'x-forwarded-for': '192.0.2.1' })
   assert.equal(blocked.status, 429)
@@ -61,9 +64,11 @@ await test('Render uses the final forwarded address and ignores a supplied prefi
   context.after(() => {
     server.close()
   })
+
   for (let attempt = 0; attempt < 5; attempt += 1) {
     assert.equal((await post({}, { 'x-forwarded-for': '192.0.2.1' })).status, 400)
   }
+
   assert.equal((await post({}, { 'x-forwarded-for': '192.0.2.2, 192.0.2.1' })).status, 429)
   assert.equal((await post({}, { 'x-forwarded-for': '192.0.2.2' })).status, 400)
 })
@@ -71,8 +76,10 @@ await test('Render uses the final forwarded address and ignores a supplied prefi
 await test('concurrent registrations store one hash and issue no session', async (context) => {
   if (process.env.DATABASE_URL === undefined && process.env.TEST_DATABASE_URL === undefined) {
     context.skip('Set both database URLs to test registration.')
+
     return
   }
+
   const { pool, schema, target } = await createTestSchema(context)
   await migrate(pool, undefined, schema)
   const users = createUsersRepository(pool, schema)
@@ -88,15 +95,18 @@ await test('concurrent registrations store one hash and issue no session', async
     results.map((result) => result.status).sort((a, b) => a - b),
     [201, 409],
   )
+
   for (const result of results) {
     assert.equal(result.headers.get('set-cookie'), null)
     assert.equal(result.headers.get('cache-control'), 'no-store')
+
     if (result.status === 201) {
       assert.equal(await result.text(), '')
     } else {
       assert.deepEqual(await result.json(), { error: { code: 'EMAIL_IN_USE' } })
     }
   }
+
   assert.equal((await pool.query(`SELECT id FROM ${target}.users`)).rowCount, 1)
   const stored = await users.findCredentialsByEmail(email)
   assert.ok(stored)

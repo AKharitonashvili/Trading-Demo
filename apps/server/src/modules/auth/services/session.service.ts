@@ -18,6 +18,7 @@ export function createSessionService(sessions: SessionsRepository, now = Date.no
     const createdAt = new Date(now())
     const expiresAt = new Date(createdAt.getTime() + idleTimeoutMs)
     await sessions.create(userId, digest(token), createdAt, expiresAt)
+
     return { token, expiresAt }
   }
 
@@ -29,6 +30,7 @@ export function createSessionService(sessions: SessionsRepository, now = Date.no
     ) {
       return null
     }
+
     const timestamp = now()
     const refresh =
       activity === 'user'
@@ -38,9 +40,11 @@ export function createSessionService(sessions: SessionsRepository, now = Date.no
           }
         : undefined
     const session = await sessions.findActive(digest(token), new Date(timestamp), refresh)
+
     if (!session || session.expiresAt.getTime() <= now()) {
       return null
     }
+
     return session
   }
 

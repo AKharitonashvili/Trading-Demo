@@ -12,8 +12,10 @@ function deriveKey(password: string, salt: Buffer) {
     scrypt(password, salt, keyBytes, options, (error, key) => {
       if (error) {
         reject(error)
+
         return
       }
+
       resolve(key)
     })
   })
@@ -23,21 +25,28 @@ export async function hashPassword(password: string) {
   if (!validPassword(password)) {
     throw new RangeError('Invalid password')
   }
+
   const salt = randomBytes(saltBytes)
   const key = await deriveKey(password, salt)
+
   return [profile, salt.toString('hex'), key.toString('hex')].join('$')
 }
 
 export async function verifyPassword(password: string, record: string | undefined) {
   if (record === undefined) {
     await deriveKey(password, Buffer.alloc(saltBytes))
+
     return false
   }
+
   const prefix = profile + '$'
+
   if (!record.startsWith(prefix) || !validPassword(password)) {
     return false
   }
+
   const [salt, key, extra] = record.slice(prefix.length).split('$')
+
   if (
     !salt ||
     !key ||
@@ -48,6 +57,8 @@ export async function verifyPassword(password: string, record: string | undefine
   ) {
     return false
   }
+
   const actual = await deriveKey(password, Buffer.from(salt, 'hex'))
+
   return timingSafeEqual(actual, Buffer.from(key, 'hex'))
 }

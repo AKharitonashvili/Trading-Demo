@@ -6,6 +6,7 @@ const connectionTimeoutMillis = 5000
 
 export function databaseUrl(value: string | undefined, name: DatabaseUrlName) {
   const url = value && URL.parse(value)
+
   if (
     !url ||
     !['postgres:', 'postgresql:'].includes(url.protocol) ||
@@ -15,6 +16,7 @@ export function databaseUrl(value: string | undefined, name: DatabaseUrlName) {
   ) {
     throw new Error(`Invalid or missing ${name}. Expected a PostgreSQL URL with a database name.`)
   }
+
   return url
 }
 
@@ -23,13 +25,16 @@ export function createPool(url: URL) {
   pool.on('error', () => {
     console.error('An idle PostgreSQL connection failed.')
   })
+
   return pool
 }
 
 export async function connectDatabase(value: string) {
   const pool = createPool(databaseUrl(value, 'DATABASE_URL'))
+
   try {
     await pool.query('SELECT 1')
+
     return pool
   } catch {
     await pool.end()

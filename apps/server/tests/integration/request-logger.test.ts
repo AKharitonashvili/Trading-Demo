@@ -39,6 +39,7 @@ await test('HTTP logs identify each response once and exclude private request da
     body: JSON.stringify({ password: 'private-body' }),
   }
   const ids = new Set<string>()
+
   for (const [url, options, status, level, path] of [
     ['/api/health?token=private-query', undefined, 200, 'INFO', '/api/health'],
     ['/login', undefined, 200, 'INFO', '/login'],
@@ -72,6 +73,7 @@ await test('HTTP logs identify each response once and exclude private request da
       outcome: 'completed',
     })
   }
+
   await assert.rejects(fetch(base + '/interrupt', write))
   assert.equal(lines.length, 1)
   const [interrupted] = lines

@@ -5,6 +5,7 @@ export type Handler = (
   response: ServerResponse,
   body?: unknown,
 ) => void | Promise<void>
+
 export type RouteMatch =
   | { path: string; handler: Handler }
   | { path: null; status: 404; code: 'NOT_FOUND' }

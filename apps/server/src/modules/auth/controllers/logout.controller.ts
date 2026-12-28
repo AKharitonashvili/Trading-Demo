@@ -6,5 +6,6 @@ export async function logout(sessions: SessionService | undefined, session: Sess
   if (!sessions) {
     throw new RequestError(requestErrorCodes.SERVICE_UNAVAILABLE)
   }
+
   await sessions.revoke(session.tokenDigest)
 }

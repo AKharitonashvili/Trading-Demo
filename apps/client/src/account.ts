@@ -21,6 +21,7 @@ function setupAccount() {
   const retry = document.querySelector<HTMLButtonElement>('#retry')
   const logout = document.querySelector<HTMLButtonElement>('#logout')
   const feedback = document.querySelector<HTMLElement>('[role="alert"]')
+
   if (!account || !retry || !logout || !feedback) {
     throw new Error('Missing account controls')
   }
@@ -36,14 +37,19 @@ function setupAccount() {
     feedback.textContent = ''
     retry.hidden = true
     const result = await api.get(apiRoutes.auth.me)
+
     if (result.status === 401) {
       window.location.replace('/login')
+
       return
     }
+
     if (result.ok && result.status === 200 && isPublicUser(result.data)) {
       account.textContent = result.data.email
+
       return
     }
+
     accountFailed(result.ok ? 'Could not read your account.' : result.message)
   }
 
@@ -72,10 +78,13 @@ function setupAccount() {
     feedback.textContent = ''
     logout.textContent = 'Signing out…'
     const result = await api.post(apiRoutes.auth.logout)
+
     if (result.status === 401 || (result.ok && result.status === 204)) {
       window.location.replace('/login')
+
       return
     }
+
     signOutFailed(result.ok ? 'Could not confirm sign out.' : result.message)
   }
 
