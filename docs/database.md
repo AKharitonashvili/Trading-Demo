@@ -116,6 +116,19 @@ Use the same PowerShell session to verify page access. The first request follows
 
 Each device has an independent session. The server expires it one hour after the last recorded activity or 24 hours after login, whichever comes first. It records activity at most once every five minutes, so the idle timeout can occur up to five minutes early relative to the last action. Passive checks never extend a session.
 
+### Verify preferences
+
+After the PowerShell login check, run these commands with the same test account. The first request reads both settings. The second saves only the theme. The final request should show the new theme and the original language.
+
+```powershell
+$preferences = "$origin/api/preferences"
+Invoke-RestMethod $preferences -WebSession $login
+Invoke-RestMethod $preferences -WebSession $login -Method Patch -Headers @{ Origin = $origin } -ContentType 'application/json' -Body '{"theme":"dark"}'
+Invoke-RestMethod $preferences -WebSession $login
+```
+
+Use `light`, `dark` or `system` for the theme and `en`, `ka` or `ru` for the language. The server uses your session to select the account. An empty object, an unsupported value or an extra field such as `userId` returns 400. A request without a valid session returns 401. The browser theme switch does not save to this API yet.
+
 ### Verify logout
 
 After the PowerShell login check, use the same terminal and web session. The first call should return 204 with no body. The second should report 401 because the session has ended.
