@@ -39,7 +39,7 @@ Agree on these boundaries before implementing each pair of BE and FE tasks. The 
 | `POST /api/auth/register` | Email and password create a user, 201 then navigate to login |
 | `POST /api/auth/login` | Set session cookie and return 200 with `{id, email}` or 401 `INVALID_CREDENTIALS` |
 | `GET /api/auth/me` | Return 200 with `{id, email}` or 401 `UNAUTHORIZED` without an active session |
-| `POST /api/auth/logout` | Revoke the current session with 204 |
+| `POST /api/auth/logout` | Send JSON `{}` with the session cookie and matching origin. Revoke only that session, expire its cookie and return an empty 204. Inactive sessions return 401 and invalid origins return 403. |
 | `GET /api/preferences`, `PATCH /api/preferences` | Read both values or submit a partial update. Return both values |
 | `GET /api/market/symbols` | Array of `{id, label}` entries |
 | `GET /api/market/candles?symbol=BTC-USD&interval=1m` | Ascending array of `{time, open, high, low, close}` with UTC seconds |

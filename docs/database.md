@@ -114,6 +114,17 @@ Use the same PowerShell session to verify page access. The first request follows
 
 Each device has an independent session. The server expires it one hour after the last recorded activity or 24 hours after login, whichever comes first. It records activity at most once every five minutes, so the idle timeout can occur up to five minutes early relative to the last action. Passive checks never extend a session.
 
+### Verify logout
+
+After the PowerShell login check, use the same terminal and web session. The first call should return 204 with no body. The second should report 401 because the session has ended.
+
+```powershell
+(Invoke-WebRequest "$origin/api/auth/logout" -UseBasicParsing -Method Post -Headers @{ Origin = $origin } -ContentType 'application/json' -Body '{}' -WebSession $login).StatusCode
+Invoke-RestMethod "$origin/api/auth/me" -WebSession $login
+```
+
+A browser signed in separately to the same account should still have access. The dashboard logout button is planned for Task 24.
+
 ## Run integration tests
 
 Run `npm run build`, then `npm run test:integration`. The database test runs `SELECT 1` on the test database and closes the pool. With neither URL set, this live check is skipped. With only one URL or matching database names, the check fails before connecting. Use different names even across hosts or Neon branches.
