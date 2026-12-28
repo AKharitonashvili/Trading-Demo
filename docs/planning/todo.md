@@ -343,9 +343,9 @@ Replace the temporary response with the protected dashboard template.
 
 **Depends on** 21, 24 · **Scope** S · `apps/server/src/modules/pages/pages.routes.ts`, `apps/server/tests/integration/guards.test.ts`
 
-- [ ] Authenticated requests receive the complete page with noindex.
-- [ ] Anonymous access to the route and direct file access remain blocked.
-- [ ] **Verify** Run the guard suite and log out through the dashboard. Revisit /market and expect a redirect to /login.
+- [x] Authenticated requests receive the complete page with noindex.
+- [x] Anonymous access to the route and direct file access remain blocked.
+- [x] **Verified locally** The guard suite passed. In Chrome with disposable PostgreSQL, registration and login opened the dashboard, the email persisted on refresh, and keyboard sign-out returned 204. Revisiting `/market` redirected to `/login`.
 
 ### Task 26 · BE · Store preference defaults
 

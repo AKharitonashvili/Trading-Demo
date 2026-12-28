@@ -35,6 +35,7 @@ await test('public pages and assets share the API origin', async (context) => {
       '/css/components.css': 'text/css',
       '/js/main.js?v=1': 'text/javascript',
       '/js/login.js': 'text/javascript',
+      '/js/account.js': 'text/javascript',
       '/js/shared/constants/api-errors.constants.js': 'text/javascript',
       '/js/config/api-routes.config.js': 'text/javascript',
     })) {
@@ -59,6 +60,9 @@ await test('public pages and assets share the API origin', async (context) => {
       '/.env',
       '/apps/server/.env',
       '/src/pages/login.html',
+      '/market.html',
+      '/pages/market.html',
+      '/src/pages/market.html',
       '/apps/client/src/pages/market.html',
       '/js/main.ts',
       '/css/..%2F..%2Fserver%2F.env',

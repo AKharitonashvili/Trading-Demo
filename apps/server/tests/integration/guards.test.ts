@@ -17,7 +17,8 @@ await test('page redirects and API access follow the same session', { skip }, as
   const { pool, schema } = await createTestSchema(context)
   await migrate(pool, undefined, schema)
   const users = createUsersRepository(pool, schema)
-  const user = await users.create('guest@example.com', 'unused')
+  const email = 'guest@example.com'
+  const user = await users.create(email, 'unused')
   assert.ok(user)
   let now = Date.now()
   const sessions = createSessionService(createSessionsRepository(pool, schema), () => now)
@@ -52,8 +53,13 @@ await test('page redirects and API access follow the same session', { skip }, as
       assert.equal(response.headers.get('content-type'), 'text/html; charset=utf-8')
 
       if (signedIn) {
-        assert.match(response.headers.get('x-robots-tag') ?? '', /noindex/)
-        assert.match(await response.text(), /<h1>Market<\/h1>/)
+        assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow')
+        assert.match(response.headers.get('content-security-policy') ?? '', /script-src 'self'/)
+        const html = await response.text()
+        assert.match(html, /<h1>Market<\/h1>/)
+        assert.match(html, /src="\/js\/account\.js"/)
+        assert.match(html, /<button id="logout"[^>]*>Sign out<\/button>/)
+        assert.ok(!html.includes(email))
       }
     }
 
