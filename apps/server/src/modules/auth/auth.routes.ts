@@ -13,8 +13,8 @@ import {
   requireSession,
   sessionCookie,
 } from '../../middleware/session.middleware.js'
-
 import { RequestError, requestErrorCodes } from '../../core/http/http.errors.js'
+
 export function registerAuthRoutes(router: Router, options: AuthOptions) {
   const { users, sessions, behindRender, secureCookie } = options
   const checkAttempt = createAuthRateLimiter()
