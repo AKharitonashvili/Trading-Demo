@@ -5,6 +5,8 @@ const assets = new Map<string, [string, string]>([
   ['/', ['src/pages/login.html', 'text/html']],
   ['/login', ['src/pages/login.html', 'text/html']],
   ['/register', ['src/pages/register.html', 'text/html']],
+  ['/market', ['src/pages/market.html', 'text/html']],
+  ['/js/account.js', ['dist/js/account.js', 'text/javascript']],
   ['/images/market.svg', ['src/images/market.svg', 'image/svg+xml']],
   ['/js/login.js', ['dist/js/login.js', 'text/javascript']],
   ['/js/register.js', ['dist/js/register.js', 'text/javascript']],
@@ -17,6 +19,15 @@ const assets = new Map<string, [string, string]>([
 
 export function createPreviewServer() {
   return createServer((request, response) => {
+    if (request.url === '/api/auth/me' && request.method === 'GET') {
+      response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+      response.end(JSON.stringify({ id: 'preview', email: 'preview@example.com' }))
+      return
+    }
+    if (request.url === '/api/auth/logout' && request.method === 'POST') {
+      response.writeHead(204, { 'Cache-Control': 'no-store' }).end()
+      return
+    }
     const asset = assets.get(request.url ?? '')
     if (!asset || request.method !== 'GET') {
       response.writeHead(404).end()

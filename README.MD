@@ -10,7 +10,9 @@ This is a learning project. You can trace a request from a browser form through 
 
 - **In the browser** you can switch themes, create an account and sign in. The protected `/market` page currently shows a placeholder.
 - **Through the API** you can check your session with `GET /api/auth/me` and [sign out of one device](docs/database.md#verify-logout) with `POST /api/auth/logout`.
-- **Coming next** are the logout button, saved preferences and live market charts.
+- **Coming next** are connecting the dashboard to real accounts, saved preferences and live market charts.
+
+To try the dashboard separately, run `npm run preview` and open [the Market preview](http://127.0.0.1:4174/market). It uses a sample account. **Sign out** returns to the sign-in page without changing any real session. Reopening the preview resets the sample.
 
 ## Run locally
 

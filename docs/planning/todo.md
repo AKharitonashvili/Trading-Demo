@@ -324,14 +324,16 @@ Build the private dashboard shell with account controls.
 
 **Depends on** 14, 22, 23 · **Scope** M · `apps/client/src/pages/market.html`, `apps/client/src/account.ts`, `apps/client/src/styles/components.css`
 
-- [ ] The shell displays the current account safely and provides keyboard logout.
-- [ ] Logout or a 401 returns to /login. Network failure offers retry.
-- [ ] **Verify** Preview with mocked /me and logout responses. Check success, 401 and network failure.
+- [x] The shell displays the current account safely and provides keyboard logout.
+- [x] Logout or a 401 returns to /login. Network failure offers retry.
+- [x] **Verify** Preview with mocked /me and logout responses. Check success, 401 and network failure.
 
 **Checkpoint after task 24**
 
-- [ ] Use the login form, reload and revoke the session through the API. Preview the logout control with fixtures.
-- [ ] Complete the checkpoint checks above and review results.
+- [x] Use the login form, reload and revoke the session through the API. Preview the logout control with fixtures.
+- [x] Complete the checkpoint checks above and review results.
+
+Verified locally in Chrome with disposable PostgreSQL for the API and separate preview fixtures for the dashboard. Task 25 connects the two.
 
 ## Account preferences
 
