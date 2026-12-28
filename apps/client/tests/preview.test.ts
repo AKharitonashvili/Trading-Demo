@@ -35,6 +35,7 @@ await test('the preview serves the pages, form actions and approved assets', asy
     '/js/login.js': 'text/javascript',
     '/js/register.js': 'text/javascript',
     '/js/api.js': 'text/javascript',
+    '/js/shared/constants/api-errors.constants.js': 'text/javascript',
     '/js/config/api-routes.config.js': 'text/javascript',
     '/css/global.css': 'text/css',
     '/css/components.css': 'text/css',

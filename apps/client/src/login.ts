@@ -1,5 +1,6 @@
 import { api } from './api.js'
 import { apiRoutes } from './config/api-routes.config.js'
+import { errorCodes } from './shared/constants/api-errors.constants.js'
 
 function setupLogin(form: HTMLFormElement) {
   const fields = form.querySelector('fieldset')
@@ -46,7 +47,7 @@ function setupLogin(form: HTMLFormElement) {
     reset()
     feedback.textContent = result.ok ? 'Unexpected response. Please try again.' : result.message
 
-    if (!result.ok && result.code === 'INVALID_CREDENTIALS') {
+    if (!result.ok && result.code === errorCodes.INVALID_CREDENTIALS) {
       password.value = ''
       password.focus()
     } else {
