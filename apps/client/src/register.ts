@@ -1,5 +1,6 @@
 import { api } from './api.js'
 import { apiRoutes } from './config/api-routes.config.js'
+import { errorCodes } from './shared/constants/api-errors.constants.js'
 
 const minPasswordLength = 9
 const maxPasswordLength = 15
@@ -85,7 +86,7 @@ function setupRegistration(form: HTMLFormElement) {
       return
     }
 
-    showError(result.message, result.code === 'EMAIL_IN_USE' ? email : undefined)
+    showError(result.message, result.code === errorCodes.EMAIL_IN_USE ? email : undefined)
   }
 
   form.addEventListener('submit', (event) => {

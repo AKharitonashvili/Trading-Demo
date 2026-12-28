@@ -91,6 +91,7 @@ Use Mentor mode by default for learning and open-ended questions. Follow an expl
 - Maintain clear boundaries between frontend and backend.
 - Avoid global mutable state.
 - Keep configuration tables and reusable constants in the owning feature's `config/*.config.ts` or `constants/*.constants.ts` files. Keep request-specific values local to the handler.
+- Use named API error codes when creating or comparing errors in both apps. Keep literal values in constant definitions, type contracts and independent test expectations.
 
 ## Code Quality
 
