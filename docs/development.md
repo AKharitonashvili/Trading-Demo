@@ -28,6 +28,10 @@ The root install activates Husky. Before committing, lint-staged checks staged s
 
 ### Continuous integration
 
+The [PR label workflow](../.github/workflows/label-pr.yml) uses [file patterns](../.github/labeler.yml) to label pull requests when opened, reopened, updated with commits or marked ready for review. For example, editing `apps/server/src/modules/auth/controllers/login.controller.ts` adds both `server` and `server-auth`. A PR can match several areas.
+
+GitHub removes a configured label when the changed files no longer match it. Labels outside the configuration, such as `bug`, stay untouched. Create a repository label before adding a new mapping. The workflow uses the trusted base branch configuration and never checks out PR code. Keep build and test steps in the separate quality workflow.
+
 [Code quality](../.github/workflows/quality.yml) runs on pull requests and pushes to `main`. The `check` job starts a disposable PostgreSQL 17 service on the GitHub runner's loopback interface. It builds the app, applies migrations to `trading_demo_test` and runs all workspace tests. The two database URLs belong to the runner. This workflow needs no Neon credentials.
 
 ## Local ports and origins

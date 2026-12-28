@@ -1,0 +1,78 @@
+client:
+  - changed-files:
+      - any-glob-to-any-file: 'apps/client/**'
+
+client-auth:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'apps/client/src/{login,register,account}.ts'
+          - 'apps/client/src/pages/{login,register}.html'
+
+client-styles:
+  - changed-files:
+      - any-glob-to-any-file: 'apps/client/**/*.css'
+
+client-pages:
+  - changed-files:
+      - any-glob-to-any-file: 'apps/client/src/pages/**'
+
+server:
+  - changed-files:
+      - any-glob-to-any-file: 'apps/server/**'
+
+server-core:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'apps/server/src/core/**'
+          - 'apps/server/src/{app,server}.ts'
+
+server-middleware:
+  - changed-files:
+      - any-glob-to-any-file: 'apps/server/src/middleware/**'
+
+server-auth:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'apps/server/src/modules/auth/**'
+          - 'apps/server/src/middleware/{authorize,session}.middleware.ts'
+
+server-pages:
+  - changed-files:
+      - any-glob-to-any-file: 'apps/server/src/modules/pages/**'
+
+server-database:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'apps/server/src/infrastructure/database/**'
+          - 'apps/server/src/modules/**/repositories/**'
+
+server-config:
+  - changed-files:
+      - any-glob-to-any-file: ['apps/server/src/config/**', 'apps/server/.env.example']
+
+contracts:
+  - changed-files:
+      - any-glob-to-any-file: 'packages/contracts/**'
+
+tests:
+  - changed-files:
+      - any-glob-to-any-file: ['apps/*/tests/**', 'tests/**']
+
+ci-cd:
+  - changed-files:
+      - any-glob-to-any-file: ['.github/**', 'render.yaml']
+
+tooling:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'tooling/**'
+          - '.husky/**'
+          - '.vscode/**'
+          - 'eslint.config.mjs'
+          - '.prettier*'
+          - 'package*.json'
+          - '**/tsconfig*.json'
+
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: ['docs/**', '**/*.md', '**/*.MD']
