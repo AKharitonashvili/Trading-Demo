@@ -1,6 +1,7 @@
 import type { IncomingMessage } from 'node:http'
 import { isIP } from 'node:net'
 
+import { apiRoutes } from '../../config/api-routes.config.js'
 import type { AuthOptions } from './models/auth.model.js'
 import { createAuthRateLimiter } from '../../middleware/rate-limit.middleware.js'
 import { loginAccount } from './controllers/login.controller.js'
@@ -25,20 +26,20 @@ export function registerAuthRoutes(router: Router, options: AuthOptions) {
     checkAttempt(address && isIP(address) ? address : (request.socket.remoteAddress ?? 'unknown'))
   }
 
-  router.post('/api/auth/register', async (request, response, body) => {
+  router.post(apiRoutes.auth.register, async (request, response, body) => {
     limitAttempt(request)
     await registerAccount(users, body)
     response.writeHead(201, { 'Cache-Control': 'no-store' }).end()
   })
 
-  router.post('/api/auth/login', async (request, response, body) => {
+  router.post(apiRoutes.auth.login, async (request, response, body) => {
     limitAttempt(request)
     const { user, token } = await loginAccount(options, body)
     response.setHeader('Set-Cookie', sessionCookie(token, secureCookie))
     sendJson(response, 200, user)
   })
 
-  router.post('/api/auth/logout', async (request, response) => {
+  router.post(apiRoutes.auth.logout, async (request, response) => {
     const session = await requireSession(request, sessions)
     await logout(sessions, session)
     response
@@ -49,7 +50,7 @@ export function registerAuthRoutes(router: Router, options: AuthOptions) {
       .end()
   })
 
-  router.get('/api/auth/me', async (request, response) => {
+  router.get(apiRoutes.auth.me, async (request, response) => {
     const session = await requireSession(request, sessions)
     if (!users) {
       throw new RequestError(requestErrorCodes.SERVICE_UNAVAILABLE)
