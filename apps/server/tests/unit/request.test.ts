@@ -4,6 +4,22 @@ import { test } from 'node:test'
 import { loadConfig } from '../../src/config/environment.config.js'
 import { requireOrigin } from '../../src/middleware/origin.middleware.js'
 
+await test('HOST overrides the listener independently of the port and public origin', () => {
+  const local = loadConfig({ HOST: 'localhost', PORT: '8080' })
+  assert.equal(local.host, 'localhost')
+  assert.equal(local.appOrigin, 'http://localhost:8080')
+  assert.equal(loadConfig({ HOST: '::1' }).appOrigin, 'http://[::1]:3000')
+  assert.equal(loadConfig({ HOST: '::' }).appOrigin, 'http://[::1]:3000')
+  assert.equal(loadConfig({ HOST: '0.0.0.0' }).appOrigin, 'http://127.0.0.1:3000')
+  const render = loadConfig({ HOST: '127.0.0.1', RENDER_EXTERNAL_URL: 'https://demo.onrender.com' })
+  assert.equal(render.host, '127.0.0.1')
+  assert.equal(render.appOrigin, 'https://demo.onrender.com')
+
+  for (const host of ['', ' ', 'localhost:3000', 'http://localhost', '127.0.0.999']) {
+    assert.throws(() => loadConfig({ HOST: host }), /Invalid HOST/)
+  }
+})
+
 await test('the allowed origin follows the port or an explicit HTTP origin', () => {
   assert.equal(loadConfig({ PORT: '8080' }).appOrigin, 'http://127.0.0.1:8080')
   assert.equal(

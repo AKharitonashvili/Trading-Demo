@@ -3,7 +3,7 @@ import { createApp } from './app.js'
 import { loadConfig } from './config/environment.config.js'
 
 if (import.meta.main) {
-  const { host, port, databaseUrl, appOrigin } = loadConfig(process.env)
+  const { host, port, urlHost, databaseUrl, appOrigin } = loadConfig(process.env)
   const pool = databaseUrl === undefined ? undefined : await connectDatabase(databaseUrl)
   const server = createApp(appOrigin, pool, process.env)
   server.once('close', () => {
@@ -16,6 +16,6 @@ if (import.meta.main) {
   process.once('SIGINT', shutdown)
   process.once('SIGTERM', shutdown)
   server.listen(port, host, () => {
-    console.log(`Trading Demo listening at http://${host}:${String(port)}`)
+    console.log(`Trading Demo listening at http://${urlHost}:${String(port)}`)
   })
 }

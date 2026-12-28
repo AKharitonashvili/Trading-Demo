@@ -40,7 +40,9 @@ if (!(Test-Path apps/server/.env)) { Copy-Item apps/server/.env.example apps/ser
 
 Edit `PORT` in `apps/server/.env`, restart the server and use the new port in the URL. Choose a decimal integer from 1 to 65535. A blank or invalid value stops startup. An existing shell variable takes precedence over the file.
 
-On a Render web service, Render supplies `PORT` and `RENDER_EXTERNAL_URL`. The server then listens on `0.0.0.0` and accepts the public Render URL as its browser origin. Set `APP_ORIGIN` to override it for a custom domain. Leave `RENDER_EXTERNAL_URL` unset locally to keep the listener on loopback.
+Optionally set `HOST` to an IP address or `localhost` without a protocol or port. For example, `HOST=localhost` and `PORT=8080` let you open `http://localhost:8080`. Binding to `0.0.0.0` exposes the listener on all IPv4 interfaces. Keep the loopback default for local development.
+
+Render supplies `PORT` and `RENDER_EXTERNAL_URL`. Leave `HOST` unset there to listen on `0.0.0.0` by default. The public Render URL remains the browser origin unless you set `APP_ORIGIN` for a custom domain.
 
 ## Check the backend
 
@@ -70,7 +72,7 @@ Successful responses and redirects use `INFO`, client errors and interrupted con
 
 ### Write requests
 
-The server expects the browser's `Origin` header to match `APP_ORIGIN`. By default it uses `http://127.0.0.1` with the configured port. If you open the app at `http://localhost:3000`, set `APP_ORIGIN=http://localhost:3000` and restart. For deployment, use the public HTTPS origin without a path.
+The browser's `Origin` header must match the configured origin. Locally this defaults to HTTP with the configured host and port. Wildcard listeners use the corresponding loopback address (`127.0.0.1` or `::1`) as the browser host. Set `APP_ORIGIN` explicitly if your browser uses a different address. For deployment, use the public HTTPS origin without a path.
 
 Registered POST and PATCH routes require UTF-8 JSON with `Content-Type: application/json` and a maximum body of 16 KiB. Run `npm run build` followed by `npm run test:integration` to check request validation and registration with the [test database](database.md).
 
