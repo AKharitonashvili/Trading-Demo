@@ -314,9 +314,9 @@ Handle protected POST /api/auth/logout with origin checks.
 
 **Depends on** 20, 21 · **Scope** M · `apps/server/src/modules/auth/auth.routes.ts`, `apps/server/src/modules/auth/controllers/logout.controller.ts`, `apps/server/tests/integration/logout.test.ts`
 
-- [ ] Success revokes the current session, expires the cookie and returns 204.
-- [ ] Reusing the cookie fails while a separate session remains valid.
-- [ ] **Verify** Exercise logout and /me with two independent cookies.
+- [x] Success revokes the current session, expires the cookie and returns 204.
+- [x] Reusing the cookie fails while a separate session remains valid.
+- [x] **Verified locally** PostgreSQL tests covered replay, expiry and foreign origins. Chrome removed the first cookie and returned 401 from /me while a second context retained access.
 
 ### Task 24 · FE · Add market navigation and logout
 

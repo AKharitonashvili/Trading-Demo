@@ -9,8 +9,8 @@ This is a learning project. You can trace a request from a browser form through 
 ## What works today
 
 - **In the browser** you can switch themes, create an account and sign in. The protected `/market` page currently shows a placeholder.
-- **Through the API** you can check your session with `GET /api/auth/me`.
-- **Coming next** are logout, saved preferences and live market charts.
+- **Through the API** you can check your session with `GET /api/auth/me` and [sign out of one device](docs/database.md#verify-logout) with `POST /api/auth/logout`.
+- **Coming next** are the logout button, saved preferences and live market charts.
 
 ## Run locally
 

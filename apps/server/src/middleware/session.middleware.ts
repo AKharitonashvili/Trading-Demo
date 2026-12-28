@@ -9,6 +9,10 @@ export function sessionCookie(token: string, secure: boolean) {
   return prefix + token + '; Path=/; HttpOnly; SameSite=Lax' + (secure ? '; Secure' : '')
 }
 
+export function expiredSessionCookie(secure: boolean) {
+  return sessionCookie('', secure) + '; Max-Age=0'
+}
+
 export async function resolveSession(
   request: IncomingMessage,
   sessions: SessionService | undefined,

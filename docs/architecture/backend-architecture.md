@@ -213,7 +213,9 @@ The [page guard](../../apps/server/src/middleware/authorize.middleware.ts) wraps
 | Protected API | 401 JSON | Run handler for session owner |
 | `/ws/market` | Reject before upgrade | Accept only with matching origin |
 
-**Logout and expiry.** On `POST /api/auth/logout`, delete the current session row, close its sockets, expire the cookie and return 204. Leave other devices signed in. At a socket's scheduled expiry, recheck the session passively. Reschedule if a user action extended the deadline, otherwise close the socket. Reject expired requests even if the browser still sends its cookie.
+**Logout and expiry.** After the origin and JSON checks, `POST /api/auth/logout` resolves the current cookie. The [logout controller](../../apps/server/src/modules/auth/controllers/logout.controller.ts) revokes only that session by digest. Once the deletion succeeds, the route expires the cookie with `Max-Age=0` and returns an empty 204. Other devices stay signed in. A replayed or expired cookie returns 401.
+
+**Planned WebSocket handling.** Close a session's sockets on logout. At a socket's scheduled expiry, recheck the session passively. Reschedule if a user action extended the deadline, otherwise close the socket.
 
 ## Preferences
 
