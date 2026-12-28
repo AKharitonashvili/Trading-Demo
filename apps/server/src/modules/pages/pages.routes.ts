@@ -38,6 +38,10 @@ export function registerPageRoutes(router: Router, sessions: SessionService | un
   router.get('/css/components.css', serveFile('src/styles/components.css', 'text/css'))
   router.get('/js/main.js', serveFile('dist/js/main.js', 'text/javascript'))
   router.get('/js/api.js', serveFile('dist/js/api.js', 'text/javascript'))
+  router.get(
+    '/js/config/api-routes.config.js',
+    serveFile('dist/js/config/api-routes.config.js', 'text/javascript'),
+  )
   router.get('/js/login.js', serveFile('dist/js/login.js', 'text/javascript'))
   router.get('/js/register.js', serveFile('dist/js/register.js', 'text/javascript'))
   router.get('/images/market.svg', serveFile('src/images/market.svg', 'image/svg+xml'))

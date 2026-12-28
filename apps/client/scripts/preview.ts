@@ -1,6 +1,8 @@
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 
+import { apiRoutes } from '../src/config/api-routes.config.js'
+
 const assets = new Map<string, [string, string]>([
   ['/', ['src/pages/login.html', 'text/html']],
   ['/login', ['src/pages/login.html', 'text/html']],
@@ -11,6 +13,7 @@ const assets = new Map<string, [string, string]>([
   ['/js/login.js', ['dist/js/login.js', 'text/javascript']],
   ['/js/register.js', ['dist/js/register.js', 'text/javascript']],
   ['/js/api.js', ['dist/js/api.js', 'text/javascript']],
+  ['/js/config/api-routes.config.js', ['dist/js/config/api-routes.config.js', 'text/javascript']],
   ['/404', ['src/pages/404.html', 'text/html']],
   ['/js/main.js', ['dist/js/main.js', 'text/javascript']],
   ['/css/global.css', ['src/styles/global.css', 'text/css']],
@@ -19,12 +22,12 @@ const assets = new Map<string, [string, string]>([
 
 export function createPreviewServer() {
   return createServer((request, response) => {
-    if (request.url === '/api/auth/me' && request.method === 'GET') {
+    if (request.url === apiRoutes.auth.me && request.method === 'GET') {
       response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
       response.end(JSON.stringify({ id: 'preview', email: 'preview@example.com' }))
       return
     }
-    if (request.url === '/api/auth/logout' && request.method === 'POST') {
+    if (request.url === apiRoutes.auth.logout && request.method === 'POST') {
       response.writeHead(204, { 'Cache-Control': 'no-store' }).end()
       return
     }

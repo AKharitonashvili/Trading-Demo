@@ -1,6 +1,7 @@
 import type { PublicUser } from '@trading-demo/shared'
 
 import { api } from './api.js'
+import { apiRoutes } from './config/api-routes.config.js'
 
 function isPublicUser(value: unknown): value is PublicUser {
   return (
@@ -34,7 +35,7 @@ function setupAccount() {
     account.textContent = 'Loading account…'
     feedback.textContent = ''
     retry.hidden = true
-    const result = await api.get('/api/auth/me')
+    const result = await api.get(apiRoutes.auth.me)
     if (result.status === 401) {
       window.location.replace('/login')
       return
@@ -70,7 +71,7 @@ function setupAccount() {
     retry.disabled = true
     feedback.textContent = ''
     logout.textContent = 'Signing out…'
-    const result = await api.post('/api/auth/logout')
+    const result = await api.post(apiRoutes.auth.logout)
     if (result.status === 401 || (result.ok && result.status === 204)) {
       window.location.replace('/login')
       return
