@@ -89,7 +89,7 @@ Success returns an empty 201 without a session. Invalid credentials return 400 (
 
 ### Verify login
 
-On the full server, open [Sign in](http://127.0.0.1:3000/login) with a registered test account. Try a wrong password. The email should stay filled and focus should return to the password field. Enter the correct password and press Enter without reloading. Expect the Market heading to remain visible after a refresh. Open `/market` in a separate private browser session to check the guest redirect.
+On the full server, open [Sign in](http://127.0.0.1:3000/login) with a registered test account. Try a wrong password. The email should stay filled and focus should return to the password field. Enter the correct password and press Enter without reloading. Check that the Market dashboard displays your email after a refresh. Open `/market` in a separate private browser session to check the guest redirect.
 
 Run `npm run test:integration` after building with both database URLs configured. The login tests register a fixture account in an isolated schema, replay its cookie and check expiry and revocation.
 
@@ -105,7 +105,7 @@ Invoke-RestMethod "$origin/api/auth/me" -WebSession $login
 
 Both calls should return the same ID and email. Without `-WebSession $login`, the second call returns 401. Login and registration share the five-attempt limit.
 
-Use the same PowerShell session to verify page access. The first request follows the redirect to the market heading. The second follows the guest redirect to the sign-in form. PowerShell and your browser keep separate cookies.
+Use the same PowerShell session to verify page access. The first request follows the redirect to the dashboard HTML. The second follows the guest redirect to the sign-in form. PowerShell and your browser keep separate cookies.
 
 ```powershell
 (Invoke-WebRequest "$origin/login" -UseBasicParsing -WebSession $login).Content
@@ -123,7 +123,7 @@ After the PowerShell login check, use the same terminal and web session. The fir
 Invoke-RestMethod "$origin/api/auth/me" -WebSession $login
 ```
 
-A browser signed in separately to the same account should still have access. The dashboard logout button is planned for Task 24.
+A browser signed in separately to the same account should still have access. Select **Sign out** on the dashboard and revisit `/market`. Both should take you to `/login`.
 
 ## Run integration tests
 

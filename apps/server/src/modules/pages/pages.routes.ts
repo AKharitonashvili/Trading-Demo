@@ -11,17 +11,11 @@ function redirect(location: string): Handler {
   }
 }
 
-const marketPage: Handler = (_request, response) => {
-  response.writeHead(200, {
-    'Content-Type': 'text/html; charset=utf-8',
-    'Cache-Control': 'no-store',
-    'X-Robots-Tag': 'noindex, nofollow',
-    'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
-    'X-Content-Type-Options': 'nosniff',
-  })
-  response.end(
-    '<!doctype html><html lang="en"><meta charset="utf-8"><title>Market</title><main><h1>Market</h1></main></html>',
-  )
+const serveMarket = serveFile('src/pages/market.html', 'text/html')
+
+const marketPage: Handler = (request, response) => {
+  response.setHeader('X-Robots-Tag', 'noindex, nofollow')
+  serveMarket(request, response)
 }
 
 export function registerPageRoutes(router: Router, sessions: SessionService | undefined) {
@@ -37,6 +31,7 @@ export function registerPageRoutes(router: Router, sessions: SessionService | un
   router.get('/css/global.css', serveFile('src/styles/global.css', 'text/css'))
   router.get('/css/components.css', serveFile('src/styles/components.css', 'text/css'))
   router.get('/js/main.js', serveFile('dist/js/main.js', 'text/javascript'))
+  router.get('/js/account.js', serveFile('dist/js/account.js', 'text/javascript'))
   router.get('/js/api.js', serveFile('dist/js/api.js', 'text/javascript'))
   router.get(
     '/js/shared/constants/api-errors.constants.js',
