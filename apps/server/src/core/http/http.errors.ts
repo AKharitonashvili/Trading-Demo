@@ -1,4 +1,9 @@
-import type { RequestErrorCode } from '@trading-demo/shared'
+import type { ApiErrorCode, RequestErrorCode } from '@trading-demo/shared'
+
+export const routeErrorCodes = {
+  NOT_FOUND: 'NOT_FOUND',
+  METHOD_NOT_ALLOWED: 'METHOD_NOT_ALLOWED',
+} as const satisfies { [Code in Exclude<ApiErrorCode, RequestErrorCode>]: Code }
 
 export const requestErrorCodes = {
   INVALID_JSON: 'INVALID_JSON',

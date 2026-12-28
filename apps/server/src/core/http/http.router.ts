@@ -1,3 +1,4 @@
+import { routeErrorCodes } from './http.errors.js'
 import type { Handler, RouteMatch, Router } from '../../shared/models/router.model.js'
 
 export function createRouter(): Router {
@@ -19,7 +20,7 @@ export function createRouter(): Router {
     const methods = routes.get(path)
 
     if (!methods) {
-      return { path: null, status: 404, code: 'NOT_FOUND' }
+      return { path: null, status: 404, code: routeErrorCodes.NOT_FOUND }
     }
 
     const handler = methods.get(method)
@@ -28,7 +29,7 @@ export function createRouter(): Router {
       return {
         path,
         status: 405,
-        code: 'METHOD_NOT_ALLOWED',
+        code: routeErrorCodes.METHOD_NOT_ALLOWED,
         allow: [...methods.keys()].join(', '),
       }
     }
