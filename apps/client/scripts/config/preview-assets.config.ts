@@ -17,6 +17,8 @@ export const previewAssets: ReadonlyMap<string, PreviewAsset> = new Map<string, 
   ['/js/config/api-routes.config.js', ['dist/js/config/api-routes.config.js', 'text/javascript']],
   ['/404', ['src/pages/404.html', 'text/html', 404]],
   ['/js/main.js', ['dist/js/main.js', 'text/javascript']],
+  ['/js/theme.js', ['dist/js/theme.js', 'text/javascript']],
+  ['/js/config/theme.config.js', ['dist/js/config/theme.config.js', 'text/javascript']],
   ['/css/global.css', ['src/styles/global.css', 'text/css']],
   ['/css/components.css', ['src/styles/components.css', 'text/css']],
 ])

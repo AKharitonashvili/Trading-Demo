@@ -8,9 +8,9 @@ This is a learning project. You can trace a request from a browser form through 
 
 ## What works today
 
-- **In the browser** you can switch themes, create an account and sign in. The protected `/market` dashboard shows your email and lets you sign out.
+- **In the browser** choose System, Light or Dark from the theme picker. Guest pages remember your choice on this browser. You can also create an account and sign in. The protected `/market` dashboard shows your email and lets you sign out.
 - **Through the API** you can check your session with `GET /api/auth/me` and [sign out of one device](docs/database.md#verify-logout) with `POST /api/auth/logout`.
-- **Account settings** can be [read and updated through the API](docs/database.md#verify-preferences). Browser controls for saved settings and live market charts are still planned.
+- **Account settings** can be [read and updated through the API](docs/database.md#verify-preferences). Theme changes on Market last until reload. Account sync and live market charts are still planned.
 
 To try the dashboard separately, run `npm run preview` and open [the Market preview](http://127.0.0.1:4174/market). It uses a sample account. **Sign out** returns to the sign-in page without changing any real session. Reopening the preview resets the sample.
 
@@ -29,7 +29,7 @@ npm ci
 npm run dev
 ```
 
-Open **[127.0.0.1:3000](http://127.0.0.1:3000/)**. You should see the sign-in page. Try the theme switch or open the [health check](http://127.0.0.1:3000/api/health). Press **Ctrl+C** to stop the server.
+Open **[127.0.0.1:3000](http://127.0.0.1:3000/)**. You should see the sign-in page. Try the theme picker or open the [health check](http://127.0.0.1:3000/api/health). Press **Ctrl+C** to stop the server.
 
 To change the local address, set `HOST` and `PORT` in `apps/server/.env` and restart. Both are optional. See the [development guide](docs/development.md).
 

@@ -40,6 +40,8 @@ await test('the preview serves the pages, form actions and approved assets', asy
     '/css/global.css': 'text/css',
     '/css/components.css': 'text/css',
     '/js/main.js': 'text/javascript',
+    '/js/theme.js': 'text/javascript',
+    '/js/config/theme.config.js': 'text/javascript',
   })) {
     const response = await fetch(origin + path)
     assert.equal(response.status, 200, path)

@@ -34,6 +34,8 @@ await test('public pages and assets share the API origin', async (context) => {
       '/css/global.css': 'text/css',
       '/css/components.css': 'text/css',
       '/js/main.js?v=1': 'text/javascript',
+      '/js/theme.js': 'text/javascript',
+      '/js/config/theme.config.js': 'text/javascript',
       '/js/login.js': 'text/javascript',
       '/js/account.js': 'text/javascript',
       '/js/shared/constants/api-errors.constants.js': 'text/javascript',
