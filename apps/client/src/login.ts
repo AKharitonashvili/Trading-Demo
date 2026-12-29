@@ -1,6 +1,7 @@
 import { api } from './api.js'
 import { apiRoutes } from './config/api-routes.config.js'
 import { errorCodes } from './shared/constants/api-errors.constants.js'
+import { setMessage } from './i18n.js'
 
 function setupLogin(form: HTMLFormElement) {
   const fields = form.querySelector('fieldset')
@@ -14,13 +15,11 @@ function setupLogin(form: HTMLFormElement) {
     throw new Error('Missing login controls')
   }
 
-  const label = button.textContent
-
   const reset = () => {
     fields.disabled = false
-    button.textContent = label
-    feedback.textContent = ''
-    progress.textContent = ''
+    setMessage(button, 'signIn')
+    setMessage(feedback)
+    setMessage(progress)
   }
 
   const submit = async () => {
@@ -28,10 +27,18 @@ function setupLogin(form: HTMLFormElement) {
       return
     }
 
+    if (!email.validity.valid || !password.validity.valid) {
+      const field = email.validity.valid ? password : email
+      setMessage(feedback, field === password ? 'requiredPassword' : 'invalidEmail')
+      field.focus()
+
+      return
+    }
+
     fields.disabled = true
-    feedback.textContent = ''
-    button.textContent = 'Signing in…'
-    progress.textContent = button.textContent
+    setMessage(feedback)
+    setMessage(button, 'signingIn')
+    setMessage(progress, 'signingIn')
     const result = await api.post(apiRoutes.auth.login, {
       email: email.value,
       password: password.value,
@@ -45,7 +52,7 @@ function setupLogin(form: HTMLFormElement) {
     }
 
     reset()
-    feedback.textContent = result.ok ? 'Unexpected response. Please try again.' : result.message
+    setMessage(feedback, result.ok ? errorCodes.INVALID_RESPONSE : result.code)
 
     if (!result.ok && result.code === errorCodes.INVALID_CREDENTIALS) {
       password.value = ''
@@ -59,7 +66,7 @@ function setupLogin(form: HTMLFormElement) {
     event.preventDefault()
     submit().catch(() => {
       reset()
-      feedback.textContent = 'Could not sign in. Please try again.'
+      setMessage(feedback, 'loginFailed')
       button.focus()
     })
   })

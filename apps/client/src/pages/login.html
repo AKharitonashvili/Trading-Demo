@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-language-pending>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Sign in · Trading Demo</title>
+    <title data-i18n="loginTitle">Sign in · Trading Demo</title>
     <meta
       name="description"
       content="Sign in to Trading Demo, a read-only cryptocurrency dashboard."
@@ -23,19 +23,39 @@
         </svg>
         Trading Demo
       </div>
-      <div class="theme-picker" role="radiogroup" aria-label="Theme" hidden></div>
+      <div class="display-settings">
+        <details class="language-picker" hidden>
+          <summary class="language-trigger">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <ellipse cx="12" cy="12" rx="4.5" ry="10" />
+              <path d="M2 12h20" />
+            </svg>
+            <span class="visually-hidden" data-i18n="language">Language</span>
+            <span class="language-name"></span>
+          </summary>
+          <div class="language-options"></div>
+        </details>
+        <div
+          class="theme-picker"
+          role="radiogroup"
+          data-i18n-label="theme"
+          aria-label="Theme"
+          hidden
+        ></div>
+      </div>
     </header>
     <main class="auth-layout">
       <div class="illustration" aria-hidden="true">
         <img src="/images/market.svg" alt="" />
       </div>
       <section class="auth-panel" aria-labelledby="heading">
-        <h1 id="heading">Sign in</h1>
-        <p class="registration-success" id="registered">Account created.</p>
-        <form id="login" method="post" action="/api/auth/login">
+        <h1 data-i18n="signIn" id="heading">Sign in</h1>
+        <p data-i18n="created" class="registration-success" id="registered">Account created.</p>
+        <form novalidate id="login" method="post" action="/api/auth/login">
           <fieldset class="form-group" disabled>
-            <legend class="visually-hidden">Account details</legend>
-            <label class="field-label" for="email">Email address</label>
+            <legend data-i18n="details" class="visually-hidden">Account details</legend>
+            <label data-i18n="email" class="field-label" for="email">Email address</label>
             <input
               class="text-field"
               id="email"
@@ -45,7 +65,7 @@
               autocomplete="username"
               placeholder="you@example.com"
             />
-            <label class="field-label" for="password">Password</label>
+            <label data-i18n="password" class="field-label" for="password">Password</label>
             <input
               class="text-field"
               id="password"
@@ -53,18 +73,22 @@
               type="password"
               required
               autocomplete="current-password"
+              data-i18n-placeholder="enterPassword"
               placeholder="Enter your password"
             />
-            <button class="button" type="submit">Sign in</button>
+            <button data-i18n="signIn" class="button" type="submit">Sign in</button>
           </fieldset>
           <p class="form-message" role="alert"></p>
           <p class="visually-hidden" role="status"></p>
           <noscript>Enable JavaScript to sign in.</noscript>
         </form>
-        <p>New here? <a class="auth-link" href="/register">Create account</a></p>
+        <p>
+          <span data-i18n="newHere">New here?</span>
+          <a data-i18n="create" class="auth-link" href="/register">Create account</a>
+        </p>
         <details>
-          <summary class="disclosure-label">What is Trading Demo?</summary>
-          <p>
+          <summary data-i18n="about" class="disclosure-label">What is Trading Demo?</summary>
+          <p data-i18n="description">
             A practice dashboard for following cryptocurrency prices and reading charts. You won’t
             need to deposit money or place trades.
           </p>

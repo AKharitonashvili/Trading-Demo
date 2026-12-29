@@ -8,9 +8,9 @@ This is a learning project. You can trace a request from a browser form through 
 
 ## What works today
 
-- **In the browser** choose System, Light or Dark from the theme picker. Guest pages remember your choice on this browser. You can also create an account and sign in. The protected `/market` dashboard shows your email and lets you sign out.
+- **In the browser** choose English, ქართული or Русский and a System, Light or Dark theme. Guest pages remember both choices in this browser. You can also create an account and sign in. The protected `/market` dashboard shows your email and lets you sign out.
 - **Through the API** you can check your session with `GET /api/auth/me` and [sign out of one device](docs/database.md#verify-logout) with `POST /api/auth/logout`.
-- **Account settings** can be [read and updated through the API](docs/database.md#verify-preferences). Theme changes on Market last until reload. Account sync and live market charts are still planned.
+- **Account settings** can be [read and updated through the API](docs/database.md#verify-preferences). Language and theme changes on Market last until reload. Account sync and live market charts are still planned.
 
 To try the dashboard separately, run `npm run preview` and open [the Market preview](http://127.0.0.1:4174/market). It uses a sample account. **Sign out** returns to the sign-in page without changing any real session. Reopening the preview resets the sample.
 

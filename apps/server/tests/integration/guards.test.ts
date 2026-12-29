@@ -56,9 +56,9 @@ await test('page redirects and API access follow the same session', { skip }, as
         assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow')
         assert.match(response.headers.get('content-security-policy') ?? '', /script-src 'self'/)
         const html = await response.text()
-        assert.match(html, /<h1>Market<\/h1>/)
+        assert.match(html, /<h1 data-i18n="market">Market<\/h1>/)
         assert.match(html, /src="\/js\/account\.js"/)
-        assert.match(html, /<button id="logout"[^>]*>Sign out<\/button>/)
+        assert.match(html, /<button data-i18n="signOut" id="logout"[^>]*>\s*Sign out\s*<\/button>/)
         assert.ok(!html.includes(email))
       }
     }

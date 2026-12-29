@@ -41,6 +41,12 @@ await test('the preview serves the pages, form actions and approved assets', asy
     '/css/components.css': 'text/css',
     '/js/main.js': 'text/javascript',
     '/js/theme.js': 'text/javascript',
+    '/js/locales/en.json': 'application/json',
+    '/js/locales/ka.json': 'application/json',
+    '/js/locales/ru.json': 'application/json',
+    '/js/i18n.js': 'text/javascript',
+    '/js/language.js': 'text/javascript',
+    '/js/config/languages.config.js': 'text/javascript',
     '/js/config/theme.config.js': 'text/javascript',
   })) {
     const response = await fetch(origin + path)
@@ -65,8 +71,8 @@ await test('the preview serves the pages, form actions and approved assets', asy
   assert.equal(missing.status, 404)
   assert.equal(missing.headers.get('content-type'), 'text/html; charset=utf-8')
   const html = await missing.text()
-  assert.match(html, /<title>[^<]*Page not found[^<]*<\/title>/)
-  assert.match(html, /<h1>Page not found<\/h1>/)
+  assert.match(html, /<title data-i18n="missingTitle">[^<]*Page not found[^<]*<\/title>/)
+  assert.match(html, /<h1 data-i18n="missing">Page not found<\/h1>/)
   assert.match(html, /<a [^>]*href="\/">Back to home<\/a>/)
 
   for (const path of [

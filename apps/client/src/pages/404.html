@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-language-pending>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>404 · Page not found · Trading Demo</title>
+    <title data-i18n="missingTitle">404 · Page not found · Trading Demo</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/css/global.css" />
     <link rel="stylesheet" href="/css/components.css" />
@@ -19,7 +19,27 @@
         </svg>
         Trading Demo
       </div>
-      <div class="theme-picker" role="radiogroup" aria-label="Theme" hidden></div>
+      <div class="display-settings">
+        <details class="language-picker" hidden>
+          <summary class="language-trigger">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <ellipse cx="12" cy="12" rx="4.5" ry="10" />
+              <path d="M2 12h20" />
+            </svg>
+            <span class="visually-hidden" data-i18n="language">Language</span>
+            <span class="language-name"></span>
+          </summary>
+          <div class="language-options"></div>
+        </details>
+        <div
+          class="theme-picker"
+          role="radiogroup"
+          data-i18n-label="theme"
+          aria-label="Theme"
+          hidden
+        ></div>
+      </div>
     </header>
     <main class="missing-page">
       <svg viewBox="0 0 440 160" fill="none" stroke="currentColor" aria-hidden="true">
@@ -39,9 +59,9 @@
           />
         </g>
       </svg>
-      <h1>Page not found</h1>
-      <p>The link may be outdated or the address may be incorrect.</p>
-      <a class="button" href="/">Back to home</a>
+      <h1 data-i18n="missing">Page not found</h1>
+      <p data-i18n="brokenLink">The link may be outdated or the address may be incorrect.</p>
+      <a data-i18n="home" class="button" href="/">Back to home</a>
     </main>
   </body>
 </html>

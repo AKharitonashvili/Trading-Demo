@@ -1,7 +1,9 @@
+import type { MessageKey } from './shared/models/language.model.js'
 import type { PublicUser } from '@trading-demo/shared'
 
 import { api } from './api.js'
 import { apiRoutes } from './config/api-routes.config.js'
+import { setMessage } from './i18n.js'
 
 function isPublicUser(value: unknown): value is PublicUser {
   return (
@@ -26,15 +28,15 @@ function setupAccount() {
     throw new Error('Missing account controls')
   }
 
-  const accountFailed = (message: string) => {
-    account.textContent = ''
-    feedback.textContent = message
+  const accountFailed = (message: MessageKey) => {
+    setMessage(account)
+    setMessage(feedback, message)
     retry.hidden = false
   }
 
   const loadAccount = async () => {
-    account.textContent = 'Loading account…'
-    feedback.textContent = ''
+    setMessage(account, 'loadingAccount')
+    setMessage(feedback)
     retry.hidden = true
     const result = await api.get(apiRoutes.auth.me)
 
@@ -45,28 +47,29 @@ function setupAccount() {
     }
 
     if (result.ok && result.status === 200 && isPublicUser(result.data)) {
+      delete account.dataset.i18n
       account.textContent = result.data.email
 
       return
     }
 
-    accountFailed(result.ok ? 'Could not read your account.' : result.message)
+    accountFailed(result.ok ? 'accountFailed' : result.code)
   }
 
   const refresh = () => {
     logout.disabled = true
     loadAccount()
       .catch(() => {
-        accountFailed('Could not load your account.')
+        accountFailed('accountFailed')
       })
       .finally(() => {
         logout.disabled = false
       })
   }
 
-  const signOutFailed = (message: string) => {
-    feedback.textContent = message
-    logout.textContent = 'Retry sign out'
+  const signOutFailed = (message: MessageKey) => {
+    setMessage(feedback, message)
+    setMessage(logout, 'retryLogout')
     logout.disabled = false
     retry.disabled = false
     logout.focus()
@@ -75,8 +78,8 @@ function setupAccount() {
   const signOut = async () => {
     logout.disabled = true
     retry.disabled = true
-    feedback.textContent = ''
-    logout.textContent = 'Signing out…'
+    setMessage(feedback)
+    setMessage(logout, 'signingOut')
     const result = await api.post(apiRoutes.auth.logout)
 
     if (result.status === 401 || (result.ok && result.status === 204)) {
@@ -85,13 +88,13 @@ function setupAccount() {
       return
     }
 
-    signOutFailed(result.ok ? 'Could not confirm sign out.' : result.message)
+    signOutFailed(result.ok ? 'logoutFailed' : result.code)
   }
 
   retry.addEventListener('click', refresh)
   logout.addEventListener('click', () => {
     signOut().catch(() => {
-      signOutFailed('Could not confirm sign out.')
+      signOutFailed('logoutFailed')
     })
   })
   window.addEventListener('pageshow', (event) => {

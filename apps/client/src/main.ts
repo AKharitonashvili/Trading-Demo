@@ -1,3 +1,4 @@
+import { setupLanguage } from './i18n.js'
 import { colorScheme, parseTheme } from './theme.js'
 import { guestThemeKey, themeOptions } from './config/theme.config.js'
 
@@ -15,13 +16,13 @@ function setupTheme(picker: HTMLElement) {
 
   for (const [value, option] of Object.entries(themeOptions)) {
     const label = document.createElement('label')
-    label.title = option.label
     const input = document.createElement('input')
     input.type = 'radio'
     input.name = 'theme'
     input.value = value
     input.checked = value === initial
-    input.setAttribute('aria-label', option.label)
+    input.dataset.i18nLabel = value
+    input.setAttribute('aria-label', value)
 
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
     svg.setAttribute('viewBox', '0 0 24 24')
@@ -58,4 +59,10 @@ const themePicker = document.querySelector<HTMLElement>('.theme-picker')
 
 if (themePicker) {
   setupTheme(themePicker)
+}
+
+const languagePicker = document.querySelector<HTMLDetailsElement>('.language-picker')
+
+if (languagePicker) {
+  setupLanguage(languagePicker)
 }

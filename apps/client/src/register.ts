@@ -1,6 +1,9 @@
+import type { MessageKey } from './shared/models/language.model.js'
+
 import { api } from './api.js'
 import { apiRoutes } from './config/api-routes.config.js'
 import { errorCodes } from './shared/constants/api-errors.constants.js'
+import { setMessage } from './i18n.js'
 
 const minPasswordLength = 9
 const maxPasswordLength = 15
@@ -17,11 +20,10 @@ function setupRegistration(form: HTMLFormElement) {
     throw new Error('Missing registration controls')
   }
 
-  const label = button.textContent
   fields.disabled = false
 
-  const showError = (message: string, field?: HTMLInputElement) => {
-    feedback.textContent = message
+  const showError = (message: MessageKey, field?: HTMLInputElement) => {
+    setMessage(feedback, message)
 
     if (field) {
       field.setAttribute('aria-invalid', 'true')
@@ -31,9 +33,9 @@ function setupRegistration(form: HTMLFormElement) {
 
   const reset = () => {
     fields.disabled = false
-    button.textContent = label
-    feedback.textContent = ''
-    progress.textContent = ''
+    setMessage(button, 'create')
+    setMessage(feedback)
+    setMessage(progress)
     email.removeAttribute('aria-invalid')
     password.removeAttribute('aria-invalid')
   }
@@ -46,7 +48,7 @@ function setupRegistration(form: HTMLFormElement) {
     reset()
 
     if (!email.validity.valid || !email.value.split('@')[1]?.includes('.')) {
-      showError('Enter a valid email address.', email)
+      showError('invalidEmail', email)
 
       return
     }
@@ -58,14 +60,14 @@ function setupRegistration(form: HTMLFormElement) {
       length > maxPasswordLength ||
       /[\s\p{Surrogate}]/u.test(password.value)
     ) {
-      showError('Use 9–15 characters without spaces.', password)
+      showError('passwordHint', password)
 
       return
     }
 
     fields.disabled = true
-    button.textContent = 'Creating account…'
-    progress.textContent = button.textContent
+    setMessage(button, 'creating')
+    setMessage(progress, 'creating')
     const result = await api.post(apiRoutes.auth.register, {
       email: email.value,
       password: password.value,
@@ -81,19 +83,19 @@ function setupRegistration(form: HTMLFormElement) {
     reset()
 
     if (result.ok) {
-      showError('Unexpected response. Please try again.')
+      showError(errorCodes.INVALID_RESPONSE)
 
       return
     }
 
-    showError(result.message, result.code === errorCodes.EMAIL_IN_USE ? email : undefined)
+    showError(result.code, result.code === errorCodes.EMAIL_IN_USE ? email : undefined)
   }
 
   form.addEventListener('submit', (event) => {
     event.preventDefault()
     submit().catch(() => {
       reset()
-      showError('Could not create the account. Please try again.')
+      showError('registerFailed')
     })
   })
   window.addEventListener('pageshow', (event) => {
