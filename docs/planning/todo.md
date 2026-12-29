@@ -401,14 +401,14 @@ Wire shared controls into each page and synchronize account choices via the API.
 
 **Depends on** 25, 27, 28, 29 · **Scope** M · `apps/client/src/settings.ts`, `apps/client/src/pages/login.html`, `apps/client/src/pages/register.html`, `apps/client/src/pages/market.html`, `apps/client/src/pages/404.html`
 
-- [ ] Login restores server values over guest choices and logout restores guest settings.
-- [ ] Failed saves are visible. Browser storage contains guest preferences only.
-- [ ] **Verify** Use two accounts in one browser and simulate a failed PATCH.
+- [x] Login restores server values over guest choices and logout restores guest settings.
+- [x] Failed saves are visible. Browser storage contains guest preferences only.
+- [x] **Verified locally** Two accounts kept separate settings in Chrome. A simulated HTTP 503 on PATCH showed a retry control. Retrying persisted the change through reload.
 
 **Checkpoint after task 30**
 
-- [ ] Switch the system theme, try each language as a guest and verify the signed-in account is restored in another browser.
-- [ ] Complete the checkpoint checks above and review results.
+- [x] Switched the emulated system theme and tried all three guest languages. A separate Chrome instance restored the first account’s language and theme from local PostgreSQL.
+- [x] Reviewed the local checkpoint results. Guest storage was unchanged by account edits.
 
 ## Market history
 

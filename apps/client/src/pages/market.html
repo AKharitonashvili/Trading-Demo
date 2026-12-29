@@ -20,8 +20,8 @@
         </svg>
         Trading Demo
       </a>
-      <div class="display-settings">
-        <details class="language-picker" data-account hidden>
+      <div class="display-settings" data-account>
+        <details class="language-picker" hidden>
           <summary class="language-trigger">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="10" />
@@ -38,11 +38,22 @@
           role="radiogroup"
           data-i18n-label="theme"
           aria-label="Theme"
-          data-account
           hidden
         ></div>
       </div>
     </header>
+    <div class="settings-feedback">
+      <span class="form-message" id="settings-error" role="alert"></span>
+      <button
+        class="account-action"
+        id="retry-settings"
+        type="button"
+        data-i18n="retrySettings"
+        hidden
+      >
+        Retry
+      </button>
+    </div>
     <main>
       <div class="market-bar">
         <h1 data-i18n="market">Market</h1>
@@ -56,7 +67,7 @@
           </button>
         </div>
       </div>
-      <p class="form-message" role="alert"></p>
+      <p class="form-message" id="account-error" role="alert"></p>
       <noscript>Enable JavaScript to see your account and sign out.</noscript>
       <section class="market-empty">
         <div>

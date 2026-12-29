@@ -22,7 +22,7 @@ function setupAccount() {
   const account = document.querySelector<HTMLElement>('#account')
   const retry = document.querySelector<HTMLButtonElement>('#retry')
   const logout = document.querySelector<HTMLButtonElement>('#logout')
-  const feedback = document.querySelector<HTMLElement>('[role="alert"]')
+  const feedback = document.querySelector<HTMLElement>('#account-error')
 
   if (!account || !retry || !logout || !feedback) {
     throw new Error('Missing account controls')
@@ -35,7 +35,13 @@ function setupAccount() {
   }
 
   const loadAccount = async () => {
-    setMessage(account, 'loadingAccount')
+    account.textContent = ''
+    account.dataset.i18n = 'loadingAccount'
+
+    if (!document.documentElement.hasAttribute('data-language-pending')) {
+      setMessage(account, 'loadingAccount')
+    }
+
     setMessage(feedback)
     retry.hidden = true
     const result = await api.get(apiRoutes.auth.me)

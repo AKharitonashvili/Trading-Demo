@@ -41,6 +41,7 @@ await test('the preview serves the pages, form actions and approved assets', asy
     '/css/components.css': 'text/css',
     '/js/main.js': 'text/javascript',
     '/js/theme.js': 'text/javascript',
+    '/js/settings.js': 'text/javascript',
     '/js/locales/en.json': 'application/json',
     '/js/locales/ka.json': 'application/json',
     '/js/locales/ru.json': 'application/json',
@@ -65,8 +66,18 @@ await test('the preview serves the pages, form actions and approved assets', asy
 
   const account = await fetch(origin + '/api/auth/me')
   assert.deepEqual(await account.json(), { id: 'preview', email: 'preview@example.com' })
+  const endpoint = origin + '/api/preferences'
+  const defaults = { theme: 'system', language: 'en' }
+  assert.deepEqual(await (await fetch(endpoint)).json(), defaults)
+  const updated = await fetch(endpoint, { method: 'PATCH', body: '{"language":"ka"}' })
+  assert.deepEqual(await updated.json(), { theme: 'system', language: 'ka' })
+  assert.equal(
+    (await fetch(endpoint, { method: 'PATCH', body: '{"theme":"invalid"}' })).status,
+    400,
+  )
   const logout = await fetch(origin + '/api/auth/logout', { method: 'POST' })
   assert.equal(logout.status, 204)
+  assert.deepEqual(await (await fetch(endpoint)).json(), defaults)
   const missing = await fetch(origin + '/404')
   assert.equal(missing.status, 404)
   assert.equal(missing.headers.get('content-type'), 'text/html; charset=utf-8')

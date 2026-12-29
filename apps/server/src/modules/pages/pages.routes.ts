@@ -32,6 +32,7 @@ export function registerPageRoutes(router: Router, sessions: SessionService | un
   router.get('/css/components.css', serveFile('src/styles/components.css', 'text/css'))
   router.get('/js/main.js', serveFile('dist/js/main.js', 'text/javascript'))
   router.get('/js/theme.js', serveFile('dist/js/theme.js', 'text/javascript'))
+  router.get('/js/settings.js', serveFile('dist/js/settings.js', 'text/javascript'))
   router.get('/js/locales/en.json', serveFile('dist/js/locales/en.json', 'application/json'))
   router.get('/js/locales/ka.json', serveFile('dist/js/locales/ka.json', 'application/json'))
   router.get('/js/locales/ru.json', serveFile('dist/js/locales/ru.json', 'application/json'))
