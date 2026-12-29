@@ -45,6 +45,17 @@
   margin-inline-start: auto;
 }
 
+.settings-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.settings-feedback:has(.form-message:not(:empty)) {
+  margin-block-end: var(--space-4);
+}
+
 .language-picker {
   position: relative;
   font-size: 0.9rem;

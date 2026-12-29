@@ -1,4 +1,7 @@
 {
+  "loadSettingsFailed": "Couldn’t load your settings. Changes are temporary until you reload.",
+  "saveSettingsFailed": "Couldn’t save your settings. Your changes apply to this page only.",
+  "retrySettings": "Retry",
   "NETWORK_ERROR": "Could not reach the server. Check your connection and try again.",
   "INVALID_RESPONSE": "The server returned an unexpected response. Please try again.",
   "REQUEST_FAILED": "Could not complete the request. Please try again.",

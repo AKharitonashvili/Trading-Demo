@@ -1,4 +1,4 @@
-import { guestLanguageKey, languageNames } from './config/languages.config.js'
+import { languageNames } from './config/languages.config.js'
 import type { Language, MessageKey } from './shared/models/language.model.js'
 import { parseLanguage, translator } from './language.js'
 
@@ -44,15 +44,11 @@ function renderMessage(element: HTMLElement) {
     })
 }
 
-function readGuestLanguage(): Language {
-  try {
-    return parseLanguage(localStorage.getItem(guestLanguageKey))
-  } catch {
-    return 'en'
-  }
-}
-
-export function setupLanguage(picker: HTMLDetailsElement) {
+export function setupLanguage(
+  picker: HTMLDetailsElement,
+  initial: Language,
+  onChange: (language: Language) => void,
+) {
   const trigger = picker.querySelector('summary')
   const name = picker.querySelector<HTMLElement>('.language-name')
   const options = picker.querySelector<HTMLElement>('.language-options')
@@ -98,14 +94,8 @@ export function setupLanguage(picker: HTMLDetailsElement) {
 
     document.documentElement.removeAttribute('data-language-pending')
 
-    if (!save || picker.hasAttribute('data-account') || language !== result.language) {
-      return
-    }
-
-    try {
-      localStorage.setItem(guestLanguageKey, language)
-    } catch {
-      console.warn('The browser could not save the guest language.')
+    if (save && language === result.language) {
+      onChange(language)
     }
   }
 
@@ -146,5 +136,5 @@ export function setupLanguage(picker: HTMLDetailsElement) {
 
   document.addEventListener('pointerdown', dismiss)
   document.addEventListener('focusin', dismiss)
-  change(readGuestLanguage(), false).catch(handleFailure)
+  change(initial, false).catch(handleFailure)
 }

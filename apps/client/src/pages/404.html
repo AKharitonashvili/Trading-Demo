@@ -19,7 +19,7 @@
         </svg>
         Trading Demo
       </div>
-      <div class="display-settings">
+      <div class="display-settings" data-optional-account>
         <details class="language-picker" hidden>
           <summary class="language-trigger">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -41,6 +41,18 @@
         ></div>
       </div>
     </header>
+    <div class="settings-feedback">
+      <span class="form-message" id="settings-error" role="alert"></span>
+      <button
+        class="account-action"
+        id="retry-settings"
+        type="button"
+        data-i18n="retrySettings"
+        hidden
+      >
+        Retry
+      </button>
+    </div>
     <main class="missing-page">
       <svg viewBox="0 0 440 160" fill="none" stroke="currentColor" aria-hidden="true">
         <path
