@@ -107,7 +107,7 @@ await test('HTTP errors preserve status and use only local messages', async (con
   assert.equal(result.code, 'INVALID_ORIGIN')
   assert.doesNotMatch(result.message, /script/)
 
-  for (const code of ['<script>', 'constructor', '__proto__']) {
+  for (const code of ['<script>', 'constructor', '__proto__', 'signIn']) {
     stub.mock.mockImplementation(() =>
       Promise.resolve(Response.json({ error: { code } }, { status: 401 })),
     )

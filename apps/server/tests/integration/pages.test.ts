@@ -35,6 +35,12 @@ await test('public pages and assets share the API origin', async (context) => {
       '/css/components.css': 'text/css',
       '/js/main.js?v=1': 'text/javascript',
       '/js/theme.js': 'text/javascript',
+      '/js/locales/en.json': 'application/json',
+      '/js/locales/ka.json': 'application/json',
+      '/js/locales/ru.json': 'application/json',
+      '/js/i18n.js': 'text/javascript',
+      '/js/language.js': 'text/javascript',
+      '/js/config/languages.config.js': 'text/javascript',
       '/js/config/theme.config.js': 'text/javascript',
       '/js/login.js': 'text/javascript',
       '/js/account.js': 'text/javascript',
@@ -55,7 +61,7 @@ await test('public pages and assets share the API origin', async (context) => {
     assert.equal(missing.headers.get('content-type'), 'text/html; charset=utf-8')
     assert.match(missing.headers.get('content-security-policy') ?? '', /script-src 'self';/)
     const html = await missing.text()
-    assert.match(html, /<h1>Page not found<\/h1>/)
+    assert.match(html, /<h1 data-i18n="missing">Page not found<\/h1>/)
 
     for (const path of [
       '/unknown',

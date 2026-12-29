@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-language-pending>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>Market · Trading Demo</title>
+    <title data-i18n="marketTitle">Market · Trading Demo</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/css/global.css" />
     <link rel="stylesheet" href="/css/components.css" />
@@ -20,23 +20,50 @@
         </svg>
         Trading Demo
       </a>
-      <div class="theme-picker" role="radiogroup" aria-label="Theme" data-account hidden></div>
+      <div class="display-settings">
+        <details class="language-picker" data-account hidden>
+          <summary class="language-trigger">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <ellipse cx="12" cy="12" rx="4.5" ry="10" />
+              <path d="M2 12h20" />
+            </svg>
+            <span class="visually-hidden" data-i18n="language">Language</span>
+            <span class="language-name"></span>
+          </summary>
+          <div class="language-options"></div>
+        </details>
+        <div
+          class="theme-picker"
+          role="radiogroup"
+          data-i18n-label="theme"
+          aria-label="Theme"
+          data-account
+          hidden
+        ></div>
+      </div>
     </header>
     <main>
       <div class="market-bar">
-        <h1>Market</h1>
+        <h1 data-i18n="market">Market</h1>
         <div class="account-controls">
           <span id="account" role="status"></span>
-          <button id="retry" class="account-action" type="button" hidden>Retry account</button>
-          <button id="logout" class="account-action" type="button" disabled>Sign out</button>
+          <button data-i18n="retryAccount" id="retry" class="account-action" type="button" hidden>
+            Retry account
+          </button>
+          <button data-i18n="signOut" id="logout" class="account-action" type="button" disabled>
+            Sign out
+          </button>
         </div>
       </div>
       <p class="form-message" role="alert"></p>
       <noscript>Enable JavaScript to see your account and sign out.</noscript>
       <section class="market-empty">
         <div>
-          <h2>No market data yet</h2>
-          <p>Once the price feed is connected, you’ll see cryptocurrency prices and charts here.</p>
+          <h2 data-i18n="empty">No market data yet</h2>
+          <p data-i18n="feed">
+            Once the price feed is connected, you’ll see cryptocurrency prices and charts here.
+          </p>
         </div>
         <img src="/images/market.svg" alt="" />
       </section>

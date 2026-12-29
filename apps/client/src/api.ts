@@ -1,12 +1,13 @@
+import { errorCodes } from './shared/constants/api-errors.constants.js'
+import { translator } from './language.js'
 import type { ApiMethod, ApiResult, ErrorCode } from './shared/models/api.model.js'
-import { errorCodes, messages } from './shared/constants/api-errors.constants.js'
 
-function failure(status: number, code: ErrorCode): ApiResult {
-  return { ok: false, status, code, message: messages[code] }
+async function failure(status: number, code: ErrorCode): Promise<ApiResult> {
+  return { ok: false, status, code, message: await translator.message(code) }
 }
 
 function isServerCode(code: unknown): code is ErrorCode {
-  return typeof code === 'string' && Object.hasOwn(messages, code)
+  return typeof code === 'string' && Object.hasOwn(errorCodes, code)
 }
 
 async function readResponse(response: Response): Promise<ApiResult> {

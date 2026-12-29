@@ -388,11 +388,12 @@ Support light, dark and system modes across all pages through a shared control.
 
 Load English, Georgian and Russian dictionaries for labels, messages and controls.
 
-**Depends on** 24 · **Scope** M · `apps/client/public/locales/en.json`, `apps/client/public/locales/ka.json`, `apps/client/public/locales/ru.json`, `apps/client/src/i18n.ts`, `apps/client/tests/unit/i18n.test.ts`
+**Depends on** 24 · **Scope** M · `apps/client/src/locales/{en,ka,ru}.json`, `apps/client/src/config/languages.config.ts`, `apps/client/src/language.ts`, `apps/client/src/i18n.ts`, `apps/client/tests/unit/i18n.test.ts`
 
-- [ ] Switching languages updates document language and visible text, including errors.
-- [ ] Guest language persists and missing keys fall back to English.
-- [ ] **Verify** Compare dictionary keys and switch languages with an error visible.
+- [x] Switching languages updates document language and visible text, including errors.
+- [x] Guest language persists and missing keys fall back to English.
+- [x] Verified in local Chrome that a saved guest language loads only its own JSON. A failed dictionary falls back to English without replacing the preference. The latest language selection wins when downloads finish out of order.
+- [x] **Verified locally** Dictionary keys matched in unit tests. Chrome translated registration validation and a simulated login error in place, retained input and restored guest language on reload.
 
 ### Task 30 · FE · Restore account settings
 

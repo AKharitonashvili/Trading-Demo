@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-language-pending>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Create account · Trading Demo</title>
+    <title data-i18n="registerTitle">Create account · Trading Demo</title>
     <meta
       name="description"
       content="Create a Trading Demo account to follow cryptocurrency prices and charts."
@@ -23,19 +23,41 @@
         </svg>
         Trading Demo
       </div>
-      <div class="theme-picker" role="radiogroup" aria-label="Theme" hidden></div>
+      <div class="display-settings">
+        <details class="language-picker" hidden>
+          <summary class="language-trigger">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <ellipse cx="12" cy="12" rx="4.5" ry="10" />
+              <path d="M2 12h20" />
+            </svg>
+            <span class="visually-hidden" data-i18n="language">Language</span>
+            <span class="language-name"></span>
+          </summary>
+          <div class="language-options"></div>
+        </details>
+        <div
+          class="theme-picker"
+          role="radiogroup"
+          data-i18n-label="theme"
+          aria-label="Theme"
+          hidden
+        ></div>
+      </div>
     </header>
     <main class="auth-layout">
       <div class="illustration" aria-hidden="true">
         <img src="/images/market.svg" alt="" />
       </div>
       <section class="auth-panel" aria-labelledby="heading">
-        <h1 id="heading">Create account</h1>
-        <p>After you create your account, sign in with your email and password.</p>
+        <h1 data-i18n="create" id="heading">Create account</h1>
+        <p data-i18n="registerIntro">
+          After you create your account, sign in with your email and password.
+        </p>
         <form id="register" method="post" action="/api/auth/register" novalidate>
           <fieldset class="form-group" disabled>
-            <legend class="visually-hidden">Account details</legend>
-            <label class="field-label" for="email">Email address</label>
+            <legend data-i18n="details" class="visually-hidden">Account details</legend>
+            <label data-i18n="email" class="field-label" for="email">Email address</label>
             <input
               class="text-field"
               id="email"
@@ -45,7 +67,7 @@
               placeholder="you@example.com"
               required
             />
-            <label class="field-label" for="password">Password</label>
+            <label data-i18n="password" class="field-label" for="password">Password</label>
             <input
               class="text-field"
               id="password"
@@ -53,17 +75,23 @@
               type="password"
               autocomplete="new-password"
               aria-describedby="password-hint"
+              data-i18n-placeholder="newPassword"
               placeholder="Create a password"
               required
             />
-            <p class="field-hint" id="password-hint">Use 9–15 characters without spaces.</p>
-            <button class="button" type="submit">Create account</button>
+            <p data-i18n="passwordHint" class="field-hint" id="password-hint">
+              Use 9–15 characters without spaces.
+            </p>
+            <button data-i18n="create" class="button" type="submit">Create account</button>
           </fieldset>
           <p class="form-message" role="alert"></p>
           <p class="visually-hidden" role="status"></p>
           <noscript>Enable JavaScript to create an account.</noscript>
         </form>
-        <p>Already have an account? <a class="auth-link" href="/login">Sign in</a></p>
+        <p>
+          <span data-i18n="existing">Already have an account?</span>
+          <a data-i18n="signIn" class="auth-link" href="/login">Sign in</a>
+        </p>
       </section>
     </main>
   </body>
