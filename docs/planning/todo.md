@@ -378,11 +378,11 @@ Implement protected GET and PATCH /api/preferences.
 
 Support light, dark and system modes across all pages through a shared control.
 
-**Depends on** 24 · **Scope** M · `apps/client/src/styles/themes.css`, `apps/client/src/theme.ts`, `apps/client/src/settings.ts`, `apps/client/tests/unit/theme.test.ts`
+**Depends on** 24 · **Scope** M · `apps/client/src/styles/components.css`, `apps/client/src/theme.ts`, `apps/client/src/config/theme.config.ts`, `apps/client/src/main.ts`, `apps/client/tests/unit/theme.test.ts`
 
-- [ ] System mode responds to OS changes and explicit choices override it.
-- [ ] Guest selection survives refresh in localStorage.
-- [ ] **Verify** Emulate both OS themes and reload each guest page.
+- [x] System mode responds to OS changes and explicit choices override it.
+- [x] Guest selection survives refresh in localStorage.
+- [x] **Verified locally** Chrome followed both emulated OS themes and retained guest overrides after reloading /, /login, /register and /404. Market preview changes left guest storage intact.
 
 ### Task 29 · FE · Translate the interface
 
