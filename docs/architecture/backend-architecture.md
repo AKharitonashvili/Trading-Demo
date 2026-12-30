@@ -42,7 +42,7 @@ flowchart TB
     U --> DB[("Neon · PostgreSQL")]
     P --> DB
     S -->|Subscribe| M
-    M -->|REST and WebSocket| X["Kraken or Binance"]
+    M -->|REST and WebSocket| X["Kraken"]
 ```
 
 ### Module ownership
@@ -237,6 +237,10 @@ flowchart LR
 Derive `user_id` from the session. Accept only `theme` and `language`. A patch such as `{"language":"ka"}` changes language and preserves the current theme. Apply the partial update atomically, refresh `updated_at` and return both fields. Reject empty or unknown fields with 400. Guest choices remain in the browser.
 
 ## Market data
+
+The [market route](../../apps/server/src/modules/market/market.routes.ts) checks the session before requesting symbols. This read does not extend the idle deadline. The [Kraken adapter](../../apps/server/src/infrastructure/exchanges/exchange.adapter.ts) requests [AssetPairs](https://docs.kraken.com/api-reference/market-data/get-tradable-asset-pairs) for the [configured pairs](../../apps/server/src/infrastructure/exchanges/config/kraken.config.ts) and returns only online entries in configuration order. Kraken’s `XBTUSD` maps to ID `BTC-USD` and label `BTC/USD`. The browser never needs to know Kraken’s naming conventions.
+
+Guests receive 401. An exchange error, an incomplete response or a five-second timeout returns 503 with `SERVICE_UNAVAILABLE`. A valid response with no online pairs returns an empty array.
 
 The adapter maps provider symbols, timestamps and prices into the same candle shape for REST and WebSocket delivery. No price history is stored in PostgreSQL.
 

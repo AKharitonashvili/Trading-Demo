@@ -10,6 +10,7 @@ This is a learning project. You can trace a request from a browser form through 
 
 - **In the browser** choose English, ქართული or Русский and a System, Light or Dark theme. Guest pages remember both choices in this browser. You can also create an account and sign in. The protected `/market` dashboard shows your email and lets you sign out.
 - **Through the API** you can check your session with `GET /api/auth/me` and [sign out of one device](docs/database.md#verify-logout) with `POST /api/auth/logout`.
+- **Trading pairs** are available through `GET /api/market/symbols`. After signing in locally, [open the pair list](http://127.0.0.1:3000/api/market/symbols) to see which of BTC/USD and ETH/USD are online. The server uses Kraken’s public API without an API key.
 - **Account settings** follow you across browsers. Sign in to restore your saved language and theme, then change either on Market to save it [through the API](docs/database.md#verify-preferences). Signing out restores this browser’s guest choices. If a save fails, select **Retry** before leaving the page.
 
 To try the dashboard separately, run `npm run preview` and open [the Market preview](http://127.0.0.1:4174/market). The sample account stores settings in memory until you sign out or restart the preview server. **Sign out** returns to the sign-in page without changing any real session.
