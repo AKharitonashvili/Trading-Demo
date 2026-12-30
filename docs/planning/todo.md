@@ -418,9 +418,9 @@ Normalize provider symbols for GET /api/market/symbols.
 
 **Depends on** 2, 21 · **Scope** M · `apps/server/src/infrastructure/exchanges/exchange.adapter.ts`, `apps/server/src/modules/market/market.routes.ts`, `apps/server/tests/integration/symbols.test.ts`
 
-- [ ] Authenticated users receive supported IDs and display labels.
-- [ ] Guests receive 401 and upstream failure returns a controlled error.
-- [ ] **Verify** Run route tests with captured exchange data and a timeout.
+- [x] Authenticated users receive supported IDs and display labels.
+- [x] Guests receive 401 and upstream failure returns a controlled error.
+- [x] **Verified locally** Route tests replayed captured Kraken fields and a stalled request. A temporary PostgreSQL account received BTC/USD and ETH/USD from live Kraken. Requests before login and after logout returned 401.
 
 ### Task 32 · BE · Fetch historical candles
 

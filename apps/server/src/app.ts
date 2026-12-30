@@ -3,6 +3,7 @@ import type { Pool } from 'pg'
 import { createServer, type ServerResponse } from 'node:http'
 
 import { apiRoutes } from './config/api-routes.config.js'
+import { createKrakenExchange } from './infrastructure/exchanges/exchange.adapter.js'
 import { createPreferencesRepository } from './modules/preferences/repositories/preferences.repository.js'
 import { createRouter } from './core/http/http.router.js'
 import { createSessionService } from './modules/auth/services/session.service.js'
@@ -12,6 +13,7 @@ import { loadConfig } from './config/environment.config.js'
 import { observeRequest } from './middleware/request-logger.middleware.js'
 import { readWriteBody } from './middleware/body.middleware.js'
 import { registerAuthRoutes } from './modules/auth/auth.routes.js'
+import { registerMarketRoutes } from './modules/market/market.routes.js'
 import { registerPreferencesRoutes } from './modules/preferences/preferences.routes.js'
 import { sendJson } from './core/http/http.response.js'
 import type { SessionService } from './modules/auth/models/auth.model.js'
@@ -97,6 +99,8 @@ export function createApp(appOrigin: string, pool: Pool | undefined, env: NodeJS
     sessions,
     preferences: pool && createPreferencesRepository(pool),
   })
+
+  registerMarketRoutes(router, { sessions, exchange: createKrakenExchange() })
 
   return createAppServer(appOrigin, router, sessions)
 }
