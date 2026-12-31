@@ -16,11 +16,11 @@ import { observeRequest } from './middleware/request-logger.middleware.js'
 import { readWriteBody } from './middleware/body.middleware.js'
 import { registerAuthRoutes } from './modules/auth/auth.routes.js'
 import { registerMarketRoutes } from './modules/market/market.routes.js'
+import { registerPageRoutes } from './modules/pages/pages.routes.js'
 import { registerPreferencesRoutes } from './modules/preferences/preferences.routes.js'
 import type { RequestLogFormat } from './shared/models/request-log.model.js'
 import { sendJson } from './core/http/http.response.js'
 import type { SessionService } from './modules/auth/models/auth.model.js'
-import { missingPage, registerPageRoutes } from './modules/pages/pages.routes.js'
 import { RateLimitError, RequestError, requestErrorCodes } from './core/http/http.errors.js'
 
 function sendRequestError(response: ServerResponse, error: unknown) {
@@ -50,7 +50,7 @@ export function createAppServer(
   sessions?: SessionService,
   logFormat: RequestLogFormat = logFormats.text,
 ) {
-  registerPageRoutes(router, sessions)
+  const missingPage = registerPageRoutes(router, sessions)
   router.get(apiRoutes.health, (_request, response) => {
     const health: HealthResponse = { status: 'ok' }
     sendJson(response, 200, health)
@@ -61,20 +61,21 @@ export function createAppServer(
     const route = router.match(request.method ?? '', url)
     observeRequest(response, route.path, logFormat)
 
-    if ('handler' in route) {
+    const missingDocument =
+      'status' in route &&
+      route.status === 404 &&
+      request.method === 'GET' &&
+      !/^\/api(?:[/?]|$)/.test(url)
+
+    if ('handler' in route || missingDocument) {
+      const handler = 'handler' in route ? route.handler : missingPage
       const body =
         request.method === 'GET' ? Promise.resolve(undefined) : readWriteBody(request, appOrigin)
       body
-        .then((value) => route.handler(request, response, value))
+        .then((value) => handler(request, response, value))
         .catch((error: unknown) => {
           sendRequestError(response, error)
         })
-
-      return
-    }
-
-    if (route.status === 404 && request.method === 'GET' && !/^\/api(?:[/?]|$)/.test(url)) {
-      missingPage(request, response)
 
       return
     }

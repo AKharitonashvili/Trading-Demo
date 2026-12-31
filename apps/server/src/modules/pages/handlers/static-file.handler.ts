@@ -15,7 +15,12 @@ const pagePolicy = [
   "form-action 'self'",
 ].join('; ')
 
-export function serveFile(file: string, type: AssetContentType, status = 200) {
+export function serveFile(
+  file: string,
+  type: AssetContentType,
+  status = 200,
+  renderHtml?: (html: string) => string,
+) {
   const location = new URL(file, clientRoot)
 
   return ((_request, response) => {
@@ -41,7 +46,7 @@ export function serveFile(file: string, type: AssetContentType, status = 200) {
         'X-Content-Type-Options': 'nosniff',
         'Cache-Control': 'no-store',
       })
-      response.end(content)
+      response.end(renderHtml ? renderHtml(content.toString('utf8')) : content)
     })
   }) satisfies Handler
 }
