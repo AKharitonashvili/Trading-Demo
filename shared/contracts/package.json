@@ -1,9 +1,9 @@
 {
-  "name": "@trading-demo/shared",
+  "name": "@trading-demo/contracts",
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "types": "./types/contracts.d.ts",
+  "types": "./src/index.d.ts",
   "scripts": {
     "typecheck": "tsc --noEmit"
   }

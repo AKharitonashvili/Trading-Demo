@@ -1,4 +1,4 @@
-import type { Preferences } from '@trading-demo/shared'
+import type { Preferences } from '@trading-demo/contracts'
 
 export function parseTheme(value: string | null): Preferences['theme'] {
   return value === 'dark' || value === 'light' ? value : 'system'

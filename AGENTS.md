@@ -28,7 +28,7 @@ Use Mentor mode by default for learning and open-ended questions. Follow an expl
 
 - Use strict TypeScript and ES modules for frontend, backend, scripts and tests. Compile with `tsc`. Keep runtime input validation at every external boundary.
 - Build a multi-page application with semantic HTML, CSS and native browser APIs. Use native Node.js HTTP and a custom router on the same origin. Avoid frontend, backend, authentication and CSS frameworks, ORMs and unnecessary build tools.
-- Keep browser code, HTML and styles in `apps/client/src/`, preview tools in `apps/client/scripts/`, backend code in `apps/server/src/` and public declarations in `packages/contracts/types/contracts.d.ts`. Use `import type` from `@trading-demo/shared`. Keep private database types and environment files on the server. Ignore generated workspace `dist/` folders.
+- Keep browser code, HTML and styles in `apps/client/src/`, preview tools in `apps/client/scripts/`, backend code in `apps/server/src/` and public declarations in `shared/contracts/src/index.d.ts`. Use `import type` from `@trading-demo/contracts`. Keep private database types and environment files on the server. Ignore generated workspace `dist/` folders.
 - Use PostgreSQL with `pg` and ordered SQL migrations for users, sessions and preferences. Use REST for historical data, `ws` for live updates and Lightweight Charts for candlesticks. Isolate the exchange adapter and choose the provider after feasibility testing.
 - Cover registration, login, logout, protected market access, pair selection, historical charts, live prices and connection status. Handle reconnection, stale data and pair changes explicitly.
 - Support light, dark and system themes, plus English, Georgian and Russian dictionaries. Persist guest settings in localStorage and account settings in PostgreSQL. Keep private pages out of search indexes.
@@ -78,8 +78,9 @@ Use Mentor mode by default for learning and open-ended questions. Follow an expl
 
 ## Architecture
 
+- Keep code used by both applications in `shared/<name>/` workspaces named `@trading-demo/<name>`. Import through their public entry points. Keep code shared only within one application in its own `src/shared/`.
 - Put types, interfaces and data models in dedicated `*.model.ts` files. Group related declarations by purpose in the owning feature's `models/` folder, for example `apps/server/src/modules/auth/models/`. Keep database and middleware details in their own `models/` folders.
-- Reuse types across features in the same app through `src/shared/models/`. Keep browser-only and server-only types in their respective apps. Group public API contracts by feature in `packages/contracts/types/*.model.d.ts` and re-export them from `contracts.d.ts`. Use type-only imports. Keep test fixtures under tests.
+- Reuse types across features in the same app through `src/shared/models/`. Keep browser-only and server-only types in their respective apps. Group public API contracts by feature in `shared/contracts/src/models/*.model.d.ts` and re-export them from `index.d.ts`. Use type-only imports. Keep test fixtures under tests.
 - Maintain separation of concerns.
 - Keep business logic independent from presentation logic.
 - Keep modules loosely coupled and highly cohesive.

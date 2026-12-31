@@ -1,4 +1,4 @@
-import type { TradingPair } from '@trading-demo/shared'
+import type { TradingPair } from '@trading-demo/contracts'
 
 import { krakenConfig, krakenPairs } from './config/kraken.config.js'
 

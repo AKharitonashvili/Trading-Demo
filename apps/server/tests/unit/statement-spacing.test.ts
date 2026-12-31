@@ -20,7 +20,7 @@ async function checkSpacing(path: string, expected: string) {
 
 await test('spacing separates local and exported types without splitting their fields', async () => {
   await checkSpacing(
-    '../../../../../packages/contracts/types/market.model.d.ts',
+    '../../../../../shared/contracts/src/models/market.model.d.ts',
     [
       'export type SymbolName = string',
       '',

@@ -1,4 +1,4 @@
-import type { Preferences } from '@trading-demo/shared'
+import type { Preferences } from '@trading-demo/contracts'
 
 import { languages, themes } from '../constants/preferences.constants.js'
 

@@ -72,13 +72,13 @@ Configure strict browser ES modules with DOM types and create the first responsi
 - [x] 5.1 Ops. Split dependencies into npm workspaces with one lockfile. Run a root build.
 - [x] 5.2 FE. Move the login page, browser code and preview into `apps/client/`. Verify preview access and the theme toggle at 320px and 1180px.
 - [x] 5.3 BE. Move the HTTP server and tests into `apps/server/`. Verify the unknown-route test.
-- [x] 5.4 Shared. Extract type-only contracts into `packages/contracts/types/` and type-check the workspace.
+- [x] 5.4 Shared. Extract type-only contracts into `shared/contracts/src/models/` and type-check the workspace.
 
 ### Task 6 · BE · Start the HTTP server
 
 Load validated settings and expose public GET /api/health.
 
-**Depends on** 4 · **Scope** M · `apps/server/src/server.ts`, `apps/server/src/config/environment.config.ts`, `apps/server/.env.example`, `apps/server/tests/integration/health.test.ts`, `packages/contracts/types/contracts.d.ts`
+**Depends on** 4 · **Scope** M · `apps/server/src/server.ts`, `apps/server/src/config/environment.config.ts`, `apps/server/.env.example`, `apps/server/tests/integration/health.test.ts`, `shared/contracts/src/index.d.ts`
 
 - [x] Compiled `apps/server/dist/src/server.js` starts with valid settings and health returns a typed 200 JSON response. Extend shared contracts as endpoints land.
 - [x] Invalid settings fail with a named field and no secret values.

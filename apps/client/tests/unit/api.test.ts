@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import type { HealthResponse } from '@trading-demo/shared'
+import type { HealthResponse } from '@trading-demo/contracts'
 import { test } from 'node:test'
 
 import { api } from '../../src/api.js'

@@ -1,5 +1,5 @@
 import type { MessageKey } from './shared/models/language.model.js'
-import type { PublicUser } from '@trading-demo/shared'
+import type { PublicUser } from '@trading-demo/contracts'
 
 import { api } from './api.js'
 import { apiRoutes } from './config/api-routes.config.js'

@@ -1,4 +1,4 @@
-import type { Preferences, PublicUser } from '@trading-demo/shared'
+import type { Preferences, PublicUser } from '@trading-demo/contracts'
 
 export const previewHost = '127.0.0.1'
 export const previewPort = 4174

@@ -2,7 +2,7 @@ import { escapeIdentifier, type Pool } from 'pg'
 
 import type { CredentialRow } from '../models/user.model.js'
 import { normalizeEmail } from '../validators/account.validator.js'
-import type { PublicUser } from '@trading-demo/shared'
+import type { PublicUser } from '@trading-demo/contracts'
 
 export function createUsersRepository(pool: Pool, schema = 'public') {
   const users = escapeIdentifier(schema) + '.users'

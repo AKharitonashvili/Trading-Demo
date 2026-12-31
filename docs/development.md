@@ -22,6 +22,8 @@ Run commands in PowerShell at the repository root after [installing dependencies
 | `npm run test:integration` | Run compiled server integration tests |
 | `npm run lint:fix` and `npm run format` | Apply lint fixes and formatting |
 
+To publish a script, stylesheet, image or translation, add its URL, file and content type to the [public asset list](../shared/public-assets/src/config/public-assets.config.ts). Run `npm run build` from the root to compile the list for both servers. Keep HTML pages out of this list.
+
 Refresh after HTML or CSS edits. For browser TypeScript, run `npm run build:client -- --watch` in a second terminal and refresh after compilation. For backend TypeScript use `npm run build:watch`. Node restarts when loaded server modules change.
 
 The root install activates Husky. Before committing, lint-staged checks staged scripts with ESLint and staged scripts, JSON, HTML, CSS and YAML with Prettier. Commit messages must follow Conventional Commits. GitHub Actions runs one root install, checks, builds and runs both workspace suites.
@@ -102,7 +104,8 @@ Run `npm run build` and `npm test --workspace apps/client` to check the client w
 | --- | --- | --- |
 | `apps/client/` | `src/pages/` for HTML, `src/styles/` for CSS, `src/main.ts` for browser code. Preview tools and tests live in `scripts/` and `tests/`. | `apps/client/dist/js/` for browser modules, `apps/client/dist/scripts/` and `apps/client/dist/tests/` for Node |
 | `apps/server/` | [server.ts](../apps/server/src/server.ts) starts the process. [app.ts](../apps/server/src/app.ts) connects the router, middleware and features. See [backend ownership](architecture/backend-architecture.md#backend-ownership). | `apps/server/dist/` |
-| `packages/contracts/` | [Public API types](../packages/contracts/types/contracts.d.ts) imported with `import type` from `@trading-demo/shared` | Declarations only |
+| `shared/public-assets/` | Public file mappings shared by preview and production | `shared/public-assets/dist/` |
+| `shared/contracts/` | [Public API types](../shared/contracts/src/index.d.ts) imported with `import type` from `@trading-demo/contracts` | Declarations only |
 
 ### Where types belong
 
@@ -110,7 +113,7 @@ Run `npm run build` and `npm test --workspace apps/client` to check the client w
 | --- | --- | --- |
 | One feature or module | Its own `models/` folder | [Auth sessions](../apps/server/src/modules/auth/models/session.model.ts) |
 | Multiple features in one app | That app's `src/shared/models/` | [Server router](../apps/server/src/shared/models/router.model.ts), [browser API results](../apps/client/src/shared/models/api.model.ts) |
-| Browser and server | [Public contracts](../packages/contracts/types/) grouped by feature and exported through `@trading-demo/shared` | [Public user](../packages/contracts/types/auth.model.d.ts) |
+| Browser and server | [Public contracts](../shared/contracts/src/models/) grouped by feature and exported through `@trading-demo/contracts` | [Public user](../shared/contracts/src/models/auth.model.d.ts) |
 
 Group related declarations in a named model file. Keep credentials, database rows and session internals inside the server. Import types with `import type`.
 
@@ -118,7 +121,7 @@ Custom ESLint rules live in [tooling/eslint](../tooling/eslint/). The root ESLin
 
 Run `npm run lint:fix` to add blank lines around type declarations, interfaces, and control-flow blocks, and before returns that follow another statement. Consecutive variables and fields stay together. Run `npm run format` afterward. Prettier preserves these blank lines.
 
-One root lockfile pins all three npm workspaces. Run commands from the root. Keep credentials in the server workspace. Register public files individually in [the page routes](../apps/server/src/modules/pages/pages.routes.ts).
+npm discovers cross-application workspaces under `shared/*` and applications under `apps/*`. Each app keeps its own reusable code in `src/shared/`. One root lockfile covers all workspaces. Run commands from the root. Keep credentials in the server workspace. Register protected HTML in [the page routes](../apps/server/src/modules/pages/pages.routes.ts).
 
 ## Writing styles
 

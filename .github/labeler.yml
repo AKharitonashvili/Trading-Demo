@@ -52,7 +52,7 @@ server-config:
 
 contracts:
   - changed-files:
-      - any-glob-to-any-file: 'packages/contracts/**'
+      - any-glob-to-any-file: 'shared/contracts/**'
 
 tests:
   - changed-files:

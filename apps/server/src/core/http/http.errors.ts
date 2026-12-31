@@ -1,4 +1,4 @@
-import type { ApiErrorCode, RequestErrorCode } from '@trading-demo/shared'
+import type { ApiErrorCode, RequestErrorCode } from '@trading-demo/contracts'
 
 export const routeErrorCodes = {
   NOT_FOUND: 'NOT_FOUND',

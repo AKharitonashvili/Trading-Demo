@@ -71,7 +71,7 @@ Name files by responsibility and role, such as `body.middleware.ts`. Only the tw
 
 The [router](../../apps/server/src/core/http/http.router.ts) looks up the path without its query string, then checks the method. Duplicate registrations fail at setup.
 
-`modules/pages/pages.routes.ts` maps each public route to a fixed file. `modules/pages/handlers/static-file.handler.ts` resolves the file relative to the compiled server module and reads it asynchronously. Request paths never supply filesystem paths. HTML restricts scripts to the same origin. Unknown GET paths outside `/api` return the 404 document, while API errors remain JSON.
+Preview and production share the [public asset list](../../shared/public-assets/src/config/public-assets.config.ts). Each entry pairs a URL with a fixed file and content type. Both servers import `@trading-demo/public-assets` independently. The package contains only metadata. The deployed server still needs the client files on disk. HTML routes stay separate so `modules/pages/pages.routes.ts` can enforce session checks. `modules/pages/handlers/static-file.handler.ts` resolves the file relative to the compiled server module and reads it asynchronously. Request paths never supply filesystem paths. HTML restricts scripts to the same origin. Unknown GET paths outside `/api` return the 404 document, while API errors remain JSON.
 
 After a successful route match, GET handlers run directly. For POST and PATCH, [write middleware](../../apps/server/src/middleware/body.middleware.ts) checks the configured origin before reading any data. It validates the media type, counts bytes while streaming and parses UTF-8 JSON. Handlers receive the result as an `unknown` third argument and must validate their own fields. The server maps failures to [stable error codes](../../apps/server/src/core/http/http.errors.ts).
 
@@ -137,13 +137,14 @@ The [migration runner](../../apps/server/src/infrastructure/database/postgres/mi
 | `apps/server/tsconfig.json` | Server source and tests with NodeNext modules | `apps/server/dist/src/` and `apps/server/dist/tests/` |
 | `apps/client/src/tsconfig.json` | Browser ES modules and DOM types, no Node globals | `apps/client/dist/js/` |
 | `apps/client/tsconfig.json` | Node preview tools and tests | `apps/client/dist/scripts/` and `apps/client/dist/tests/` |
-| `packages/contracts/tsconfig.json` | Public declarations only | No emitted files |
+| `shared/public-assets/tsconfig.json` | Public file mappings | `shared/public-assets/dist/` |
+| `shared/contracts/tsconfig.json` | Public declarations only | No emitted files |
 
 Enable `strict` and `noEmitOnError` in emitting projects. Use explicit `.js` extensions for relative runtime imports. Keep shared declarations type-only and import them with `import type`. Serve generated browser modules by allowlist. Deploy HTML, CSS, locale JSON and SQL migrations alongside the compiled output and resolve these assets from the project root.
 
 ## Application models
 
-Import [public contracts](../../packages/contracts/types/contracts.d.ts) with `import type` from `@trading-demo/shared`. The package re-exports declarations grouped by feature. Keep credential rows, session context and repository types in [auth models](../../apps/server/src/modules/auth/models/). Cross-feature server types such as the router and request log belong in [server shared models](../../apps/server/src/shared/models/). Validate request bodies, WebSocket frames and exchange responses as unknown data before using their typed values.
+Import [public contracts](../../shared/contracts/src/index.d.ts) with `import type` from `@trading-demo/contracts`. The package re-exports declarations grouped by feature. Keep credential rows, session context and repository types in [auth models](../../apps/server/src/modules/auth/models/). Cross-feature server types such as the router and request log belong in [server shared models](../../apps/server/src/shared/models/). Validate request bodies, WebSocket frames and exchange responses as unknown data before using their typed values.
 
 Map private database fields to explicit public response fields. The following examples show the proposed wire format. The account ID is abbreviated for readability.
 
