@@ -70,9 +70,17 @@ The query still returns 200. The POST returns 405 with `Allow: GET`. The unknown
 
 ### Request logs
 
-Run the commands above and match the `X-Request-Id` response header to `requestId` in the server terminal. Each HTTP request reaching the router produces one JSON line on standard output with a UTC timestamp, level, method, registered path, status, duration in milliseconds and outcome. The health request logs `/api/health` without the query. Unknown paths appear as `unmatched`. Headers, bodies and exception details are excluded.
+Each request reaching the router produces one line. Locally, the server shows local time, level, method, registered path, status and duration. Terminals with color support show `INFO` in green, `WARN` in yellow and `ERROR` in red. Interrupted requests end with `interrupted` and show `---` if headers never went out.
 
-Successful responses and redirects use `INFO`, client errors and interrupted connections use `WARN`, and server errors use `ERROR`. An interrupted response keeps its sent status or reports `null` if headers never went out. Completion means Node finished writing the response. It cannot confirm delivery to the browser.
+```text
+10:00:14  INFO   GET    /api/health               200     3ms
+10:00:15  WARN   POST   /api/health               405     1ms
+10:00:16  WARN   GET    unmatched                 404     1ms
+```
+
+On Render or with `NODE_ENV=production`, the server writes JSON with a UTC timestamp, request ID, level, method, registered path, status, duration in milliseconds and outcome. Match the `X-Request-Id` response header to `requestId` in the JSON. Both formats omit queries, headers, bodies and exception details. Unknown paths appear as `unmatched`.
+
+Successful responses and redirects use `INFO` on standard output. Client errors and interrupted connections use `WARN` on standard error. Server errors always use `ERROR` on standard error, even if the connection was interrupted. An interrupted response keeps its sent status or reports `null` if headers never went out. Completion means Node finished writing the response. It cannot confirm delivery to the browser.
 
 ### Write requests
 
