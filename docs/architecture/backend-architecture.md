@@ -130,6 +130,12 @@ The [users repository](../../apps/server/src/modules/auth/repositories/users.rep
 
 The [migration runner](../../apps/server/src/infrastructure/database/postgres/migration.runner.ts) uses one pooled connection and a transaction-scoped advisory lock. After taking the lock it reads the `public` schema comment. An absent or default comment means version zero. A marker such as `trading-demo:2` means files 001 and 002 have been applied. Unrecognized comments and versions ahead of the available files stop the run. Pending SQL and the updated comment commit together. No migration table is needed.
 
+## Missing page preferences
+
+Both `/404` and unknown non-API GET paths use the same HTTP 404 handler. It checks the session without extending it. The template defaults to `data-settings="guest"` so guests read and write localStorage without an account request. A valid session switches the marker to `data-settings="account"`. The response uses `no-store` and contains no session token or identity.
+
+The marker only guides the browser. The preferences endpoint still authorizes every request. If the session expires before the initial preferences read, the missing page uses guest settings. The protected market page still redirects to login.
+
 ## TypeScript build
 
 | Compiler project | Inputs | Output |

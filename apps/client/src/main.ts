@@ -96,8 +96,8 @@ async function setupSettings() {
     window.location.replace('/login')
   }
   const account = document.querySelector('[data-account]')
-  const optional = document.querySelector('[data-optional-account]')
-  const preferences = account || optional ? await loadPreferences() : null
+  const accountSettings = document.querySelector('[data-settings="account"]')
+  const preferences = account || accountSettings ? await loadPreferences() : null
 
   if (preferences === null) {
     if (account) {

@@ -131,6 +131,8 @@ Start with [existing components](../apps/client/src/styles/components.css) such 
 
 Use relative font sizes and put optional transitions inside `@media (prefers-reduced-motion: no-preference)`. ESLint checks CSS in the editor, staged files and CI. Prettier handles formatting. After building, `npm test --workspace apps/client` also checks the login styles together so unresolved variables across files are caught.
 
-## Planned browser tests
+## Browser tests
 
-Playwright is installed for future browser journeys. Once the specs are available, install Chromium with `npx playwright install chromium` and run `npm run test:e2e`. Track the remaining work in the [release checklist](planning/todo.md#release-validation).
+Run `npm run build` and `npm run test:e2e` from the root. Playwright needs Chromium (`npx playwright install chromium`) or an installed Chrome browser. For Chrome, set `$env:PLAYWRIGHT_CHANNEL = 'chrome'` in PowerShell before running the tests.
+
+The [missing page test](../tests/e2e/missing-page.spec.ts) starts a local server with simulated accounts and needs no database. It checks guest network requests, account settings and session expiry. Track the remaining work in the [release checklist](planning/todo.md#release-validation).

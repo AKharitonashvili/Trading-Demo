@@ -63,6 +63,16 @@ await test('page redirects and API access follow the same session', { skip }, as
       }
     }
 
+    for (const path of ['/404', '/missing?test=1']) {
+      const response = await fetch(origin + path, options)
+      assert.equal(response.status, 404)
+      assert.equal(response.headers.get('cache-control'), 'no-store')
+      const html = await response.text()
+      assert.ok(html.includes(signedIn ? 'data-settings="account"' : 'data-settings="guest"'))
+      assert.ok(!html.includes(email))
+      assert.ok(!html.includes('session='))
+    }
+
     const me = await fetch(origin + '/api/auth/me', options)
     assert.equal(me.headers.get('location'), null)
     assert.equal(me.status, signedIn ? 200 : 401)
