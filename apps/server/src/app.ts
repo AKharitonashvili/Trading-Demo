@@ -9,17 +9,19 @@ import { createRouter } from './core/http/http.router.js'
 import { createSessionService } from './modules/auth/services/session.service.js'
 import { createSessionsRepository } from './modules/auth/repositories/sessions.repository.js'
 import { createUsersRepository } from './modules/auth/repositories/users.repository.js'
+import { Environment } from './config/models/environment.model.js'
 import { loadConfig } from './config/environment.config.js'
+import { logFormats } from './shared/constants/request-log.constants.js'
 import { observeRequest } from './middleware/request-logger.middleware.js'
 import { readWriteBody } from './middleware/body.middleware.js'
 import { registerAuthRoutes } from './modules/auth/auth.routes.js'
 import { registerMarketRoutes } from './modules/market/market.routes.js'
 import { registerPreferencesRoutes } from './modules/preferences/preferences.routes.js'
+import type { RequestLogFormat } from './shared/models/request-log.model.js'
 import { sendJson } from './core/http/http.response.js'
 import type { SessionService } from './modules/auth/models/auth.model.js'
-import { RateLimitError, RequestError, requestErrorCodes } from './core/http/http.errors.js'
-
 import { missingPage, registerPageRoutes } from './modules/pages/pages.routes.js'
+import { RateLimitError, RequestError, requestErrorCodes } from './core/http/http.errors.js'
 
 function sendRequestError(response: ServerResponse, error: unknown) {
   if (response.headersSent) {
@@ -46,6 +48,7 @@ export function createAppServer(
   appOrigin = loadConfig({}).appOrigin,
   router = createRouter(),
   sessions?: SessionService,
+  logFormat: RequestLogFormat = logFormats.text,
 ) {
   registerPageRoutes(router, sessions)
   router.get(apiRoutes.health, (_request, response) => {
@@ -56,7 +59,7 @@ export function createAppServer(
   return createServer((request, response) => {
     const url = request.url ?? ''
     const route = router.match(request.method ?? '', url)
-    observeRequest(response, route.path)
+    observeRequest(response, route.path, logFormat)
 
     if ('handler' in route) {
       const body =
@@ -87,12 +90,14 @@ export function createAppServer(
 export function createApp(appOrigin: string, pool: Pool | undefined, env: NodeJS.ProcessEnv) {
   const router = createRouter()
   const behindRender = Boolean(env.RENDER_EXTERNAL_URL)
+  const isProduction = behindRender || env.NODE_ENV === Environment.PROD
+  const logFormat = isProduction ? logFormats.json : logFormats.text
   const sessions = pool && createSessionService(createSessionsRepository(pool))
   registerAuthRoutes(router, {
     users: pool && createUsersRepository(pool),
     sessions,
     behindRender,
-    secureCookie: behindRender || env.NODE_ENV === 'production' || appOrigin.startsWith('https:'),
+    secureCookie: isProduction || appOrigin.startsWith('https:'),
   })
 
   registerPreferencesRoutes(router, {
@@ -102,5 +107,5 @@ export function createApp(appOrigin: string, pool: Pool | undefined, env: NodeJS
 
   registerMarketRoutes(router, { sessions, exchange: createKrakenExchange() })
 
-  return createAppServer(appOrigin, router, sessions)
+  return createAppServer(appOrigin, router, sessions, logFormat)
 }
