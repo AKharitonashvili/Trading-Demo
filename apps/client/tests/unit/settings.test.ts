@@ -2,7 +2,25 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { api } from '../../src/api.js'
+import { languageLoaders } from '../../src/config/languages.config.js'
 import { createPreferenceWriter, loadPreferences } from '../../src/settings.js'
+
+await test('a guest preferences 401 does not load a dictionary', async (context) => {
+  const loaders = [
+    context.mock.method(languageLoaders, 'en'),
+    context.mock.method(languageLoaders, 'ka'),
+    context.mock.method(languageLoaders, 'ru'),
+  ]
+  context.mock.method(globalThis, 'fetch', () =>
+    Promise.resolve(Response.json({ error: { code: 'UNAUTHORIZED' } }, { status: 401 })),
+  )
+
+  assert.equal(await loadPreferences(), null)
+
+  for (const loader of loaders) {
+    assert.equal(loader.mock.callCount(), 0)
+  }
+})
 
 const preferences = { language: 'ka', theme: 'dark' }
 
@@ -28,7 +46,6 @@ await test('account reads distinguish valid settings, expired sessions and inval
       ok: false as const,
       status: 401,
       code: 'UNAUTHORIZED' as const,
-      message: 'Unauthorized',
     }),
   )
   assert.equal(await loadPreferences(), null)
@@ -61,7 +78,6 @@ await test('failed changes survive retry and expired sessions stop saving', asyn
       ok: false as const,
       status: 503,
       code: 'SERVICE_UNAVAILABLE' as const,
-      message: 'Unavailable',
     }),
   )
   const failed = context.mock.fn()
@@ -82,7 +98,6 @@ await test('failed changes survive retry and expired sessions stop saving', asyn
       ok: false as const,
       status: 401,
       code: 'UNAUTHORIZED' as const,
-      message: 'Unauthorized',
     }),
   )
   await write({ language: 'ru' })

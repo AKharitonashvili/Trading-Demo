@@ -15,6 +15,22 @@ await test('every language covers all English messages and API errors', async ()
   }
 })
 
+await test('visible errors use local wording in the selected language', async () => {
+  const translator = createTranslator()
+  await translator.select('en')
+  assert.match(await translator.message('NETWORK_ERROR'), /connection/)
+  assert.match(await translator.message('INVALID_CREDENTIALS'), /email or password/)
+  assert.match(await translator.message('RATE_LIMITED'), /Wait a minute/)
+  assert.match(await translator.message('EMAIL_IN_USE'), /already uses/)
+  assert.match(await translator.message('SERVICE_UNAVAILABLE'), /unavailable/)
+
+  for (const language of ['ka', 'ru'] as const) {
+    await translator.select(language)
+    const { default: dictionary } = await languageLoaders[language]()
+    assert.equal(await translator.message('INVALID_CREDENTIALS'), dictionary.INVALID_CREDENTIALS)
+  }
+})
+
 await test('page translations reference known messages', async () => {
   for (const page of ['login', 'register', 'market', '404']) {
     const html = await readFile(
