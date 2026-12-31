@@ -1,22 +1,9 @@
 import type { Preferences } from '@trading-demo/contracts'
 
-import { guestLanguageKey } from './config/languages.config.js'
-import { parseLanguage } from './language.js'
+import { openSettings } from './settings.js'
+import { themeOptions } from './config/theme.config.js'
 import { colorScheme, parseTheme } from './theme.js'
-import { createPreferenceWriter, loadPreferences } from './settings.js'
-import { guestThemeKey, themeOptions } from './config/theme.config.js'
 import { setMessage, setupLanguage } from './i18n.js'
-
-function readGuestSettings(): Preferences {
-  try {
-    return {
-      theme: parseTheme(localStorage.getItem(guestThemeKey)),
-      language: parseLanguage(localStorage.getItem(guestLanguageKey)),
-    }
-  } catch {
-    return { theme: 'system', language: 'en' }
-  }
-}
 
 function setupTheme(
   picker: HTMLElement,
@@ -82,70 +69,46 @@ async function setupSettings() {
     throw new Error('Missing settings feedback')
   }
 
-  const clear = () => {
-    setMessage(feedback)
-    retry.hidden = true
-  }
-
-  const failed = () => {
-    setMessage(feedback, 'saveSettingsFailed')
-    retry.hidden = false
-  }
-
-  const expired = () => {
-    window.location.replace('/login')
-  }
   const account = document.querySelector('[data-account]')
   const accountSettings = document.querySelector('[data-settings="account"]')
-  const preferences = account || accountSettings ? await loadPreferences() : null
+  const access = account ? 'required' : accountSettings ? 'optional' : 'guest'
 
-  if (preferences === null) {
-    if (account) {
-      expired()
-
-      return
-    }
-
-    setupControls(readGuestSettings(), ({ theme, language }) => {
-      try {
-        if (theme) {
-          localStorage.setItem(guestThemeKey, theme)
-        }
-
-        if (language) {
-          localStorage.setItem(guestLanguageKey, language)
-        }
-
-        clear()
-      } catch {
-        setMessage(feedback, 'saveSettingsFailed')
-      }
-    })
-
-    return
+  const showUnexpectedFailure = () => {
+    setMessage(feedback, 'saveSettingsFailed')
   }
 
-  if (!preferences) {
-    setupControls({ theme: 'system', language: 'en' }, () => {
+  const settings = await openSettings(access, {
+    onExpired() {
+      window.location.replace('/login')
+    },
+    onLoadFailed() {
       setMessage(feedback, 'loadSettingsFailed')
-    })
-    setMessage(feedback, 'loadSettingsFailed')
-    retry.hidden = false
-    retry.addEventListener('click', () => {
-      window.location.reload()
-    })
-
-    return
-  }
-
-  const write = createPreferenceWriter(failed, clear, expired)
-  const save = (patch: Partial<Preferences>) => {
-    write(patch).catch(failed)
-  }
-  retry.addEventListener('click', () => {
-    save({})
+      retry.hidden = false
+      retry.onclick = () => {
+        window.location.reload()
+      }
+    },
+    onSaveFailed(retrySave) {
+      setMessage(feedback, 'saveSettingsFailed')
+      retry.hidden = !retrySave
+      retry.onclick = retrySave
+        ? () => {
+            retrySave().catch(showUnexpectedFailure)
+          }
+        : null
+    },
+    onSaved() {
+      setMessage(feedback)
+      retry.hidden = true
+      retry.onclick = null
+    },
   })
-  setupControls(preferences, save)
+
+  if (settings) {
+    setupControls(settings.initial, (patch) => {
+      settings.save(patch).catch(showUnexpectedFailure)
+    })
+  }
 }
 
 setupSettings().catch(() => {
