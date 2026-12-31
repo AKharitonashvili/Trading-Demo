@@ -135,4 +135,4 @@ Use relative font sizes and put optional transitions inside `@media (prefers-red
 
 Run `npm run build` and `npm run test:e2e` from the root. Playwright needs Chromium (`npx playwright install chromium`) or an installed Chrome browser. For Chrome, set `$env:PLAYWRIGHT_CHANNEL = 'chrome'` in PowerShell before running the tests.
 
-The [missing page test](../tests/e2e/missing-page.spec.ts) starts a local server with simulated accounts and needs no database. It checks guest network requests, account settings and session expiry. Track the remaining work in the [release checklist](planning/todo.md#release-validation).
+The [missing page](../tests/e2e/missing-page.spec.ts) and [market settings](../tests/e2e/settings.spec.ts) tests use a local server with simulated accounts and need no database. They check guest network requests, retries and session expiry. Track the remaining work in the [release checklist](planning/todo.md#release-validation).
