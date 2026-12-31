@@ -1,9 +1,8 @@
 import { errorCodes } from './shared/constants/api-errors.constants.js'
-import { translator } from './language.js'
 import type { ApiMethod, ApiResult, ErrorCode } from './shared/models/api.model.js'
 
-async function failure(status: number, code: ErrorCode): Promise<ApiResult> {
-  return { ok: false, status, code, message: await translator.message(code) }
+function failure(status: number, code: ErrorCode): ApiResult {
+  return { ok: false, status, code }
 }
 
 function isServerCode(code: unknown): code is ErrorCode {

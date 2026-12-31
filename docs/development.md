@@ -94,7 +94,7 @@ Registered POST and PATCH routes require UTF-8 JSON with `Content-Type: applicat
 
 The [API client](../apps/client/src/api.ts) provides `api.get(path)`, `api.post(path, body)` and `api.patch(path, body)` for same-origin `/api/` paths. The browser manages cookies. A POST without a body sends `{}`.
 
-Check `result.ok` before using a response. On success, validate `result.data` against the endpoint's expected fields. Empty 201 and 204 responses return `null`. On failure, use `result.code` for translation or display `result.message` as text. Status zero means no HTTP response was available.
+Check `result.ok` before using a response. On success, validate `result.data` against the endpoint's expected fields. Empty 201 and 204 responses return `null`. On failure, use `result.status` and `result.code` for decisions. Pass the code to `setMessage` only when displaying an error so silent failures do not load a dictionary. Status zero means no HTTP response was available.
 
 Run `npm run build` and `npm test --workspace apps/client` to check the client without a database. The [registration form](../apps/client/src/register.ts) uses the API client and renders local messages as text.
 

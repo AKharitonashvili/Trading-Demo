@@ -85,74 +85,44 @@ await test('unserializable writes fail before fetch', async (context) => {
   assert.equal(stub.mock.callCount(), 0)
 })
 
-await test('offline failures return a local message without exception details', async (context) => {
+await test('offline failures discard exception details', async (context) => {
   context.mock.method(globalThis, 'fetch', () => Promise.reject(new TypeError('private details')))
   const result = await api.get('/api/health')
-  assert.equal(result.ok, false)
-  assert.equal(result.status, 0)
-  assert.equal(result.code, 'NETWORK_ERROR')
-  assert.match(result.message, /connection/)
-  assert.doesNotMatch(result.message, /private/)
+  assert.deepEqual(result, { ok: false, status: 0, code: 'NETWORK_ERROR' })
 })
 
-await test('HTTP errors preserve status and use only local messages', async (context) => {
+await test('HTTP errors preserve status and reject untrusted codes and messages', async (context) => {
   const stub = context.mock.method(globalThis, 'fetch', () =>
     Promise.resolve(
       Response.json({ error: { code: 'INVALID_ORIGIN', message: '<script>' } }, { status: 403 }),
     ),
   )
   const result = await api.post('/api/auth/login')
-  assert.equal(result.ok, false)
-  assert.equal(result.status, 403)
-  assert.equal(result.code, 'INVALID_ORIGIN')
-  assert.doesNotMatch(result.message, /script/)
+  assert.deepEqual(result, { ok: false, status: 403, code: 'INVALID_ORIGIN' })
 
   for (const code of ['<script>', 'constructor', '__proto__', 'signIn']) {
     stub.mock.mockImplementation(() =>
       Promise.resolve(Response.json({ error: { code } }, { status: 401 })),
     )
     const unknown = await api.get('/api/auth/me')
-    assert.equal(unknown.ok, false)
-    assert.equal(unknown.status, 401)
-    assert.equal(unknown.code, 'REQUEST_FAILED')
-    assert.doesNotMatch(unknown.message, /script|constructor|proto/)
+    assert.deepEqual(unknown, { ok: false, status: 401, code: 'REQUEST_FAILED' })
   }
 })
 
-await test('login failures explain how to retry without revealing account details', async (context) => {
+await test('auth failures return only the status and validated code', async (context) => {
   const stub = context.mock.method(globalThis, 'fetch')
 
-  for (const [status, code, message] of [
-    [401, 'INVALID_CREDENTIALS', /email or password/],
-    [429, 'RATE_LIMITED', /Wait a minute/],
+  for (const [path, status, code] of [
+    ['/api/auth/login', 401, 'INVALID_CREDENTIALS'],
+    ['/api/auth/login', 429, 'RATE_LIMITED'],
+    ['/api/auth/register', 409, 'EMAIL_IN_USE'],
+    ['/api/auth/register', 429, 'RATE_LIMITED'],
+    ['/api/auth/register', 503, 'SERVICE_UNAVAILABLE'],
   ] as const) {
     stub.mock.mockImplementation(() =>
       Promise.resolve(Response.json({ error: { code, message: 'private' } }, { status })),
     )
-    const result = await api.post('/api/auth/login')
-    assert.equal(result.ok, false)
-    assert.equal(result.code, code)
-    assert.match(result.message, message)
-    assert.doesNotMatch(result.message, /private/)
-  }
-})
-
-await test('registration errors use local messages for conflicts, limits and unavailable storage', async (context) => {
-  const stub = context.mock.method(globalThis, 'fetch')
-
-  for (const [status, code, message] of [
-    [409, 'EMAIL_IN_USE', /already uses/],
-    [429, 'RATE_LIMITED', /Wait a minute/],
-    [503, 'SERVICE_UNAVAILABLE', /unavailable/],
-  ] as const) {
-    stub.mock.mockImplementation(() =>
-      Promise.resolve(Response.json({ error: { code, message: 'private' } }, { status })),
-    )
-    const result = await api.post('/api/auth/register')
-    assert.equal(result.ok, false)
-    assert.equal(result.code, code)
-    assert.match(result.message, message)
-    assert.doesNotMatch(result.message, /private/)
+    assert.deepEqual(await api.post(path), { ok: false, status, code })
   }
 })
 
@@ -168,9 +138,6 @@ await test('malformed responses cannot become display text or successful data', 
   ]) {
     stub.mock.mockImplementation(() => Promise.resolve(response))
     const result = await api.get('/api/health')
-    assert.equal(result.ok, false)
-    assert.equal(result.status, response.status)
-    assert.equal(result.code, 'INVALID_RESPONSE')
-    assert.doesNotMatch(result.message, /script|private/)
+    assert.deepEqual(result, { ok: false, status: response.status, code: 'INVALID_RESPONSE' })
   }
 })
