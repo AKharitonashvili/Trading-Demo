@@ -6,9 +6,8 @@
     "node": "24.x"
   },
   "workspaces": [
-    "apps/client",
-    "apps/server",
-    "packages/contracts"
+    "shared/*",
+    "apps/*"
   ],
   "scripts": {
     "prepare": "husky",

@@ -1,4 +1,4 @@
-import type { ApiErrorCode } from '@trading-demo/shared'
+import type { ApiErrorCode } from '@trading-demo/contracts'
 
 export type ApiMethod = 'GET' | 'POST' | 'PATCH'
 

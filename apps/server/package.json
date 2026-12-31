@@ -7,6 +7,7 @@
     "build:watch": "tsc --watch",
     "typecheck": "tsc --noEmit",
     "start": "node --env-file-if-exists=.env dist/src/server.js",
+    "predev": "npm run build --workspace @trading-demo/public-assets",
     "dev": "npm run build && node --watch --env-file-if-exists=.env dist/src/server.js",
     "migrate": "node --env-file-if-exists=.env dist/src/infrastructure/database/postgres/migration.runner.js",
     "test:unit": "node --test \"dist/tests/unit/**/*.test.js\"",
@@ -14,11 +15,12 @@
     "test": "npm run test:unit && npm run test:integration"
   },
   "dependencies": {
+    "@trading-demo/public-assets": "*",
     "pg": "^8.23.1",
     "ws": "^8.18.0"
   },
   "devDependencies": {
-    "@trading-demo/shared": "*",
+    "@trading-demo/contracts": "*",
     "@types/node": "^24.0.0",
     "@types/pg": "^8.15.5",
     "@types/ws": "^8.18.0"

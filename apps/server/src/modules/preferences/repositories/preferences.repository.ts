@@ -1,4 +1,4 @@
-import type { Preferences } from '@trading-demo/shared'
+import type { Preferences } from '@trading-demo/contracts'
 import { escapeIdentifier, type Pool } from 'pg'
 
 import { defaultPreferences } from '../constants/preferences.constants.js'

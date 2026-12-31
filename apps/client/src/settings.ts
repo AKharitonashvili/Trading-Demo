@@ -1,4 +1,4 @@
-import type { Preferences } from '@trading-demo/shared'
+import type { Preferences } from '@trading-demo/contracts'
 
 import { api } from './api.js'
 import { apiRoutes } from './config/api-routes.config.js'

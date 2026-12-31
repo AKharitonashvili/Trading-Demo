@@ -1,4 +1,4 @@
-import type { Preferences } from '@trading-demo/shared'
+import type { Preferences } from '@trading-demo/contracts'
 import { readFile } from 'node:fs/promises'
 import { createServer, type IncomingMessage } from 'node:http'
 

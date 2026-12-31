@@ -1,4 +1,4 @@
-import type { Preferences } from '@trading-demo/shared'
+import type { Preferences } from '@trading-demo/contracts'
 
 export const guestThemeKey = 'trading-demo.guest.theme'
 export const themeOptions = {

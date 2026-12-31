@@ -21,7 +21,7 @@ Install [Git](https://git-scm.com/downloads) and [Node.js 24](https://nodejs.org
 
 ### Try the public pages
 
-Run these commands in PowerShell. If you already have the repository open, start at `npm ci`.
+Run these commands in PowerShell. If you already have the repository open, start at `npm ci`. Run it again after a workspace is moved or renamed to refresh local package links.
 
 ```powershell
 git clone https://github.com/AKharitonashvili/Trading-Demo.git
@@ -52,7 +52,8 @@ npm start
 | --- | --- |
 | [Frontend](apps/client/src/) | TypeScript, HTML, CSS and native browser APIs |
 | [Backend](apps/server/src/) | Node.js HTTP server, custom router and cookie sessions |
-| [Shared API types](packages/contracts/types/) | TypeScript declarations shared through npm workspaces |
+| [Public assets](shared/public-assets/src/config/public-assets.config.ts) | Shared list of scripts, styles, images and translations served by preview and production |
+| [Shared API types](shared/contracts/src/models/) | TypeScript declarations shared through npm workspaces |
 | [Database](apps/server/src/infrastructure/database/postgres/) | PostgreSQL, `pg` and SQL migrations |
 | Quality and delivery | Node.js test runner, ESLint, Prettier, GitHub Actions and Render |
 

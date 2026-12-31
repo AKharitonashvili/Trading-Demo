@@ -5,5 +5,5 @@
     "types": [],
     "lib": ["ES2022"]
   },
-  "include": ["types/**/*.d.ts"]
+  "include": ["src/**/*.d.ts"]
 }

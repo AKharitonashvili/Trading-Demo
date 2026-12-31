@@ -5,6 +5,7 @@
   "scripts": {
     "build": "tsc -p src && tsc",
     "typecheck": "tsc --noEmit -p src && tsc --noEmit",
+    "predev": "npm run build --workspace @trading-demo/public-assets",
     "dev": "npm run build && node --watch dist/scripts/start.js",
     "test": "node --test \"dist/tests/**/*.test.js\""
   },
@@ -12,7 +13,8 @@
     "lightweight-charts": "^5.4.0"
   },
   "devDependencies": {
-    "@trading-demo/shared": "*",
+    "@trading-demo/contracts": "*",
+    "@trading-demo/public-assets": "*",
     "@types/node": "^24.0.0"
   }
 }

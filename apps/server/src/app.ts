@@ -1,4 +1,4 @@
-import type { HealthResponse } from '@trading-demo/shared'
+import type { HealthResponse } from '@trading-demo/contracts'
 import type { Pool } from 'pg'
 import { createServer, type ServerResponse } from 'node:http'
 

@@ -1,4 +1,4 @@
-import type { Preferences } from '@trading-demo/shared'
+import type { Preferences } from '@trading-demo/contracts'
 
 import { guestLanguageKey } from './config/languages.config.js'
 import { parseLanguage } from './language.js'

@@ -1,5 +1,5 @@
 import type en from '../../locales/en.json'
-import type { Preferences } from '@trading-demo/shared'
+import type { Preferences } from '@trading-demo/contracts'
 
 export type Language = Preferences['language']
 

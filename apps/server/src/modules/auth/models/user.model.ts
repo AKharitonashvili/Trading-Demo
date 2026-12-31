@@ -1,4 +1,4 @@
-import type { PublicUser } from '@trading-demo/shared'
+import type { PublicUser } from '@trading-demo/contracts'
 
 export type CredentialRow = PublicUser & { password_hash: string }
 
